@@ -68,7 +68,8 @@ def run(first, i0, i1, seed, record=True):
         b = pymunk.Body(1, pymunk.moment_for_circle(1, 0, BR)); b.position = pos; b.velocity = vel
         c = pymunk.Circle(b, BR); c.elasticity = 0.78; c.friction = 0.1
         space.add(b, c); balls[c] = [b, col, f, nid[0]]; nid[0] += 1
-    add_ball((PX0 - 60, BY0 + 80), (120, 0), colour(0), 0)
+    if PX0 - 60 < BX0 + 60: add_ball((PX1 + 60, BY0 + 80), (-120, 0), colour(0), 0)   # off-centre press (2026-11-28): drop on the long slope
+    else: add_ball((PX0 - 60, BY0 + 80), (120, 0), colour(0), 0)
     nfr = int(T_END * FPS); MAXID = 5000
     P = np.full((nfr, MAXID, 2), np.nan, np.float32) if record else None
     COLS = np.zeros((MAXID, 3), np.float32); BORN = np.full(MAXID, -1, np.int32)
