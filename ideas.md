@@ -7,7 +7,7 @@ NEW-MECH ideas (only as rare replacements in hit slots now, D22):
 - [ ] wheel with a sliding ×2 laser that moves up one step every 10 s (visible ladder)
 HIT VARIATIONS (structural, never repeat a build):
 - [ ] press offset RIGHT + taller glass (mirror of offset, PBY0 760, MAXN 1000)
-- [ ] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
+- [done 11-29 01:47 Ep42 wheel small4] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
 - [ ] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
 CONCEPT TRACK (D21 'ONE' episodes — reasons to follow):
 - [ ] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
