@@ -5,6 +5,8 @@ description: Build vertical Reels/Shorts for @crush.multiply with a 100% FREE lo
 
 # Free Shorts Studio
 
+> NOTE 2026-11-28: the studio/ pipeline this skill describes was ROLLED BACK by Kolya (files no longer in the repo). Keep as reference only; the account voice is ElevenLabs (D17).
+
 Owner rule (Kolya, 2026-11-28): every tool, model, library and service must be free. No paid subscription, paid API, trial-then-paid
 service or any spend without his approval — not even as a fallback. If something is only partly free, say so.
 
