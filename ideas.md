@@ -1,5 +1,22 @@
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-11-28 (23:00) — council: why things hit + next ideas
+Why the top hit (wheel pad4hi, 21.6k, skip 21.2%, avg 18.5 s): one object + empty machine at 0.5 s, nothing to read, ×2 laser fires by 3 s, explosion after 20 s — pure curiosity gap. Brought follows? ~+4 in its window (37→41) — the only meaningful window of the day. Press narrow 13.2k (+2). Every League/voice/Part post: 0 follows.
+NEW-MECH ideas (only as rare replacements in hit slots now, D22):
+- [ ] press with a SEESAW anvil (tilts toward the heavier side, crushes alternate left/right)
+- [ ] wheel with a sliding ×2 laser that moves up one step every 10 s (visible ladder)
+HIT VARIATIONS (structural, never repeat a build):
+- [ ] press offset RIGHT + taller glass (mirror of offset, PBY0 760, MAXN 1000)
+- [ ] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
+- [ ] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
+CONCEPT TRACK (D21 'ONE' episodes — reasons to follow):
+- [ ] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
+- [ ] ONE Ep2 'The Wheel': opens inside the wheel, the escaped copy thinks he is the original now
+- [ ] ONE Ep3 'The Gates': copies vote on who is the real ONE; commenters may name copies (credit real names only if they ask)
+EXPERIMENTS:
+- [ ] matched pair: ONE episode vs the same press variant silent (11-29 09:47 vs 12:47)
+- [ ] loudnorm −14 LUFS applied to an episode AND its control together (sound, after D21 read)
+
 ## 2026-11-27 (23:00) — council: why things hit + next ideas
 Why the top reels hit (lifetime): wheel pad4 58.6k / pad5 23.6k / pad3 8.9k, press 36.9k/27.9k, press funnel 33.4k, press_twin 14.2k, press wide 10.1k (11-27, 22% skip). Common: ONE big readable machine on a dark bg, a visible slam/cut per split, the tank packed at 0:00. Brand-new mechanisms 0.5–2.0k each (6/6). Did they bring follows? Unknown per post — days with a >20k hit got +9/+10 follows, i.e. reach brings a few follows, nothing carries over.
 ### New mechanisms (09:47)
