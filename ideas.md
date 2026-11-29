@@ -10,7 +10,7 @@ HIT VARIATIONS (structural, never repeat a build):
 - [done 11-29 01:47 Ep42 wheel small4] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
 - [ ] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
 CONCEPT TRACK (D21 'ONE' episodes — reasons to follow):
-- [ ] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
+- [done 11-29 09:54, Ep44] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
 - [ ] ONE Ep2 'The Wheel': opens inside the wheel, the escaped copy thinks he is the original now
 - [ ] ONE Ep3 'The Gates': copies vote on who is the real ONE; commenters may name copies (credit real names only if they ask)
 EXPERIMENTS:

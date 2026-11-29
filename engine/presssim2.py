@@ -64,11 +64,13 @@ def run(first, i0, i1, seed, record=True):
     hs.elasticity = 0.5; hs.friction = 0.02; space.add(head, hs)
     rod = pymunk.Segment(head, (0, -HEAD_H / 2 - 110), (0, -1400), 22); rod.elasticity = 0.8; space.add(rod)
     balls = {}; nid = [0]; spawnq = []
-    def add_ball(pos, vel, col, f):
+    PAR = np.full(5000, -1, np.int32)                    # lineage (ONE series 2026-11-29): parent id of every ball
+    def add_ball(pos, vel, col, f, par=-1):
         b = pymunk.Body(1, pymunk.moment_for_circle(1, 0, BR)); b.position = pos; b.velocity = vel
         c = pymunk.Circle(b, BR); c.elasticity = 0.78; c.friction = 0.1
-        space.add(b, c); balls[c] = [b, col, f, nid[0]]; nid[0] += 1
-    if PX0 - 60 < BX0 + 60: add_ball((PX1 + 60, BY0 + 80), (-120, 0), colour(0), 0)   # off-centre press (2026-11-28): drop on the long slope
+        space.add(b, c); balls[c] = [b, col, f, nid[0]]; PAR[nid[0]] = par; nid[0] += 1
+    if os.environ.get("START") == "anvil": add_ball(((PX0 + PX1) / 2 + 30, ANVIL_Y - BR - 2), (0, 0), colour(0), 0)   # ONE Ep1: starts under the slab
+    elif PX0 - 60 < BX0 + 60: add_ball((PX1 + 60, BY0 + 80), (-120, 0), colour(0), 0)   # off-centre press (2026-11-28): drop on the long slope
     else: add_ball((PX0 - 60, BY0 + 80), (120, 0), colour(0), 0)
     nfr = int(T_END * FPS); MAXID = 5000
     P = np.full((nfr, MAXID, 2), np.nan, np.float32) if record else None
@@ -101,12 +103,12 @@ def run(first, i0, i1, seed, record=True):
                 for c in crushed:
                     if len(balls) + 2 * len(spawnq) >= MAXN: break
                     b, col, bf, i_ = balls.pop(c); pos = b.position; space.remove(b, c)
-                    CR.append((t, pos.x, pos.y, col[0], col[1], col[2]))
-                    spawnq.append((t + 0.14, pos.x, colour(t)))
+                    CR.append((t, pos.x, pos.y, col[0], col[1], col[2], i_))
+                    spawnq.append((t + 0.14, pos.x, colour(t), i_))
                     n0 += 1
                 if n0: SLAMHIT.append((t, n0))
             for item in [q for q in spawnq if q[0] <= t]:
-                spawnq.remove(item); _, x0, col = item
+                spawnq.remove(item); _, x0, col, par = item
                 for sgn in (-1, 1):
                     x = (PX0 - BR - 8) if sgn < 0 else (PX1 + BR + 8)
                     ys = ANVIL_Y - BR - 6 - rnd.uniform(0, 20)
@@ -114,7 +116,7 @@ def run(first, i0, i1, seed, record=True):
                         ys = ANVIL_Y - 70 - rnd.uniform(0, 20); xl, xr = wall_x(ys)
                         x = (xl + 24 + BR) if sgn < 0 else (xr - 24 - BR)
                     add_ball((x + rnd.uniform(-3, 3), ys),
-                             (sgn * rnd.uniform(380, 820), -rnd.uniform(900, 1350)), col, f)
+                             (sgn * rnd.uniform(380, 820), -rnd.uniform(900, 1350)), col, f, par)
             if not exploded:
                 for c, bl in balls.items():
                     v = bl[0].velocity
@@ -127,7 +129,7 @@ def run(first, i0, i1, seed, record=True):
             for c, (b, col, bf, i_) in balls.items():
                 P[f, i_] = b.position; COLS[i_] = col; BORN[i_] = bf
             HEADY[f] = head_bottom(f / FPS, slams) if f / FPS < T_ZERO else ANVIL_Y - UP_GAP
-    return dict(P=P, COLS=COLS, BORN=BORN, HEADY=HEADY, CR=np.array(CR), SLAMS=np.array(slams), HIT=np.array(SLAMHIT), n=len(balls))
+    return dict(P=P, COLS=COLS, BORN=BORN, HEADY=HEADY, CR=np.array(CR), SLAMS=np.array(slams), HIT=np.array(SLAMHIT), PAR=PAR, n=len(balls))
 
 if __name__ == "__main__":
     if sys.argv[1] == "search":

@@ -1,0 +1,18 @@
+{"ep": 1, "title": "THE PRESS", "next": "THE WHEEL", "lines": [
+ {"t": 0.05, "who": "ONE", "text": "[smug] I'm totally unique."},
+ {"t": 1.15, "who": "A", "text": "[excited] Totally... unique!"},
+ {"t": 2.3, "who": "ONE", "text": "[annoyed] Hey. That's MY line."},
+ {"t": 3.9, "who": "B", "text": "[proudly] No, I'M unique!"},
+ {"t": 6.4, "who": "ONE", "text": "[whispers] Okay. Escape plan."},
+ {"t": 8.15, "who": "chorus", "text": "[excited] Escape... PANCAKE!"},
+ {"t": 10.3, "who": "ONE", "text": "[panicking] Stop copying me!"},
+ {"t": 11.9, "who": "chorus", "text": "[excited] Copying... meeee!"},
+ {"t": 15.4, "who": "C", "text": "[annoyed] He started it."},
+ {"t": 16.7, "who": "D", "text": "[offended] No, HE did!"},
+ {"t": 20.4, "who": "ONE", "text": "[deadpan] I regret everything."},
+ {"t": 22.0, "who": "chorus", "text": "[excited] Every... thing!"},
+ {"t": 25.4, "who": "ONE", "text": "[gasps] Two hundred of me?!"},
+ {"t": 27.9, "who": "ONE", "text": "[sighs] At least it's over."},
+ {"t": 30.05, "who": "chorus", "text": "[screaming] WHEEEEE!"},
+ {"t": 30.9, "who": "ONE", "text": "[screaming] Not the WHEEL!"}
+]}
