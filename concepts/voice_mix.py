@@ -15,7 +15,7 @@ def dur(p): return float(sh("ffprobe", "-v", "error", "-show_entries", "format=d
 
 def tts_eleven(text, out):
     key = os.environ["ELEVENLABS_API_KEY"]
-    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": {"stability": 0.0, "similarity_boost": 0.8}}).encode()
+    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": {"stability": float(os.environ.get("VOICE_STAB", "0.0")), "similarity_boost": 0.8}}).encode()
     rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_128", data=body,
                                 headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     with urllib.request.urlopen(rq, timeout=120) as r: open(out, "wb").write(r.read())

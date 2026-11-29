@@ -1,9 +1,9 @@
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
-- [ ] N1 SCALE IT #1: 'If the Sun were a basketball…' — Earth = peppercorn ~26 m away (verify numbers before render)
+- [done 11-29 19:49 Ep47] N1 SCALE IT #1: Sun = basketball (concepts/scale_it.py + scale_it_1.json, ElevenLabs George, guess 1/8/26 m, NBA court, Proxima ~6,900 km). PROMISED next: #2 deepest hole
 - [done 11-29 15:52 Ep46] N2 LEVEL 1: odd-one-out, 3 rounds (C-rings, tile shade, B among 8s), 6 s each, score card, ElevenLabs Jessica host
 - [ ] N2 LEVEL 2 (PROMISED for 11-30) — READY in concepts/level_n.py LEVELS[2] (LEVEL=2): Kolya 11-29: puzzles went well on YouTube, Level 1 was too easy → MORE + SMALLER items and MORE SIMILAR odd ones (9×11=99 items; ring gap tilted 17°, near-identical violet tile, O among 0s). Rule for every next level: more items, smaller, subtler difference = harder. Run: LEVEL=2 SEED=<new> + voice_mix.py
 - [ ] N3 MICRO-CARTOON #1: original cast (not ONE), one gag, judge ≥7/10
-- [ ] N1 SCALE IT #2: 'How deep is the deepest hole vs Everest vs the ocean' (true numbers)
+- [ ] N1 SCALE IT #2 (PROMISED on Ep47 end card + caption = next N1 slot): 'How deep is the deepest hole' — Kola Superdeep 12,262 m vs Everest 8,849 m vs Challenger Deep ~10,935 m (verify) — reuse scale_it.py style, new scenes
 - [ ] N2 LEVEL 2: spot the difference (two 2D scenes, 3 changes)
 - [ ] N3 MICRO-CARTOON #2: continues #1's cliffhanger
 NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number' (real-world counts), N6 'Would you rather' (own 2D art).
