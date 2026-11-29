@@ -1,7 +1,7 @@
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
 - [ ] N1 SCALE IT #1: 'If the Sun were a basketball…' — Earth = peppercorn ~26 m away (verify numbers before render)
 - [done 11-29 15:52 Ep46] N2 LEVEL 1: odd-one-out, 3 rounds (C-rings, tile shade, B among 8s), 6 s each, score card, ElevenLabs Jessica host
-- [ ] N2 LEVEL 2 (PROMISED for 11-30) — READY in concepts/level_n.py LEVELS[2] (LEVEL=2): Kolya 11-29 after YouTube: puzzles went well there, but Level 1 was too easy → FEWER items (4×5=20, bigger) and MORE SIMILAR odd ones (ring gap tilted 17°, near-identical violet tile, O among 0s). Keep this rule for every next level: fewer + subtler, not more items. Run: LEVEL=2 SEED=<new> + voice_mix.py
+- [ ] N2 LEVEL 2 (PROMISED for 11-30) — READY in concepts/level_n.py LEVELS[2] (LEVEL=2): Kolya 11-29: puzzles went well on YouTube, Level 1 was too easy → MORE + SMALLER items and MORE SIMILAR odd ones (9×11=99 items; ring gap tilted 17°, near-identical violet tile, O among 0s). Rule for every next level: more items, smaller, subtler difference = harder. Run: LEVEL=2 SEED=<new> + voice_mix.py
 - [ ] N3 MICRO-CARTOON #1: original cast (not ONE), one gag, judge ≥7/10
 - [ ] N1 SCALE IT #2: 'How deep is the deepest hole vs Everest vs the ocean' (true numbers)
 - [ ] N2 LEVEL 2: spot the difference (two 2D scenes, 3 changes)

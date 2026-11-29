@@ -10,7 +10,7 @@ BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RE
 FONT = "Poppins"
 SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = {1: (6, 8, 140)}.get(int(os.environ.get("LEVEL", "1")), (4, 5, 210))  # Kolya 11-29: fewer, more similar items from Level 2
+COLS, ROWS, CELL = {1: (6, 8, 140)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items from Level 2 (harder)
 GX, GY = (W - COLS * CELL) // 2, 450
 rng = random.Random(SEED)
 
