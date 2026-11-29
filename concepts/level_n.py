@@ -117,6 +117,9 @@ def sfx(path):
         for sec in range(int(SEARCH)):
             hi = sec >= SEARCH - 3
             add(s0 + sec, tone(1400 if hi else 1000, .08, .35 if hi else .22, 60))
+        tt = np.arange(int(SEARCH * sr)) / sr; f = 110 * 2 ** (tt / SEARCH)          # D29 (sound): rising tension bed, no silent search
+        pulse = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (2 + 4 * tt / SEARCH) * tt))
+        add(s0, 0.06 * np.sin(2 * np.pi * np.cumsum(f) / sr) * pulse * (0.4 + 0.6 * tt / SEARCH))
         add(s0 + SEARCH, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
     add(T_SCORE, tone(523, .5, .2, 6)); add(T_END, tone(659, .7, .25, 5) + tone(988, .7, .15, 5))
     a = np.clip(a, -1, 1); w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)

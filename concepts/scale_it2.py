@@ -9,7 +9,7 @@ import os, sys, math, subprocess, wave
 import numpy as np, cairo
 from scale_it import text, plaque, ease, basketball, dot, ring, dashed, W, H, FPS, BG, YEL, WHITE, BLUE, DIM, RED, GREEN, FONT
 
-Z0, Z1 = 3.0, 22.0               # zoom-out window (s)
+Z0, Z1 = 0.4, 22.0               # zoom-out window (s); D29 2026-11-29: zoom moves from frame 0 (was 3.0)
 M0, M1 = 0.0045, 16.0            # metres per pixel at start / end
 G0, G1 = 1250, 760               # ground line on screen at start / end
 T_HOLD, T_BALL, T_END, TOTAL = 22.0, 27.2, 32.6, 37.5
@@ -110,11 +110,10 @@ def frame(t):
     sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf)
     if t < T_BALL:
         world(c, t)
-        if t < 3.6:
-            a = 1 - ease((t - 3.0) / 0.6)
-            c.set_source_rgba(*BG, 0.85 * a); c.rectangle(0, 140, W, 340); c.fill()
-            text(c, "THE DEEPEST HOLE", 100, 230, WHITE, a=a); text(c, "EVER DUG", 100, 345, YEL, a=a)
-            text(c, "how deep does it go?", 52, 440, WHITE, a=a)
+        if t < 2.4:      # D29: one short line, gone by 2.4 s, the zoom is already moving under it
+            a = 1 - ease((t - 1.8) / 0.6)
+            c.set_source_rgba(*BG, 0.85 * a); c.rectangle(0, 170, W, 150); c.fill()
+            text(c, "HOW DEEP IS THIS HOLE?", 70, 268, YEL, a=a)
         elif t < T_HOLD:
             plaque(c, "EVERYTHING ON THE SAME SCALE", 44, 1790, WHITE, BG)
         else:

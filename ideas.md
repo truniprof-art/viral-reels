@@ -10,6 +10,24 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-11-29 (23:00) — council: why things hit + next ideas
+Why (top of the week): pad5 26.8k, pad4hi 22.3k, press_chunky 15.0k, press_narrow 13.6k — all skip 21–25%, avg watch 15–19 s, motion at 0.5 s and a payoff (the count explodes) at 27–30 s. NONE brought measurable follows (~0.15–0.2/1k): they hold, they don't convert. Today every post was small (~10k day) — reach dropped account-wide on the day 6/8 slots were low-retention niche tests (D28). Best follow signal of the week: LEVEL 1 on YouTube (~6 subs/1k, owner report) — a puzzle with "next level" progression.
+### Hybrid / concept track (best first)
+- ODD BALL (creative-director, D28 21:47): a normal hit build where ONE shape is subtly different (shade −8% or no highlight), it multiplies like the rest (copies stay normal); hook "ONE IS DIFFERENT. FIND IT."; reveal ring at ~30 s; comment "found it at 0:12". Fair: same physics.
+- PREDICT IT (scout): 3 physics prediction rounds on the sim look ("Which ball lands FIRST? A/B/C" straight vs curved (brachistochrone) vs steps), 3-2-1, real pymunk answer + one line of physics; score /3; levels harder. Backlog #1 for the slot the 12-01 verdict frees.
+- LEVEL "Sharp Eyes" board (showrunner): credit real perfect scorers by handle on the next level (only real comments).
+### New mechanisms
+- Brachistochrone race wheel: 3 ramps feed a ×2 laser, the fastest ramp's balls split first (doubles as PREDICT IT round).
+- Rotating sieve: a slowly spinning perforated drum; only shapes that fall through a hole split ×2.
+- Domino gate: a row of flat bars tips one by one; each bar that falls releases a ×2 burst.
+### Hit variations (structural, never repeat a build)
+- wheel twin-laser on big10 (two lasers at different heights, ×2 each).
+- press "stairs": the tank floor is 3 steps, shapes cascade down under the slab.
+- gates "funnel": ×2 gates on a V-funnel instead of straight rows.
+### Experiments
+- 11-30 15:47 LEVEL 2: rising tension bed + no static frame (D29) — skip ≤38% vs 47%.
+- YT A/B (experimenter): niche Shorts vs satisfying Shorts subs/1k at +48 h, ≥3 per arm, niche wins at ≥3× with ≥8 subs.
+
 ## 2026-11-28 (23:00) — council: why things hit + next ideas
 Why the top hit (wheel pad4hi, 21.6k, skip 21.2%, avg 18.5 s): one object + empty machine at 0.5 s, nothing to read, ×2 laser fires by 3 s, explosion after 20 s — pure curiosity gap. Brought follows? ~+4 in its window (37→41) — the only meaningful window of the day. Press narrow 13.2k (+2). Every League/voice/Part post: 0 follows.
 NEW-MECH ideas (only as rare replacements in hit slots now, D22):
