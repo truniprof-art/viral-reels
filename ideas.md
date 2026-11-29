@@ -1,6 +1,7 @@
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
 - [ ] N1 SCALE IT #1: 'If the Sun were a basketball…' — Earth = peppercorn ~26 m away (verify numbers before render)
-- [ ] N2 LEVEL 1: odd-one-out grid of 2D shapes, 3-2-1 timer, reveal circle; 'Level 2 next'
+- [done 11-29 15:52 Ep46] N2 LEVEL 1: odd-one-out, 3 rounds (C-rings, tile shade, B among 8s), 6 s each, score card, ElevenLabs Jessica host
+- [ ] N2 LEVEL 2 (PROMISED for 11-30, harder): NEW round set in concepts/level_n.py LEVELS[2] — e.g. Q among Os, one tile rotated 4 deg, one mirrored arrow, denser grid, 5 s/round
 - [ ] N3 MICRO-CARTOON #1: original cast (not ONE), one gag, judge ≥7/10
 - [ ] N1 SCALE IT #2: 'How deep is the deepest hole vs Everest vs the ocean' (true numbers)
 - [ ] N2 LEVEL 2: spot the difference (two 2D scenes, 3 changes)
