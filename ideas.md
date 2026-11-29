@@ -1,12 +1,11 @@
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
+- [KILLED 2026-11-29 22:10 by Kolya: "відстой" — N3 MICRO-CARTOONS removed from the bank; no cartoon/character formats in the niche sprint. Ep48 to be deleted from IG.]
 - [done 11-29 19:49 Ep47] N1 SCALE IT #1: Sun = basketball (concepts/scale_it.py + scale_it_1.json, ElevenLabs George, guess 1/8/26 m, NBA court, Proxima ~6,900 km). PROMISED next: #2 deepest hole
 - [done 11-29 15:52 Ep46] N2 LEVEL 1: odd-one-out, 3 rounds (C-rings, tile shade, B among 8s), 6 s each, score card, ElevenLabs Jessica host
 - [ ] N2 LEVEL 2 (PROMISED for 11-30) — READY in concepts/level_n.py LEVELS[2] (LEVEL=2): Kolya 11-29: puzzles went well on YouTube, Level 1 was too easy → MORE + SMALLER items and MORE SIMILAR odd ones (9×11=99 items; ring gap tilted 17°, near-identical violet tile, O among 0s). Rule for every next level: more items, smaller, subtler difference = harder. Run: LEVEL=2 SEED=<new> + voice_mix.py
-- [done 2026-11-29 21:53 Ep48: 'Ball vs Box' race, concepts/micro_cartoon1.py] N3 MICRO-CARTOON #1: original cast (not ONE), one gag, judge ≥7/10
 - [ ] N1 SCALE IT #2 (PROMISED on Ep47 = next N1 slot) — READY: concepts/scale_it2.py + scale_it_2.json (deepest hole, Kola 12,262 m, one true-to-scale cross-section + continuous zoom-out: you → bus → 10 floors → Eiffel → Burj → deepest mine → Everest → ocean → hole bottom; Earth-as-basketball callback 0.23 mm). Render: python3 scale_it2.py raw.mp4 && VOICE_ID=JBFqnCBsd6RMkjVDRZzb VOICE_MODEL=eleven_multilingual_v2 VOICE_STAB=0.45 python3 voice_mix.py scale_it_2.json raw.mp4 reel.mp4. End card promises #3 = biggest animal ever (blue whale), same visual rule.
 - RULE for every SCALE IT (Kolya 11-29 on #1: 'concept good, comparisons bad — the scale isn't visible'): show, don't tell. Everything on ONE true-to-scale ruler, side by side, familiar references (person, bus, building, Eiffel…), one continuous camera move (zoom), live scale bar; no 'not to scale' insets except one clearly marked magnifier; no lists of numbers on cards.
 - [ ] N2 LEVEL 2: spot the difference (two 2D scenes, 3 changes)
-- [ ] N3 MICRO-CARTOON #2 (PROMISED on Ep48 end card): 'CAN A TRIANGLE ROLL?' — same cast (Circle smug, Square shy, Triangle eager). Honest payoff: a plain triangle tips/thuds instead of rolling; twist = a Reuleaux triangle (constant width) DOES roll smoothly; button line from Circle. True geometry, judge ≥7/10
 NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number' (real-world counts), N6 'Would you rather' (own 2D art).
 
 # Ideas backlog (newest on top; mark [done] when built)
