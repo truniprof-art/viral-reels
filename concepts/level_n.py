@@ -10,14 +10,14 @@ BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RE
 FONT = "Poppins"
 SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = 6, 8, 140
+COLS, ROWS, CELL = {1: (6, 8, 140)}.get(int(os.environ.get("LEVEL", "1")), (4, 5, 210))  # Kolya 11-29: fewer, more similar items from Level 2
 GX, GY = (W - COLS * CELL) // 2, 450
 rng = random.Random(SEED)
 
 # ---- rounds for LEVEL 1 (later levels add their own sets; never reuse) ----
 def ring(ctx, x, y, s, gap_dir, col):
     ctx.set_source_rgb(*col); ctx.set_line_width(s * 0.22)
-    a = {"R": 0, "L": math.pi, "U": -math.pi / 2, "D": math.pi / 2}[gap_dir]
+    a = {"R": 0, "L": math.pi, "U": -math.pi / 2, "D": math.pi / 2}.get(gap_dir, gap_dir) if isinstance(gap_dir, str) else gap_dir
     ctx.new_path(); ctx.arc(x, y, s * 0.36, a + 0.55, a - 0.55 + 2 * math.pi); ctx.stroke()
 
 def tile(ctx, x, y, s, col):
@@ -34,13 +34,17 @@ LEVELS = {
     1: [("EASY", lambda c, x, y, s, odd: ring(c, x, y, s, "L" if odd else "R", (0.35, 0.85, 0.95))),
         ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.97, 0.62, 0.30) if odd else (0.95, 0.52, 0.18))),
         ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "B" if odd else "8", WHITE))],
+    # LEVEL 2 (Kolya 11-29 after YouTube: 'fewer and more similar, Level 1 was too easy to find'): 20 items, subtle differences
+    2: [("EASY", lambda c, x, y, s, odd: ring(c, x, y, s, -0.30 if odd else 0.0, (0.55, 0.90, 0.45))),
+        ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.60, 0.43, 0.94) if odd else (0.57, 0.40, 0.92))),
+        ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "O" if odd else "0", WHITE))],
 }
 ROUNDS = LEVELS[LEVEL]
 ODD = []
 for _ in ROUNDS:
     while True:
         p = (rng.randrange(COLS), rng.randrange(ROWS))
-        if p not in ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 3 for q in ODD): ODD.append(p); break
+        if p not in ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > (3 if COLS > 4 else 2) for q in ODD): ODD.append(p); break
 T_SCORE = len(ROUNDS) * RLEN; T_END = T_SCORE + 2.8; TOTAL = T_END + 3.6
 
 def text(ctx, s, size, y, col=WHITE, x=None):
