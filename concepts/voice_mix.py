@@ -13,10 +13,12 @@ def sh(*a): return subprocess.run(a, check=True, capture_output=True, text=True)
 
 def dur(p): return float(sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p))
 
-def tts_eleven(text, out):
+def tts_eleven(text, out, voice=None, stab=None):
     key = os.environ["ELEVENLABS_API_KEY"]
-    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": {"stability": float(os.environ.get("VOICE_STAB", "0.0")), "similarity_boost": 0.8}}).encode()
-    rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_128", data=body,
+    if MODEL != "eleven_v3": text = re.sub(r"\[[^\]]*\]", "", text).strip()   # audio tags only work on v3
+    st = float(stab if stab is not None else os.environ.get("VOICE_STAB", "0.0"))
+    body = json.dumps({"text": text, "model_id": MODEL, "voice_settings": {"stability": st, "similarity_boost": 0.8}}).encode()
+    rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice or VOICE}?output_format=mp3_44100_128", data=body,
                                 headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     with urllib.request.urlopen(rq, timeout=120) as r: open(out, "wb").write(r.read())
 
@@ -32,7 +34,7 @@ def main(lines_p, vin, vout):
         if not os.path.exists(raw):
             try:
                 if not os.environ.get("ELEVENLABS_API_KEY"): raise RuntimeError("no key")
-                tts_eleven(L["text"], raw)
+                tts_eleven(L["text"], raw, L.get("voice"), L.get("stab"))  # per-line voice = multi-character cartoons (N3)
             except Exception as e:
                 engine = "espeak-ng (fallback: %s)" % type(e).__name__; tts_espeak(L["text"], raw)
         trim = f"{tmp}/t{i}.wav"   # trim leading/trailing silence
