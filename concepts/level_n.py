@@ -1,0 +1,128 @@
+"""N2 'LEVEL N' puzzle niche (D23/D24): 3 rounds of 'find the odd one' per level, 6 s timer each, reveal, score card, end card.
+Usage: LEVEL=1 SEED=7 python3 level_n.py OUT.mp4   (silent video + synth sfx; voice is added with voice_mix.py)
+Own vector graphics (pycairo) + synthesised sfx. Every level must use NEW rounds (never repeat a round set)."""
+import os, sys, math, random, subprocess, wave
+import numpy as np, cairo
+
+W, H, FPS = 1080, 1920, 30
+LEVEL = int(os.environ.get("LEVEL", "1")); SEED = int(os.environ.get("SEED", "7"))
+BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RED = (0.95, 0.22, 0.25)
+FONT = "Poppins"
+SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
+RLEN = SEARCH + REVEAL + GAP
+COLS, ROWS, CELL = 6, 8, 140
+GX, GY = (W - COLS * CELL) // 2, 450
+rng = random.Random(SEED)
+
+# ---- rounds for LEVEL 1 (later levels add their own sets; never reuse) ----
+def ring(ctx, x, y, s, gap_dir, col):
+    ctx.set_source_rgb(*col); ctx.set_line_width(s * 0.22)
+    a = {"R": 0, "L": math.pi, "U": -math.pi / 2, "D": math.pi / 2}[gap_dir]
+    ctx.new_path(); ctx.arc(x, y, s * 0.36, a + 0.55, a - 0.55 + 2 * math.pi); ctx.stroke()
+
+def tile(ctx, x, y, s, col):
+    r = s * 0.12; h = s * 0.36
+    ctx.set_source_rgb(*col); ctx.new_path()
+    ctx.arc(x - h + r, y - h + r, r, math.pi, 1.5 * math.pi); ctx.arc(x + h - r, y - h + r, r, 1.5 * math.pi, 0)
+    ctx.arc(x + h - r, y + h - r, r, 0, .5 * math.pi); ctx.arc(x - h + r, y + h - r, r, .5 * math.pi, math.pi); ctx.close_path(); ctx.fill()
+
+def glyph(ctx, x, y, s, ch, col):
+    ctx.set_source_rgb(*col); ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(s * 0.78)
+    e = ctx.text_extents(ch); ctx.move_to(x - e.x_bearing - e.width / 2, y - e.y_bearing - e.height / 2); ctx.show_text(ch)
+
+LEVELS = {
+    1: [("EASY", lambda c, x, y, s, odd: ring(c, x, y, s, "L" if odd else "R", (0.35, 0.85, 0.95))),
+        ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.97, 0.62, 0.30) if odd else (0.95, 0.52, 0.18))),
+        ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "B" if odd else "8", WHITE))],
+}
+ROUNDS = LEVELS[LEVEL]
+ODD = []
+for _ in ROUNDS:
+    while True:
+        p = (rng.randrange(COLS), rng.randrange(ROWS))
+        if p not in ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 3 for q in ODD): ODD.append(p); break
+T_SCORE = len(ROUNDS) * RLEN; T_END = T_SCORE + 2.8; TOTAL = T_END + 3.6
+
+def text(ctx, s, size, y, col=WHITE, x=None):
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
+    e = ctx.text_extents(s); xx = (W - e.width) / 2 - e.x_bearing if x is None else x
+    ctx.set_source_rgb(*col); ctx.move_to(xx, y); ctx.show_text(s); return e
+
+def plaque(ctx, s, size, y, bg=YEL, fg=BG, pad=28):
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
+    e = ctx.text_extents(s); w = e.width + 2 * pad; h = size * 1.35
+    ctx.set_source_rgb(*bg); ctx.rectangle((W - w) / 2, y - h * 0.78, w, h); ctx.fill(); text(ctx, s, size, y, fg)
+
+def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
+
+def frame(t):
+    sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf)
+    c.set_source_rgb(*BG); c.paint()
+    if t < T_SCORE:
+        k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
+        text(c, f"LEVEL {LEVEL}", 132, 250, YEL)
+        plaque(c, "FIND THE ODD ONE", 64, 375, WHITE, BG)
+        text(c, f"ROUND {k+1}/{len(ROUNDS)} · {name}" + (" · 6 SEC" if k == 0 else ""), 46, 1830, WHITE)
+        # grid
+        rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH else 0
+        pop = 1 - ease((lt) / 0.25) if lt < 0.25 else 0
+        for i in range(COLS):
+            for j in range(ROWS):
+                x = GX + (i + .5) * CELL; y = GY + (j + .5) * CELL; odd = (i, j) == ODD[k]
+                s = CELL * (1 - 0.3 * pop) * (1 + 0.25 * rev if odd else 1)
+                c.push_group(); draw(c, x, y, s, odd); c.pop_group_to_source()
+                c.paint_with_alpha(1.0 if odd else 1 - 0.78 * rev)
+        if rev > 0:
+            x = GX + (ODD[k][0] + .5) * CELL; y = GY + (ODD[k][1] + .5) * CELL
+            c.new_path(); c.set_source_rgb(*RED); c.set_line_width(12); c.arc(x, y, CELL * (0.62 + 0.1 * (1 - rev)), 0, 2 * math.pi); c.stroke()
+            plaque(c, "HERE!", 70, min(max(y - CELL * 0.85, GY + 40), GY + ROWS * CELL - 10), RED, WHITE)
+        # timer bar
+        left = max(0.0, SEARCH - lt); u = left / SEARCH
+        c.set_source_rgb(0.18, 0.22, 0.34); c.rectangle(90, 1615, 900, 34); c.fill()
+        c.set_source_rgb(*(RED if left < 2 and left > 0 else YEL)); c.rectangle(90, 1615, 900 * u, 34); c.fill()
+        if left > 0: text(c, f"{math.ceil(left)}", 110, 1770, RED if left < 2 else WHITE, x=None)
+        text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.45, 0.5, 0.65))
+    elif t < T_END:
+        text(c, f"LEVEL {LEVEL}", 120, 560, YEL)
+        text(c, "HOW MANY", 110, 800); text(c, "DID YOU GET?", 110, 930)
+        opts = ["0/3", "1/3", "2/3", "3/3"]
+        for n, o in enumerate(opts):
+            a = ease((t - T_SCORE - 0.25 * n) / 0.3)
+            if a > 0:
+                x = 150 + n * 210; c.set_source_rgb(*WHITE); c.rectangle(x, 1060, 180, 120); c.fill()
+                text(c, o, 64, 1143, BG, x=x + 28)
+        plaque(c, "COMMENT YOUR SCORE", 62, 1360, YEL, BG)
+    else:
+        u = ease((t - T_END) / 0.35)
+        text(c, f"LEVEL {LEVEL+1}", 150, 640, YEL)
+        text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
+        c.save(); c.translate(W / 2, 1150); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1150)
+        plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1170, YEL, BG); c.restore()
+        text(c, "a new level every day", 52, 1330, WHITE)
+    return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
+
+def sfx(path):
+    sr = 44100; n = int(TOTAL * sr); a = np.zeros(n)
+    def add(t0, sig):
+        i = int(t0 * sr); a[i:i + len(sig)] += sig[:max(0, n - i)]
+    def tone(f, d, v, decay=18):
+        tt = np.arange(int(d * sr)) / sr; return v * np.sin(2 * np.pi * f * tt) * np.exp(-decay * tt)
+    for k in range(len(ROUNDS)):
+        s0 = k * RLEN
+        add(s0, tone(330, .4, .25, 8) + tone(495, .4, .15, 8))
+        for sec in range(int(SEARCH)):
+            hi = sec >= SEARCH - 3
+            add(s0 + sec, tone(1400 if hi else 1000, .08, .35 if hi else .22, 60))
+        add(s0 + SEARCH, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
+    add(T_SCORE, tone(523, .5, .2, 6)); add(T_END, tone(659, .7, .25, 5) + tone(988, .7, .15, 5))
+    a = np.clip(a, -1, 1); w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+    w.writeframes((a * 32000).astype(np.int16).tobytes()); w.close()
+
+if __name__ == "__main__":
+    out = sys.argv[1]; wav = out + ".sfx.wav"; sfx(wav)
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "fast", "-c:a", "aac", "-b:a", "160k", "-shortest", out],
+                         stdin=subprocess.PIPE)
+    for f in range(int(TOTAL * FPS)): p.stdin.write(np.ascontiguousarray(frame(f / FPS)).tobytes())
+    p.stdin.close(); p.wait()
+    print("odd cells:", ODD, "total", TOTAL, "rounds at", [round(k * RLEN, 1) for k in range(len(ROUNDS))])
