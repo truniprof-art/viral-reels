@@ -20,8 +20,8 @@ HIT VARIATIONS (structural, never repeat a build):
 - [ ] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
 CONCEPT TRACK (D21 'ONE' episodes — reasons to follow):
 - [done 11-29 09:54, Ep44] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
-- [ ] ONE Ep2 'The Wheel': opens inside the wheel, the escaped copy thinks he is the original now
-- [ ] ONE Ep3 'The Gates': copies vote on who is the real ONE; commenters may name copies (credit real names only if they ask)
+- [killed D24] ONE Ep2 'The Wheel': opens inside the wheel, the escaped copy thinks he is the original now
+- [killed D24] ONE Ep3 'The Gates': copies vote on who is the real ONE; commenters may name copies (credit real names only if they ask)
 EXPERIMENTS:
 - [ ] matched pair: ONE episode vs the same press variant silent (11-29 09:47 vs 12:47)
 - [ ] loudnorm −14 LUFS applied to an episode AND its control together (sound, after D21 read)
