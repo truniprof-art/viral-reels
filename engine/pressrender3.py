@@ -29,10 +29,34 @@ if ODD:
         ODDID[f_] = cur if not np.isnan(P[f_, cur, 0]) else -1
 SLOW = []
 SLOWF = 0.25
+# D32 ODD BALL v3 (Kolya 11-30 21:5x on Ep56: 'now it is impossible to track'): ODDQUIZ=1 -> slow-mo at every split of the
+# tracked one before the quiz, then a FREEZE at ~30-60 shapes: three labelled candidates A/B/C (tracked + 2 nearest), 3 s to
+# answer, then the true one is ringed; afterwards it hides again for the bonus round (final reveal at 27 s).
+ODDQUIZ = ODD and ODDHIDE and os.environ.get("ODDQUIZ") == "1"
+TQ, HOLD, REV = None, 3.0, 1.4
+if ODDQUIZ:
+    _n = np.sum(~np.isnan(P[:, :, 0]), axis=1)
+    _c = [f_ for f_ in range(int(11 * FPS), int(17 * FPS)) if _n[f_] >= 30 and ODDID[f_] >= 0]
+    TQ = (_c[0] if _c else int(15 * FPS)) / FPS
+    _ids = set(int(v) for v in ODDID[:int(TQ * FPS)] if v >= 0)
+    if len(CR):
+        SLOW = [(r[0] - .05, r[0] + .4) for r in CR if int(r[6]) in _ids and HIDE_T - .3 < r[0] < TQ - .6]
+    SLOWF = 0.35
+    _fq = int(round(TQ * FPS)); _pq = P[_fq]; _me = int(ODDID[_fq]); _al = np.where(~np.isnan(_pq[:, 0]))[0]
+    _d = np.hypot(_pq[_al, 0] - _pq[_me, 0], _pq[_al, 1] - _pq[_me, 1])
+    _cand = [int(_al[k]) for k in np.argsort(_d) if _al[k] != _me and _d[k] > BR * 3.2]
+    _pick = []
+    for c in _cand:                                       # decoys: near the true one, but not touching each other
+        if all(np.hypot(*(_pq[c] - _pq[o])) > BR * 3.2 for o in _pick): _pick.append(c)
+        if len(_pick) == 2: break
+    QIDS = sorted([_me] + _pick, key=lambda i: _pq[i, 0])  # A/B/C = left to right
+    QANS = "ABC"[QIDS.index(_me)]
 def build_map():
-    ts = []; t = 0.0
+    ts = []; t = 0.0; held = False
     while t < T_END - 1e-6:
         ts.append(t)
+        if TQ is not None and not held and t >= TQ:
+            held = True; ts += [t] * int((HOLD + REV) * FPS)
         slow = any(a <= t < b for a, b in SLOW)
         t += (SLOWF if slow else 1.0) / FPS
     return np.array(ts)
@@ -129,7 +153,7 @@ def draw(ctx, fo):
         if 0 <= d < 0.25: sh = 9 * math.exp(-d * 18) * math.sin(d * 120)
     if 0 <= zt < 1: sh = 18 * math.exp(-zt * 5) * math.sin(zt * 80)
     zoom = 1 + 0.45 * (1 - math.exp(-zt * 2)) if zt > 0 else 1.0
-    sm = slow_amount(t); fx, fy = 540, 1150
+    sm = 0.0 if ODDQUIZ else slow_amount(t); fx, fy = 540, 1150   # D32: no zoom in quiz slow-mo (the tracked one flies out of a zoomed frame)
     if sm > 0:
         zoom = 1 + 1.1 * sm * sm * (3 - 2 * sm); fx = 540; fy = 1150 + (ANVIL_Y - 60 - 1150) * sm
     ctx.save(); ctx.translate(540 + sh, 1150); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy)
@@ -193,6 +217,28 @@ def draw(ctx, fo):
         for (te, n) in HIT[(HIT[:, 0] > t - 0.12) & (HIT[:, 0] <= t)]:
             if slow_amount(t) > 0: continue
             pass
+    if TQ is not None and not getattr(draw, "_in", False):
+        q0 = int(np.searchsorted(TMAP, TQ)); k_ = fo - q0
+        if 0 <= k_ < (HOLD + REV) * FPS:
+            fq = int(round(TQ * FPS)); pq = P[fq]; rv = k_ >= HOLD * FPS
+            ctx.set_source_rgba(0, 0, 0, .35); ctx.rectangle(0, 0, W, H); ctx.fill()
+            for L, i in zip("ABC", QIDS):
+                x, y = pq[i]
+                ST_.put(ctx, COLS[i], 0.0, x, y, i, BR)
+                good = rv and L == QANS
+                ctx.new_path(); ctx.arc(x, y, BR * 1.9, 0, 2 * math.pi)
+                ctx.set_source_rgba(*((1, .25, .25, 1) if good else (1, .85, .2, .35 if rv else 1))); ctx.set_line_width(5); ctx.stroke()
+                ly = y - BR * 3.1
+                ctx.new_path(); ctx.arc(x, ly - 14, 30, 0, 2 * math.pi); ctx.set_source_rgba(*((1, .25, .25, 1) if good else (1, .85, .2, .35 if rv else 1))); ctx.fill()
+                text(ctx, L, x, ly, 40, (.08, .08, .1, 1), cairo.FONT_WEIGHT_BOLD, 0); ctx.new_path()
+            ctx.set_source_rgba(.08, .08, .1, .9); ctx.rectangle(90, 560, 900, 150); ctx.fill()
+            if not rv:
+                left = HOLD - k_ / FPS
+                text(ctx, "PAUSE. WHERE IS IT NOW?", 540, 625, 52, ST_.ink(1), cairo.FONT_WEIGHT_BOLD, 2)
+                text(ctx, f"A, B or C?  {math.ceil(left)}", 540, 688, 46, (1, .72, .25, 1), cairo.FONT_WEIGHT_BOLD, 2)
+            else:
+                text(ctx, f"IT WAS {QANS}", 540, 625, 60, (1, .3, .3, 1), cairo.FONT_WEIGHT_BOLD, 4)
+                text(ctx, "BONUS: KEEP FOLLOWING IT TO 0:00", 540, 688, 36, (1, .72, .25, 1), cairo.FONT_WEIGHT_BOLD, 1)
     if 0 <= zt < 0.3: ctx.set_source_rgba(1, 1, 1, .5 * (1 - zt / .3)); ctx.paint()
     # HUD
     if zt <= 0:
@@ -209,7 +255,7 @@ def draw(ctx, fo):
         text(ctx, "0:00", 540, 300, 120, (1, .32, .32, max(0, 1 - zt / .8)), cairo.FONT_WEIGHT_NORMAL, 4)
     if ODD and 22.5 <= t < 27.0:
         a_ = min(1, (t - 22.5) / .3, (27.0 - t) / .3)
-        text(ctx, "WHICH ONE IS IT?" if ODDHIDE else "STILL SEE THE WHITE BALL?", 540, 640, 50, (1, .72, .25, a_), cairo.FONT_WEIGHT_BOLD, 3)
+        text(ctx, ("BONUS: WHICH ONE IS IT?" if ODDQUIZ else "WHICH ONE IS IT?") if ODDHIDE else "STILL SEE THE WHITE BALL?", 540, 640, 50, (1, .72, .25, a_), cairo.FONT_WEIGHT_BOLD, 3)
     sm_ = slow_amount(t)
     if sm_ > 0.3 and zt <= 0:
         text(ctx, "SLOW-MO", 540, 1830, 40, (1, .85, .2, sm_), cairo.FONT_WEIGHT_BOLD, 10)
