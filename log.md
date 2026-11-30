@@ -82,3 +82,4 @@ Council: +distribution; viewer, creative-director, recruiter rewritten. Countrie
 - 2026-11-30 03:49 followers=45. Ep51 press squat (D28a plain hit 03:47; NEW structural variation: low wide glass PBY0 1040, widest slab PX 330–750, pills r 10.5; pill:char; final 660) → IG 18115370906351612, FB 1471790762685329_122106071613558386; YT package sent (night — no push). Caption error (honest note): IG/FB caption says the glass is 'only half as tall' — it is ~20% lower (inner 600 vs 740 px), not half; YT description written correctly.
 2026-11-30 09:50 followers=45
 - 2026-11-30 09:50 Ep52 SCALE IT #2 (deepest hole, D25 one-scale zoom, ElevenLabs George) posted IG 18204432874379364 + FB. Promise ledger: SCALE IT #2 kept; new promise SCALE IT #3 = blue whale (next N1 slot).
+- 2026-11-30 10:30 D30: SCALE IT signature look (scale_look.py) after Kolya's feedback; Ep52 re-rendered for YouTube in the new look.
