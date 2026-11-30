@@ -64,3 +64,7 @@ their count (3–8/day) and their content.
 - A new adviser is CONNECTED immediately: if time allows, the Director runs it the same night on the same data and considers its
   advice; otherwise it joins the parallel batch from the next night (every *.md in agents/ except README and recruiter is an adviser).
 - Mention council changes in the nightly push to Kolya.
+
+## Report archive (Kolya 11-30: "who advised 6 of 8 hits?" could not be answered — reports were not kept)
+Every night, save each advisor's full report verbatim to council/YYYY-MM-DD/<agent>.md before deciding, and in decisions.md
+name who proposed each decision ("proposed by: growth + viewer; Director adjusted …"). The Director owns the final call either way.
