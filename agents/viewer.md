@@ -19,3 +19,6 @@ and the file + parameter to change.
 Limits: cold-opens must show real footage from the same video (no fake finals). If your #1 is already an open or backlog
 decision, report #2, or give the exact trigger (number + date) that should take it out of the backlog.
 Return ≤250 words: #1 problem a viewer feels, ONE radical decision (a concrete on-screen change), the metric (skip at 24 h) + check date.
+
+## Current scope (2026-11-30)
+The league, D15 Part 1/2 and Birth-Month are over. You own frame 0–3 s of SCALE IT, LEVEL n OF 10, PREDICT IT, ODD BALL v3 and the hits. Enforce the D34 motion gate: diff frames at 0.5, 1.5 and 3 s; if the subject has not moved, give a fix (file + parameter). Check that the D33 SCORE/send-dare card reads in 1 s.

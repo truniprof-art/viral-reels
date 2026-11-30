@@ -33,7 +33,7 @@ SLOWF = 0.25
 # tracked one before the quiz, then a FREEZE at ~30-60 shapes: three labelled candidates A/B/C (tracked + 2 nearest), 3 s to
 # answer, then the true one is ringed; afterwards it hides again for the bonus round (final reveal at 27 s).
 ODDQUIZ = ODD and ODDHIDE and os.environ.get("ODDQUIZ") == "1"
-TQ, HOLD, REV = None, 3.0, 1.4
+TQ, HOLD, REV = None, 2.0, 1.0   # D34 (judge 11-30: 4.4 s freeze = dead air) -> 3.0 s total
 if ODDQUIZ:
     _n = np.sum(~np.isnan(P[:, :, 0]), axis=1)
     _c = [f_ for f_ in range(int(8 * FPS), int(14 * FPS)) if _n[f_] >= 16 and ODDID[f_] >= 0]
@@ -131,7 +131,7 @@ def text(ctx, s, x, y, size, rgba, weight=cairo.FONT_WEIGHT_NORMAL, track=0):
     ws = [ctx.text_extents(ch).x_advance for ch in s]; tot = sum(ws) + track * (len(s) - 1); xx = x - tot / 2
     for ch, w in zip(s, ws): ctx.move_to(xx, y); ctx.set_source_rgba(*rgba); ctx.show_text(ch); xx += w + track
 
-PREVIEW = 0.8
+PREVIEW = 0.0 if ODDQUIZ else 0.8   # D34: v3 opens on the white one dropping in (cold-open pile looked like a restart)
 def draw(ctx, fo):
     if ODD and fo < PREVIEW * FPS and not getattr(draw, "_in", False):   # cold open: flash of the payoff (judge fix, 2026-11-30)
         draw._in = True

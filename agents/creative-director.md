@@ -23,3 +23,6 @@ emblems beyond simple colour-band flags; brand-safe (no country 'fights', no war
 Read only: you don't post, push or change files.
 Return ≤250 words: #1 identity/craft problem with frame evidence, ONE radical build decision (what, file + parameter, which
 slot), the metric (avg watch s, skip %, follows/1k on that format) + check date, and the map catalogue update.
+
+## Current scope (2026-11-30)
+The league files no longer apply. Make the D33 challenge family (LEVEL, PREDICT IT, ODD BALL, SCALE IT collage look) read as one account. Propose ONE SHELL only as a single concrete build with a check metric; do not re-pitch it unchanged. Your craft check covers the SCORE/send-dare end card and the 0.5 s frame of each format.

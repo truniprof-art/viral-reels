@@ -33,7 +33,7 @@ VARIANTS = {
     "blender": {"arm4": {}, "arm3": dict(NARM="3", ARM="200"), "arm6": dict(NARM="6")},
     "wheel":   {"pad6": {}, "pad4": dict(NP="4"), "pad8": dict(NP="8"), "small": dict(WR="280", CH0="1.4"), "pad3": dict(NP="3", LY="1120"), "pad5": dict(NP="5"), "pad4hi": dict(NP="4", LY="1040"), "small4": dict(NP="4", WR="280", CH0="1.4", LY="1100"), "big10": dict(NP="10", WR="360", LY="1020", CH0="1.6")},
     "gates":   {"g3": {}, "g4": dict(GY="850,1020,1190,1360", GACT="0,10,16,21"), "wide": dict(COLW="130"), "g2": dict(GY="960,1260", GACT="0,8", CH0="0.8"), "bucket": dict(PSP="130", V1="1100"), "stack": dict(GY="1060,1180,1300", GACT="0,11,19", COLW="112")},
-    "press":   {"c1": "2.2,1.5,0.7", "c2": "2.0,1.4,0.65", "c3": "2.4,1.6,0.75", "funnel": "2.2,1.5,0.7", "wide": "2.2,1.5,0.7", "chunky": "2.2,1.5,0.7", "narrow": "2.2,1.2,0.5", "offset": "2.2,1.5,0.7", "tiny": "2.2,1.5,0.7", "anvil": "0.9,2.0,0.75", "squat": "2.2,1.5,0.7", "tall": "2.2,1.5,0.7", "broad": "2.3,1.5,0.7"},
+    "press":   {"c1": "2.2,1.5,0.7", "c2": "2.0,1.4,0.65", "c3": "2.4,1.6,0.75", "funnel": "2.2,1.5,0.7", "wide": "2.2,1.5,0.7", "chunky": "2.2,1.5,0.7", "narrow": "2.2,1.2,0.5", "offset": "2.2,1.5,0.7", "tiny": "2.2,1.5,0.7", "anvil": "0.9,2.0,0.75", "squat": "2.2,1.5,0.7", "tall": "2.2,1.5,0.7", "broad": "2.3,1.5,0.7", "right": "2.2,1.5,0.7"},
 }
 VLOG = os.path.join(HERE, "..", "variants.log")
 used = [l.split() for l in open(VLOG)] if os.path.exists(VLOG) else []
@@ -57,7 +57,8 @@ PRESS_ENV = {"funnel": dict(PX0="440", PX1="640", SLOPE_Y="1050", PBR="13", PBY0
              "anvil": dict(START="anvil"),
              "squat": dict(PBY0="1040", PX0="330", PX1="750", SLOPE_Y="1460", PBR="10.5", MAXN="1100"),
              "tall": dict(PBY0="840", PX0="410", PX1="670", SLOPE_Y="1400", PBR="12.5", MAXN="1000"),
-             "broad": dict(PBY0="980", PX0="250", PX1="830", SLOPE_Y="1560", PBR="17", MAXN="620")}   # broad 2026-11-30 21:47: widest slab ever (580 px) over a near-flat floor, low glass, BIG shapes (r 17) so ODD BALL v2 tracking is doable on a phone   # tall 2026-11-30 12:47: tallest glass (top 840), mid slab, smaller shapes; first ODD BALL hybrid   # squat 2026-11-30 03:47: low wide glass (top at 1040), widest slab, small shapes   # anvil 2026-11-29 12:47: D21 silent control = ONE Ep1 build without face/voice   # tiny 2026-11-29 03:47: smallest shapes ever (r=10) -> ~600 in the base tank   # chunky 2026-11-27 23:47: big shapes; narrow 2026-11-28 12:47: base glass, slab only 140 px wide + faster slams
+             "broad": dict(PBY0="980", PX0="250", PX1="830", SLOPE_Y="1560", PBR="17", MAXN="620"),
+             "right": dict(PBY0="940", PX0="580", PX1="860", SLOPE_Y="1250", PBR="16", MAXN="720")}   # right 2026-11-30 23:47: mirror of offset — slab over the RIGHT third, mid-low glass, big shapes (r 16); ODD BALL v3 (D32a) first post   # broad 2026-11-30 21:47: widest slab ever (580 px) over a near-flat floor, low glass, BIG shapes (r 17) so ODD BALL v2 tracking is doable on a phone   # tall 2026-11-30 12:47: tallest glass (top 840), mid slab, smaller shapes; first ODD BALL hybrid   # squat 2026-11-30 03:47: low wide glass (top at 1040), widest slab, small shapes   # anvil 2026-11-29 12:47: D21 silent control = ONE Ep1 build without face/voice   # tiny 2026-11-29 03:47: smallest shapes ever (r=10) -> ~600 in the base tank   # chunky 2026-11-27 23:47: big shapes; narrow 2026-11-28 12:47: base glass, slab only 140 px wide + faster slams
 if kind == "press": env.update(PRESS_ENV.get(variant, {}))
 PY = [sys.executable, "-B"]
 
@@ -73,7 +74,10 @@ def mux(parts, wav):
     with open(lst, "w") as f:
         for p in parts: f.write(f"file '{p}'\n")
     tmp = out[:-4] + "_tmp.mp4"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-map", "0:v", "-map", "1:a",
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-filter_complex",
+                    # D34 audio master (sound adviser 11-30): quiet own pulse bed so no gap >0.5 s, loudnorm -14 LUFS / TP -1 dB
+                    "sine=f=110:d=60,volume=0.06,tremolo=f=2:d=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11,alimiter=limit=0.89,aresample=44100[a]",
+                    "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, out)
 

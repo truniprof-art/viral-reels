@@ -11,6 +11,36 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-11-30 (23:00) — council: why things hit + next ideas (+ weekly trend scan)
+Why: nothing broke out today — every post 1.1–1.9k (account ceiling). Best of the day = LEVEL 2 (1,813, skip 30.8%, 1 viewer comment) → motion from frame 0 + tension bed fixed the puzzle skip. No post led to measurable follows (+2/day). 0 shares since 11-27 = the blocker.
+
+### Hybrid / concept track (best first)
+- MAP IT #n (scout): one TRUE ranking per reel on our own 2D collage world map (Natural Earth, public domain), countdown #10→#1, map already filling at frame 0, source in caption, next map + time on the end card. Pick maps where India/Brazil/US actually rank (our audience). Send trigger: 'we're #3'. First post through D27. Test 23:47 ×3 (12-02..04).
+- LEVEL n OF 10 season (showrunner, adopted D33): finale 12-09, SHARP EYES board of real commenters, send dare on the score card.
+- PREDICT IT duel (data-skeptic): 'tag the friend who picked wrong' card after each round; #2 = 12-01 (promise).
+- LEVEL as a swipe CAROUSEL (scout trend scan: Mosseri — carousels drive likes and sends; Windsor has create_carousel_post): image per round, last slide = answers. Experiment candidate.
+
+### New mechanisms
+- ×2 PENDULUM: a blade swinging the full width, period not in sync with the fall time (creative-director).
+- ×2 RING: rotating doubling arc inside a round arena.
+- MONTH CUP: 12 month bars under the press/wheel ('which birth month fills first?') — identity hook without countries.
+
+### Hit variations (structural, never repeat a build)
+- press LEFT-STEP: slab on the left third + a ledge step on the right slope (opposite of 'right').
+- wheel TWIN-HUB: two small wheels side by side spinning opposite ways over one trough.
+- gates FUNNEL: 3 gates in a narrowing V of columns, tank narrows to the bottom.
+
+### Experiments
+- Send-dare A/B on hits: end card 'send it to someone who'll guess wrong' vs plain card (2 vs 2 hits), metric shares/1k.
+- Trial Reel (Windsor trial_params, SS_PERFORMANCE) for one niche post: does a non-follower-only test batch change the ceiling?
+
+### Weekly trend scan 2026-11-30 (sources)
+- Sends per reach is the key unconnected-reach signal for small creators (Mosseri, Nov 2026) — https://uppbeat.io/blog/creator-news/whats-working-on-instagram-right-now-carousels-and-sends-says-adam-mosseri
+- Instagram testing an episodic 'series' hub on profiles → keep strict numbered series — https://www.socialmediaexaminer.com/instagram-plus-stories-features-user-controlled-algorithms-and-episodic-reels-what-marketers-need-to-know/
+- Map/geo animation niche grows fast (geomapanimations ~26.6k subs in ~4 months) — https://outlierkit.com/channel/geomapanimations
+- YouTube interactive Shorts: Quiz/Poll stickers (Kolya can add on manual upload for LEVEL/PREDICT) — https://blog.youtube/creator-and-artist-stories/grow-youtube-channel-interactive-shorts/
+- Originality over a month of posts is judged; avoid visibly recycled templates — https://petapixel.com/2026/04/30/new-instagram-policies-target-reposted-content/
+
 ## 2026-11-29 (23:00) — council: why things hit + next ideas
 Why (top of the week): pad5 26.8k, pad4hi 22.3k, press_chunky 15.0k, press_narrow 13.6k — all skip 21–25%, avg watch 15–19 s, motion at 0.5 s and a payoff (the count explodes) at 27–30 s. NONE brought measurable follows (~0.15–0.2/1k): they hold, they don't convert. Today every post was small (~10k day) — reach dropped account-wide on the day 6/8 slots were low-retention niche tests (D28). Best follow signal of the week: LEVEL 1 on YouTube (~6 subs/1k, owner report) — a puzzle with "next level" progression.
 ### Hybrid / concept track (best first)

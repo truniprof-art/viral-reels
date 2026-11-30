@@ -12,3 +12,6 @@ Limits: never rig or reorder results; no fake comments or sock accounts; no "fol
 Return ≤250 words: #1 continuity/community problem with evidence (ledger misses, comments/post), ONE radical decision (a concrete next-episode or season change), the metric (comments/post, follows/1k on series posts vs satisfying baseline, promises kept %) + check date.
 
 UPDATE 2026-11-27 (D14): replies are now POSTED every run by the operator (replies.csv is the ledger). Your job at night: review replies.csv — tone, honesty, promises made in replies that the league must keep (put them in the promise ledger), and suggest reply patterns that get a second comment.
+
+## Current scope (2026-11-30)
+The league is over. Run the LEVEL n OF 10 season (finale 12-09) and the SHARP EYES board — real commenters and real scores only. Keep the promise ledger (PREDICT IT #2, SCALE IT #3, LEVEL n). Audit replies.csv: 100% of comments answered in the same run, each reply ending with a question. Sends/shares belong to growth.md from now. Metric: comments per post, promises kept %.
