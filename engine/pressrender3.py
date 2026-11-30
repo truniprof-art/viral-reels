@@ -15,6 +15,11 @@ ODDID = np.full(NF, -1, np.int32)
 # D31 (Kolya 11-30: 'the white ball jumps out at once — no challenge'): ODDHIDE=1 -> the tracked ball is marked only
 # until HIDE_T, then looks exactly like every other shape until the reveal; rule shown on screen: follow the LEFT copy.
 ODDHIDE = os.environ.get("ODDHIDE") == "1"; HIDE_T = 3.0
+if ODDHIDE:   # judge 2026-11-30 21:47: per-generation colours leak the answer (lone odd-coloured survivors, clusters) -> mix colours across ids
+    _u = np.unique(np.round(COLS[BORN >= 0], 3), axis=0)
+    if len(_u) >= 3:
+        _h = (np.arange(len(COLS)) * 2654435761 % 2**32) // 7919
+        COLS = _u[_h % len(_u)].astype(np.float32)
 if ODD:
     PAR = D["PAR"]; cur = 0
     for f_ in range(NF):

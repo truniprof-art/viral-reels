@@ -95,7 +95,7 @@ def opener(ctx, t, text, dur=2.6):
         ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
         if os.environ.get("ODDHIDE") == "1":
             text(ctx, "TRACK THE WHITE ONE.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
-            text(ctx, "AT 0:27 IT BLENDS IN. ALWAYS FOLLOW THE LEFT COPY", W, y + 50, 28, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 1)
+            text(ctx, "IT BLENDS IN AT 0:27. ALWAYS GO LEFT.", W, y + 52, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 1)
         else:
             text(ctx, "1 WHITE BALL. DON'T LOSE IT.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
             text(ctx, f"ONLY 1 STAYS WHITE. THE REST ARE {KIND_LABEL}", W, y + 50, 30, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 2)
