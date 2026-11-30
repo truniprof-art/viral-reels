@@ -36,7 +36,7 @@ LEVELS = {
         ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "B" if odd else "8", WHITE))],
     # LEVEL 2 (Kolya 11-29 after YouTube: 'fewer and more similar, Level 1 was too easy to find'): 20 items, subtle differences
     2: [("EASY", lambda c, x, y, s, odd: ring(c, x, y, s, -0.30 if odd else 0.0, (0.55, 0.90, 0.45))),
-        ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.60, 0.43, 0.94) if odd else (0.57, 0.40, 0.92))),
+        ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.66, 0.49, 0.98) if odd else (0.57, 0.40, 0.92))),
         ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "O" if odd else "0", WHITE))],
 }
 ROUNDS = LEVELS[LEVEL]
@@ -65,8 +65,8 @@ def frame(t):
     if t < T_SCORE:
         k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
         text(c, f"LEVEL {LEVEL}", 132, 250, YEL)
-        plaque(c, "FIND THE ODD ONE", 64, 375, WHITE, BG)
-        text(c, f"ROUND {k+1}/{len(ROUNDS)} · {name}" + (" · 6 SEC" if k == 0 else ""), 46, 1830, WHITE)
+        plaque(c, "FIND THE ODD ONE" if LEVEL == 1 else f"1 OF {COLS*ROWS} IS WRONG", 64, 375, WHITE, BG)
+        text(c, f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL == 1 else "") + (" · 6 SEC" if k == 0 else ""), 46, 1830, WHITE)
         # grid
         rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH else 0
         pop = 1 - ease((lt) / 0.25) if lt < 0.25 else 0
@@ -96,6 +96,8 @@ def frame(t):
                 x = 150 + n * 210; c.set_source_rgb(*WHITE); c.rectangle(x, 1060, 180, 120); c.fill()
                 text(c, o, 64, 1143, BG, x=x + 28)
         plaque(c, "COMMENT YOUR SCORE", 62, 1360, YEL, BG)
+        if os.environ.get("SHARP"):  # showrunner 'Sharp Eyes': credit REAL perfect scorers of the previous level (real comments only)
+            text(c, f"LEVEL {LEVEL-1} PERFECT 3/3:", 46, 1530, (0.6, 0.65, 0.8)); text(c, os.environ["SHARP"], 56, 1610, YEL)
     else:
         u = ease((t - T_END) / 0.35)
         text(c, f"LEVEL {LEVEL+1}", 150, 640, YEL)
@@ -121,6 +123,8 @@ def sfx(path):
         pulse = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (2 + 4 * tt / SEARCH) * tt))
         add(s0, 0.06 * np.sin(2 * np.pi * np.cumsum(f) / sr) * pulse * (0.4 + 0.6 * tt / SEARCH))
         add(s0 + SEARCH, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
+    tt = np.arange(n) / sr  # D29: soft continuous pad so reveals/score/end card never go silent
+    add(0, 0.05 * (np.sin(2 * np.pi * 220 * tt) + 0.6 * np.sin(2 * np.pi * 277.2 * tt) + 0.5 * np.sin(2 * np.pi * 329.6 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * tt)))
     add(T_SCORE, tone(523, .5, .2, 6)); add(T_END, tone(659, .7, .25, 5) + tone(988, .7, .15, 5))
     a = np.clip(a, -1, 1); w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
     w.writeframes((a * 32000).astype(np.int16).tobytes()); w.close()
