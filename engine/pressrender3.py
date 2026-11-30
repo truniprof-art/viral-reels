@@ -36,18 +36,16 @@ ODDQUIZ = ODD and ODDHIDE and os.environ.get("ODDQUIZ") == "1"
 TQ, HOLD, REV = None, 3.0, 1.4
 if ODDQUIZ:
     _n = np.sum(~np.isnan(P[:, :, 0]), axis=1)
-    _c = [f_ for f_ in range(int(11 * FPS), int(17 * FPS)) if _n[f_] >= 30 and ODDID[f_] >= 0]
-    TQ = (_c[0] if _c else int(15 * FPS)) / FPS
+    _c = [f_ for f_ in range(int(8 * FPS), int(14 * FPS)) if _n[f_] >= 16 and ODDID[f_] >= 0]
+    TQ = (_c[0] if _c else int(12 * FPS)) / FPS
     _ids = set(int(v) for v in ODDID[:int(TQ * FPS)] if v >= 0)
-    if len(CR):
-        SLOW = [(r[0] - .05, r[0] + .4) for r in CR if int(r[6]) in _ids and HIDE_T - .3 < r[0] < TQ - .6]
-    SLOWF = 0.35
+    # D32a (Kolya 11-30: 'slow-mo is crap too'): no slow-mo at all; difficulty comes from an EARLIER freeze (fewer shapes)
     _fq = int(round(TQ * FPS)); _pq = P[_fq]; _me = int(ODDID[_fq]); _al = np.where(~np.isnan(_pq[:, 0]))[0]
     _d = np.hypot(_pq[_al, 0] - _pq[_me, 0], _pq[_al, 1] - _pq[_me, 1])
-    _cand = [int(_al[k]) for k in np.argsort(_d) if _al[k] != _me and _d[k] > BR * 3.2]
+    _cand = [int(_al[k]) for k in np.argsort(_d) if _al[k] != _me and _d[k] > BR * 6]
     _pick = []
     for c in _cand:                                       # decoys: near the true one, but not touching each other
-        if all(np.hypot(*(_pq[c] - _pq[o])) > BR * 3.2 for o in _pick): _pick.append(c)
+        if all(np.hypot(*(_pq[c] - _pq[o])) > BR * 6 for o in _pick) and np.hypot(*(_pq[c] - _pq[_me])) > BR * 6: _pick.append(c)
         if len(_pick) == 2: break
     QIDS = sorted([_me] + _pick, key=lambda i: _pq[i, 0])  # A/B/C = left to right
     QANS = "ABC"[QIDS.index(_me)]
