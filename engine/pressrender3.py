@@ -8,6 +8,17 @@ from presssim2 import BX0, BX1, BY0, BY1, ANVIL_Y, PX0, PX1, SLOPE_Y, BR, T_ZERO
 D = np.load(f"{WORK}/press2.npz")
 P, COLS, BORN, HEADY, CR, SLAMS, HIT = D["P"], D["COLS"], D["BORN"], D["HEADY"], D["CR"], D["SLAMS"], D["HIT"]
 NF = len(P)
+# ODD BALL hybrid (D28a, 2026-11-30): env ODD=<shape> draws ONE lineage in another shape. Starts as the first ball;
+# when it is crushed, exactly one of its two copies (lowest id) inherits the odd shape, the other copy is normal.
+ODD = os.environ.get("ODD", "")
+ODDID = np.full(NF, -1, np.int32)
+if ODD:
+    PAR = D["PAR"]; cur = 0
+    for f_ in range(NF):
+        if np.isnan(P[f_, cur, 0]):
+            ch = [int(c) for c in np.where(PAR == cur)[0] if not np.isnan(P[f_, c, 0])]
+            if ch: cur = min(ch)
+        ODDID[f_] = cur if not np.isnan(P[f_, cur, 0]) else -1
 SLOW = []
 SLOWF = 0.25
 def build_map():
@@ -90,7 +101,16 @@ def text(ctx, s, x, y, size, rgba, weight=cairo.FONT_WEIGHT_NORMAL, track=0):
     ws = [ctx.text_extents(ch).x_advance for ch in s]; tot = sum(ws) + track * (len(s) - 1); xx = x - tot / 2
     for ch, w in zip(s, ws): ctx.move_to(xx, y); ctx.set_source_rgba(*rgba); ctx.show_text(ch); xx += w + track
 
+PREVIEW = 0.8
 def draw(ctx, fo):
+    if ODD and fo < PREVIEW * FPS and not getattr(draw, "_in", False):   # cold open: flash of the payoff (judge fix, 2026-11-30)
+        draw._in = True
+        try: draw(ctx, int(np.searchsorted(TMAP, 28.2)))
+        finally: draw._in = False
+        ctx.set_source_rgb(*ST_.BG); ctx.rectangle(0, 0, W, 560); ctx.fill()
+        text(ctx, "CAN YOU TRACK IT", 540, 300, 84, ST_.ink(1), cairo.FONT_WEIGHT_BOLD, 2)
+        text(ctx, "FROM 1?", 540, 410, 84, (1, .72, .25, 1), cairo.FONT_WEIGHT_BOLD, 2)
+        return
     t = float(TMAP[fo]); f = int(min(NF - 1, round(t * FPS))); zt = t - T_ZERO
     pfi, f0i = interp_pos(t)
     ctx.set_source_rgb(*ST_.BG); ctx.paint()
@@ -117,11 +137,22 @@ def draw(ctx, fo):
                 u_ = k / 6; tx = x + (px_ - x) * u_; ty = y + (py_ - y) * u_
                 ctx.arc(tx, ty, BR * (1 - u_ * .6), 0, 2 * math.pi); ctx.set_source_rgba(c_[0], c_[1], c_[2], .22 * (1 - u_)); ctx.fill()
         age = f - BORN[i]; glow = max(0.0, 1 - age / 8) if BORN[i] > 0 and age >= 0 else 0.0
-        ST_.put(ctx, COLS[i], round(glow, 1), x, y, i, BR)
+        ST_.put(ctx, (1.0, 1.0, 1.0) if i == ODDID[f] else COLS[i], 0.0 if i == ODDID[f] else round(glow, 1), x, y, i, BR, ODD if i == ODDID[f] else None)
     if zt <= 0:
         draw_press(ctx, float(HEADY[f]))
     else:
         draw_press(ctx, float(HEADY[f]) - zt * 900, max(0, 1 - zt / .6))
+    if ODD and ODDID[f] >= 0 and t >= 27.0:            # reveal: ring + label on the odd one
+        ox, oy = pf[ODDID[f]]; u = min(1.0, (t - 27.0) / .35); pul = 1 + .12 * math.sin(t * 14)
+        if zt <= 0:
+            ctx.set_source_rgba(0, 0, 0, .45 * u); ctx.rectangle(-2000, -2000, 5000, 6000)
+            ctx.arc_negative(ox, oy, BR * 3.2, 2 * math.pi, 0); ctx.fill()
+        ctx.new_path(); ctx.arc(ox, oy, BR * 2.8 * pul, 0, 2 * math.pi); ctx.set_source_rgba(1, .25, .25, u); ctx.set_line_width(6); ctx.stroke()
+        if zt <= 0:
+            ly = oy - BR * 3.6 if oy > 1050 else oy + BR * 5.2
+            lx = max(260, min(820, ox)); ctx.new_path()
+            ctx.set_source_rgba(.08, .08, .1, .9 * u); ctx.rectangle(lx - 150, ly - 44, 300, 60); ctx.fill()
+            text(ctx, "HERE IT IS", lx, ly, 44, (1, .3, .3, u), cairo.FONT_WEIGHT_BOLD, 4); ctx.new_path()
     if len(CR):
         for row in CR[(CR[:, 0] > t - 0.45) & (CR[:, 0] <= t)]:
             te, ex, ey = row[0], row[1], row[2]; c_ = row[3:6]; d = t - te
@@ -163,6 +194,9 @@ def draw(ctx, fo):
         text(ctx, ST_.LABEL, 540, 512, 24, ST_.ink(.4), cairo.FONT_WEIGHT_NORMAL, 8)
     else:
         text(ctx, "0:00", 540, 300, 120, (1, .32, .32, max(0, 1 - zt / .8)), cairo.FONT_WEIGHT_NORMAL, 4)
+    if ODD and 22.5 <= t < 27.0:
+        a_ = min(1, (t - 22.5) / .3, (27.0 - t) / .3)
+        text(ctx, "STILL SEE THE WHITE BALL?", 540, 640, 50, (1, .72, .25, a_), cairo.FONT_WEIGHT_BOLD, 3)
     sm_ = slow_amount(t)
     if sm_ > 0.3 and zt <= 0:
         text(ctx, "SLOW-MO", 540, 1830, 40, (1, .85, .2, sm_), cairo.FONT_WEIGHT_BOLD, 10)

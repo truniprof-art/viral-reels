@@ -15,6 +15,8 @@ LIGHT = sum(BG) > 1.5                                   # light background -> da
 LABELS = {"circle": "BALLS", "tri": "TRIANGLES", "square": "CUBES", "ring": "RINGS",
           "hex": "HEX NUTS", "star": "STARS", "pill": "PILLS"}
 LABEL = LABELS.get(SHAPE, "OBJECTS")
+KIND_LABEL = LABEL
+if os.environ.get("ODD"): LABEL = "SHAPES"       # ODD BALL hybrid: counter counts every shape incl. the white ball
 EP = os.environ.get("EP", "")
 if not EP:   # episode number = next row of posts.csv (one data row per published reel)
     try:
@@ -49,8 +51,13 @@ def path(x, r, shape=None):
         x.arc(-r * .45, 0, w, math.pi / 2, 3 * math.pi / 2); x.arc(r * .45, 0, w, -math.pi / 2, math.pi / 2); x.close_path()
 
 _SPR = {}
-def sprite(c, glow, BR):
-    key = (tuple(np.round(c, 3)), round(float(glow), 1))
+def sprite(c, glow, BR, shape=None):
+    global SHAPE
+    if shape and shape != SHAPE:                 # ODD BALL hybrid (D28a, 2026-11-30): one object drawn as another shape
+        keep = SHAPE; SHAPE = shape
+        try: return sprite(c, glow, BR)
+        finally: SHAPE = keep
+    key = (tuple(np.round(c, 3)), round(float(glow), 1), SHAPE)
     if key in _SPR: return _SPR[key]
     N = int(BR * 2 * 1.4 + 8); s = cairo.ImageSurface(cairo.FORMAT_ARGB32, N, N); x = cairo.Context(s)
     r, g, b = key[0]; x.translate(N / 2, N / 2)
@@ -65,10 +72,10 @@ def sprite(c, glow, BR):
         x.set_source_rgba(1, 1, 1, .45 * key[1]); x.fill()
     _SPR[key] = s; return s
 
-def put(ctx, c, glow, x, y, i, BR):
+def put(ctx, c, glow, x, y, i, BR, shape=None):
     """draw object i at (x,y); polygons roll with their x position"""
-    s = sprite(c, glow, BR); o = s.get_width() / 2
-    if SHAPE in ("circle", "ring"):
+    s = sprite(c, glow, BR, shape); o = s.get_width() / 2
+    if (shape or SHAPE) in ("circle", "ring"):
         ctx.set_source_surface(s, x - o, y - o); ctx.paint(); return
     ctx.save(); ctx.translate(x, y); ctx.rotate(x / BR * .8 + i * 1.7)
     ctx.set_source_surface(s, -o, -o); ctx.paint(); ctx.restore()
@@ -78,11 +85,18 @@ FIRST = [int(os.environ.get("N0", "1"))]   # start count (bumpers race: N0=2); c
 ONE = LABEL[:-1] if LABEL.endswith("S") else LABEL
 
 def opener(ctx, t, text, dur=2.6):
+    if os.environ.get("ODD"): dur = 4.2
     """Council 2026-11-25 (D3): the first frame states the bet, so the empty start reads as a challenge, not a diagram."""
     if t >= dur or os.environ.get("NOBANNER") == "1": return   # D9 banner A/B (council 2026-11-26)
     a = 1.0 if t < dur - .5 else max(0.0, (dur - t) / .5)
     n = FIRST[0]
     W, y = 540, 700
+    if os.environ.get("ODD"):                   # ODD BALL hybrid (D28a): tracking challenge instead of the count bet
+        ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
+        text(ctx, "1 WHITE BALL. DON'T LOSE IT.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
+        text(ctx, f"ONLY 1 STAYS WHITE. THE REST ARE {KIND_LABEL}", W, y + 50, 30, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 2)
+        return
+
     ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
     text(ctx, f"{n} {ONE if n == 1 else LABEL}. ONE RULE.", W, y - 18, 58, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
     text(ctx, "HOW MANY AT 0:00?", W, y + 58, 50, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 4)
@@ -93,9 +107,10 @@ def midcue(ctx, t, text, t0=12.0, dur=2.2):
     u = t - t0; a = min(1.0, u / .25, (dur - u) / .3)
     ctx.set_source_rgba(1, .72, .25, .92 * a); ctx.rectangle(140, 1712, 800, 104); ctx.fill()
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1760, 40, (.08, .08, .1, a), cairo.FONT_WEIGHT_BOLD, 4)
-    text(ctx, "a new machine every few hours", 540, 1800, 30, (.08, .08, .1, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)
+    text(ctx, "a new challenge every few hours" if os.environ.get("ODD") else "a new machine every few hours", 540, 1800, 30, (.08, .08, .1, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)
 
 def endcard(ctx, t, T_END, text, dur=1.5):
+    if os.environ.get("ODD"): return endcard_odd(ctx, t, T_END, text)
     """Council 2026-11-24: replace the black fade with an end card (final count + follow CTA) over the full tank."""
     opener(ctx, t, text)
     midcue(ctx, t, text)
@@ -109,6 +124,27 @@ def endcard(ctx, t, T_END, text, dur=1.5):
     text(ctx, f"{LAST[0]}", W, 920, 170, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
     text(ctx, LABEL, W, 1000, 40, ink(.7 * a), cairo.FONT_WEIGHT_NORMAL, 8)
     text(ctx, f"from {FIRST[0]} in 30 seconds", W, 1070, 40, ink(.8 * a), cairo.FONT_WEIGHT_NORMAL, 2)
-    text(ctx, "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
-    text(ctx, "NEW SIMULATION EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
+    if os.environ.get("ODD"):
+        text(ctx, "Did you keep the white ball?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+        text(ctx, "comment the second you lost it", W, 1230, 34, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)
+        text(ctx, "NEW CHALLENGE EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
+    else:
+        text(ctx, "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+        text(ctx, "NEW SIMULATION EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1360, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
+
+
+def endcard_odd(ctx, t, T_END, text, dur=2.5):
+    """ODD BALL hybrid end card (judge fix 2026-11-30): fewer lines, held longer."""
+    opener(ctx, t, text)
+    midcue(ctx, t, text)
+    t0 = T_END - dur
+    if t <= t0: return
+    a = min(1.0, (t - t0) / .25)
+    ctx.set_source_rgba(*BG, .85 * a); ctx.paint()
+    W = 540
+    text(ctx, f"{LAST[0]} {LABEL}", W, 820, 110, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
+    text(ctx, "Kept the white ball?", W, 980, 64, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+    text(ctx, "comment the second you lost it", W, 1060, 38, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)
+    text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1260, 48, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 5)
+    text(ctx, "a new challenge every few hours", W, 1320, 34, (1, .72, .25, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)
