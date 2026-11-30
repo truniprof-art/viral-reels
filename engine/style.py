@@ -134,6 +134,7 @@ def endcard(ctx, t, T_END, text, dur=1.5):
         text(ctx, "NEW CHALLENGE EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     else:
         text(ctx, "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+        text(ctx, "send it to someone who'll guess wrong", W, 1228, 32, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)   # D33 send dare
         text(ctx, "NEW SIMULATION EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1360, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
 
