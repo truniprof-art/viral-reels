@@ -93,8 +93,12 @@ def opener(ctx, t, text, dur=2.6):
     W, y = 540, 700
     if os.environ.get("ODD"):                   # ODD BALL hybrid (D28a): tracking challenge instead of the count bet
         ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
-        text(ctx, "1 WHITE BALL. DON'T LOSE IT.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
-        text(ctx, f"ONLY 1 STAYS WHITE. THE REST ARE {KIND_LABEL}", W, y + 50, 30, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 2)
+        if os.environ.get("ODDHIDE") == "1":
+            text(ctx, "TRACK THE WHITE ONE.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
+            text(ctx, "AT 0:27 IT BLENDS IN. ALWAYS FOLLOW THE LEFT COPY", W, y + 50, 28, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 1)
+        else:
+            text(ctx, "1 WHITE BALL. DON'T LOSE IT.", W, y - 18, 56, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
+            text(ctx, f"ONLY 1 STAYS WHITE. THE REST ARE {KIND_LABEL}", W, y + 50, 30, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 2)
         return
 
     ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
@@ -144,7 +148,7 @@ def endcard_odd(ctx, t, T_END, text, dur=2.5):
     ctx.set_source_rgba(*BG, .85 * a); ctx.paint()
     W = 540
     text(ctx, f"{LAST[0]} {LABEL}", W, 820, 110, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
-    text(ctx, "Kept the white ball?", W, 980, 64, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+    text(ctx, "Did you track it?" if os.environ.get("ODDHIDE") == "1" else "Kept the white ball?", W, 980, 64, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
     text(ctx, "comment the second you lost it", W, 1060, 38, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1260, 48, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 5)
     text(ctx, "a new challenge every few hours", W, 1320, 34, (1, .72, .25, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)

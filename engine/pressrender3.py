@@ -12,6 +12,9 @@ NF = len(P)
 # when it is crushed, exactly one of its two copies (lowest id) inherits the odd shape, the other copy is normal.
 ODD = os.environ.get("ODD", "")
 ODDID = np.full(NF, -1, np.int32)
+# D31 (Kolya 11-30: 'the white ball jumps out at once — no challenge'): ODDHIDE=1 -> the tracked ball is marked only
+# until HIDE_T, then looks exactly like every other shape until the reveal; rule shown on screen: follow the LEFT copy.
+ODDHIDE = os.environ.get("ODDHIDE") == "1"; HIDE_T = 3.0
 if ODD:
     PAR = D["PAR"]; cur = 0
     for f_ in range(NF):
@@ -108,7 +111,7 @@ def draw(ctx, fo):
         try: draw(ctx, int(np.searchsorted(TMAP, 28.2)))
         finally: draw._in = False
         ctx.set_source_rgb(*ST_.BG); ctx.rectangle(0, 0, W, 560); ctx.fill()
-        text(ctx, "CAN YOU TRACK IT", 540, 300, 84, ST_.ink(1), cairo.FONT_WEIGHT_BOLD, 2)
+        text(ctx, "CAN YOU TRACK ONE", 540, 300, 84, ST_.ink(1), cairo.FONT_WEIGHT_BOLD, 2)
         text(ctx, "FROM 1?", 540, 410, 84, (1, .72, .25, 1), cairo.FONT_WEIGHT_BOLD, 2)
         return
     t = float(TMAP[fo]); f = int(min(NF - 1, round(t * FPS))); zt = t - T_ZERO
@@ -137,12 +140,17 @@ def draw(ctx, fo):
                 u_ = k / 6; tx = x + (px_ - x) * u_; ty = y + (py_ - y) * u_
                 ctx.arc(tx, ty, BR * (1 - u_ * .6), 0, 2 * math.pi); ctx.set_source_rgba(c_[0], c_[1], c_[2], .22 * (1 - u_)); ctx.fill()
         age = f - BORN[i]; glow = max(0.0, 1 - age / 8) if BORN[i] > 0 and age >= 0 else 0.0
-        ST_.put(ctx, (1.0, 1.0, 1.0) if i == ODDID[f] else COLS[i], 0.0 if i == ODDID[f] else round(glow, 1), x, y, i, BR, ODD if i == ODDID[f] else None)
+        if i == ODDID[f] and (not ODDHIDE or t < HIDE_T + .5 or (t >= 27.0 and not getattr(draw, "_in", False))):
+            k = 0.0 if (not ODDHIDE or t < HIDE_T or t >= 27.0) else (t - HIDE_T) / .5
+            c_ = tuple(1.0 * (1 - k) + COLS[i][j] * k for j in range(3))
+            ST_.put(ctx, c_, 0.0, x, y, i, BR, (ODD if not ODDHIDE else None) if k < .5 else None)
+        else:
+            ST_.put(ctx, COLS[i], round(glow, 1), x, y, i, BR)
     if zt <= 0:
         draw_press(ctx, float(HEADY[f]))
     else:
         draw_press(ctx, float(HEADY[f]) - zt * 900, max(0, 1 - zt / .6))
-    if ODD and ODDID[f] >= 0 and t >= 27.0:            # reveal: ring + label on the odd one
+    if ODD and ODDID[f] >= 0 and t >= 27.0 and not getattr(draw, "_in", False):            # reveal: ring + label on the odd one
         ox, oy = pf[ODDID[f]]; u = min(1.0, (t - 27.0) / .35); pul = 1 + .12 * math.sin(t * 14)
         if zt <= 0:
             ctx.set_source_rgba(0, 0, 0, .45 * u); ctx.rectangle(-2000, -2000, 5000, 6000)
@@ -196,7 +204,7 @@ def draw(ctx, fo):
         text(ctx, "0:00", 540, 300, 120, (1, .32, .32, max(0, 1 - zt / .8)), cairo.FONT_WEIGHT_NORMAL, 4)
     if ODD and 22.5 <= t < 27.0:
         a_ = min(1, (t - 22.5) / .3, (27.0 - t) / .3)
-        text(ctx, "STILL SEE THE WHITE BALL?", 540, 640, 50, (1, .72, .25, a_), cairo.FONT_WEIGHT_BOLD, 3)
+        text(ctx, "WHICH ONE IS IT?" if ODDHIDE else "STILL SEE THE WHITE BALL?", 540, 640, 50, (1, .72, .25, a_), cairo.FONT_WEIGHT_BOLD, 3)
     sm_ = slow_amount(t)
     if sm_ > 0.3 and zt <= 0:
         text(ctx, "SLOW-MO", 540, 1830, 40, (1, .85, .2, sm_), cairo.FONT_WEIGHT_BOLD, 10)
