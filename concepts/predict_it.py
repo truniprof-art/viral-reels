@@ -1,0 +1,237 @@
+"""HYBRID 'PREDICT IT' (D28a, scout idea): 3 physics prediction rounds, 3-2-1 pick window, real computed answer, one-line why.
+Usage: PIT=1 python3 predict_it.py OUT.mp4   (video + synth sfx; voice added with voice_mix.py predict_it_<n>.json)
+Physics is honest: frictionless point masses on the drawn track, g = 9.81 m/s^2, times integrated along the path
+(v = sqrt(v0^2 + 2 g dh), dt = ds / v); the race is shown in slow motion (factor on screen). Own vector graphics (pycairo)."""
+import os, sys, math, subprocess, wave
+import numpy as np, cairo
+
+W, H, FPS = 1080, 1920, 30
+G = 9.81
+BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RED = (0.95, 0.30, 0.32)
+TRACK = (0.55, 0.62, 0.78); DIM = (0.78, 0.82, 0.92)
+COL = {"A": (0.98, 0.42, 0.38), "B": (1.0, 0.80, 0.15), "C": (0.30, 0.82, 0.92)}
+FONT = "Poppins"
+PICK, REVEAL = 3.0, 2.3
+
+def path_times(pts, v0=0.0):
+    """pts: (N,2) metres, y DOWN. returns cumulative time at each vertex (frictionless bead)."""
+    y0 = pts[0, 1]; v = np.sqrt(np.maximum(v0 ** 2 + 2 * G * (pts[:, 1] - y0), 0))
+    ds = np.hypot(*np.diff(pts, axis=0).T); vm = (v[:-1] + v[1:]) / 2
+    return np.concatenate([[0], np.cumsum(ds / np.maximum(vm, 1e-6))])
+
+def pos_at(pts, ts, t):
+    if t >= ts[-1]: return pts[-1], ts[-1]
+    i = np.searchsorted(ts, t) - 1; i = max(i, 0); u = (t - ts[i]) / max(ts[i + 1] - ts[i], 1e-9)
+    return pts[i] + u * (pts[i + 1] - pts[i]), t
+
+def tangent_at(pts, ts, t):
+    i = min(max(np.searchsorted(ts, min(t, ts[-1])) - 1, 0), len(pts) - 2); d = pts[i + 1] - pts[i]
+    return d / max(np.hypot(*d), 1e-9)
+
+# ---------------- rounds ----------------
+N = 3000
+def straight(w, h): s = np.linspace(0, 1, N); return np.stack([w * s, h * s], 1)
+def cycloid(w, h):
+    lo, hi = 3.2, 6.2
+    for _ in range(60):
+        th = (lo + hi) / 2; r = (th - math.sin(th)) / (1 - math.cos(th))
+        lo, hi = (th, hi) if r < w / h else (lo, th)
+    rr = h / (1 - math.cos(th)); a = np.linspace(0, th, N); return np.stack([rr * (a - np.sin(a)), rr * (1 - np.cos(a))], 1)
+def drop_flat(w, h, R=0.09):
+    a = np.linspace(0, math.pi / 2, N // 3)                       # vertical drop h-R, quarter arc R, then flat
+    p1 = np.stack([np.zeros(N // 3), np.linspace(0, h - R, N // 3)], 1)
+    p2 = np.stack([R - R * np.cos(a), h - R + R * np.sin(a)], 1)
+    p3 = np.stack([np.linspace(R, w, N // 3), np.full(N // 3, h)], 1)
+    return np.concatenate([p1, p2[1:], p3[1:]])
+def dip(w, d): x = np.linspace(0, w, N); return np.stack([x, d * (1 - np.cos(2 * np.pi * x / w)) / 2], 1)
+
+PIT = int(os.environ.get("PIT", "1"))
+SC = 900.0  # px per metre
+R1 = dict(q="WHICH BALL WINS?", sub="same start, same finish", kind="lanes", slow=4.0, v0=0.0,
+          lanes=[("A", straight(0.9, 0.3), "STRAIGHT"), ("B", cycloid(0.9, 0.3), "CURVE"), ("C", drop_flat(0.9, 0.3), "DROP")],
+          oy=[545, 935, 1325], ox=135, why=["THE CURVE WINS.", "it drops steep first, so it's fast", "for longer — the fastest path isn't straight"])
+R2 = dict(q="WHICH HITS THE FLOOR FIRST?", sub="A is dropped · B is thrown sideways", kind="throw", slow=6.0, chips=["A · DROPPED", "B · THROWN", "C · TIE"], h=0.95, vx=1.45,
+          why=["IT'S A TIE.", "sideways speed doesn't change", "how fast you fall"])
+R3 = dict(q="WHICH ONE ARRIVES FIRST?", sub="same push, same start, same finish", kind="lanes", slow=3.0, v0=1.0,
+          lanes=[("A", np.stack([np.linspace(0, 1.0, N), np.zeros(N)], 1), "FLAT"), ("B", dip(1.0, 0.28), "DIP")],
+          oy=[780, 1230], ox=90, chips=["A · FLAT", "B · DIP", "C · TIE"], why=["THE DIP WINS.", "it speeds up going down and keeps", "that speed for most of the way"])
+ROUNDS = [R1, R2, R3]
+
+for R in ROUNDS:
+    if R["kind"] == "lanes":
+        R["ts"] = [path_times(p, R["v0"]) for _, p, _ in R["lanes"]]; R["T"] = [ts[-1] for ts in R["ts"]]
+    else:
+        tf = math.sqrt(2 * R["h"] / G); R["T"] = [tf, tf]
+    R["race"] = max(R["T"]) * R["slow"] + 0.7
+    R["len"] = PICK + R["race"] + REVEAL
+    R["win"] = {"lanes": None}.get(R["kind"])
+R1["answer"] = "ABC"[int(np.argmin(R1["T"]))]; R3["answer"] = "AB"[int(np.argmin(R3["T"]))]; R2["answer"] = "TIE"
+t = 0.0
+for R in ROUNDS: R["t0"] = t; t += R["len"]
+T_SCORE = t; T_END = T_SCORE; TOTAL = T_SCORE + 3.6
+
+def text(c, s, size, y, col=WHITE, x=None, center=True):
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    e = c.text_extents(s); xx = ((W - e.width) / 2 - e.x_bearing) if x is None else (x - (e.width / 2 + e.x_bearing if center else 0))
+    c.set_source_rgb(*col); c.move_to(xx, y); c.show_text(s); return e
+
+def plaque(c, s, size, y, bg=YEL, fg=BG, pad=28):
+    c.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    e = c.text_extents(s); w = e.width + 2 * pad; h = size * 1.35
+    c.set_source_rgb(*bg); rr(c, (W - w) / 2, y - h * 0.78, w, h, 14); c.fill(); text(c, s, size, y, fg)
+
+def rr(c, x, y, w, h, r):
+    c.new_sub_path(); c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+
+def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
+
+def ball(c, x, y, r, col, label):
+    c.set_source_rgb(*col); c.arc(x, y, r, 0, 2 * math.pi); c.fill()
+    c.set_source_rgba(1, 1, 1, 0.35); c.arc(x - r * .35, y - r * .35, r * .28, 0, 2 * math.pi); c.fill()
+    text(c, label, r * 1.05, y + r * 0.38, BG, x)
+
+def header(c, k, R, tl):
+    c.set_source_rgb(*YEL); rr(c, 40, 40, 330, 70, 12); c.fill(); text(c, f"PREDICT IT #{PIT}", 40, 90, BG, 205)
+    text(c, f"ROUND {k + 1}/3", 40, 90, WHITE, W - 160)
+    pop = 0.85 + 0.15 * ease(tl / 0.25)
+    c.save(); c.translate(W / 2, 220); c.scale(pop, pop); c.translate(-W / 2, -220)
+    text(c, R["q"], 68 if len(R["q"]) < 20 else 58, 240, WHITE); c.restore()
+    text(c, R["sub"], 38, 305, DIM)
+
+def countdown(c, tl):
+    if tl >= PICK: return
+    n = 3 - int(tl); u = tl - int(tl)
+    c.set_source_rgb(*YEL); rr(c, (W - 520) / 2, 340, 520, 70, 35); c.fill()
+    text(c, f"PICK NOW  ·  {n}", 44, 392, BG)
+    c.set_source_rgb(*RED); c.rectangle((W - 520) / 2 + 30, 420, (520 - 60) * (1 - tl / PICK), 8); c.fill()
+
+def draw_track(c, pts, ox, oy):
+    c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgb(*TRACK); c.set_line_width(12)
+    sel = pts[::20]; c.move_to(ox + sel[0, 0] * SC, oy + sel[0, 1] * SC)
+    for p in sel[1:]: c.line_to(ox + p[0] * SC, oy + p[1] * SC)
+    c.line_to(ox + pts[-1, 0] * SC, oy + pts[-1, 1] * SC); c.stroke()
+
+BR = 30
+def lanes_frame(c, R, tl, k):
+    race_t = max(0, tl - PICK) / R["slow"]
+    reveal = tl >= PICK + R["race"]
+    for i, ((lab, pts, name), oy) in enumerate(zip(R["lanes"], R["oy"])):
+        ox = R["ox"]; ts = R["ts"][i]
+        fx, fy = ox + pts[-1, 0] * SC, oy + pts[-1, 1] * SC
+        # finish flag
+        c.set_source_rgb(*WHITE); c.rectangle(fx + 26, fy - 120, 6, 120); c.fill()
+        for q in range(3):
+            for r_ in range(2):
+                c.set_source_rgb(*(WHITE if (q + r_) % 2 == 0 else BG)); c.rectangle(fx + 32 + q * 14, fy - 120 + r_ * 14, 14, 14); c.fill()
+        draw_track(c, pts, ox, oy)
+        text(c, f"{lab} · {name}", 34, oy - 52, COL[lab], ox + 50, center=False)
+        p, tt = pos_at(pts, ts, race_t); tg = tangent_at(pts, ts, race_t); nrm = np.array([tg[1], -tg[0]])
+        bob = 3 * math.sin(tl * 9 + i) if tl < PICK else 0
+        bx, by = ox + p[0] * SC + nrm[0] * (BR + 6), oy + p[1] * SC + nrm[1] * (BR + 6) + bob
+        done = race_t >= ts[-1]
+        if done or reveal:
+            text(c, f"{R['T'][i]:.2f} s", 36, fy - 140, COL[lab], fx - 70)
+        if reveal and lab == R["answer"]:
+            u = ease((tl - PICK - R["race"]) / 0.3); c.set_source_rgb(*YEL); c.set_line_width(8)
+            c.arc(bx, by, BR + 14 + 10 * (1 - u), 0, 2 * math.pi); c.stroke()
+        ball(c, bx, by, BR, COL[lab], lab)
+
+def throw_frame(c, R, tl, k):
+    race_t = max(0, tl - PICK) / R["slow"]; tf = R["T"][0]; t_ = min(race_t, tf)
+    top, x0 = 620, 230; floor = top + R["h"] * SC + BR
+    c.set_source_rgba(*DIM, 0.6); c.set_line_width(3); c.set_dash([14, 10]); c.move_to(40, top); c.line_to(W - 40, top); c.stroke(); c.set_dash([])
+    text(c, "same height", 30, top + 44, DIM, W - 60 - 160, center=False)
+    c.set_source_rgb(*TRACK); c.rectangle(0, floor, W, 14); c.fill()                                               # floor
+    reveal = tl >= PICK + R["race"]
+    # trails every 0.05 s (physical)
+    for j in range(1, int(t_ / 0.05) + 1):
+        tj = j * 0.05; yj = top + 0.5 * G * tj * tj * SC
+        c.set_source_rgba(*COL["A"], 0.45); c.arc(x0, yj, 9, 0, 2 * math.pi); c.fill()
+        c.set_source_rgba(*COL["B"], 0.45); c.arc(x0 + 90 + R["vx"] * tj * SC, yj, 9, 0, 2 * math.pi); c.fill()
+        if reveal:
+            c.set_source_rgba(1, 1, 1, 0.25); c.set_line_width(2); c.move_to(x0, yj); c.line_to(x0 + 90 + R["vx"] * tj * SC, yj); c.stroke()
+    y = top + 0.5 * G * t_ * t_ * SC
+    bob = 3 * math.sin(tl * 9) if tl < PICK else 0
+    ball(c, x0, y + bob, BR, COL["A"], "A"); ball(c, x0 + 90 + R["vx"] * t_ * SC, y + bob, BR, COL["B"], "B")
+    if race_t >= tf or reveal:
+        text(c, f"both: {tf:.2f} s", 40, floor + 70, WHITE)
+
+def chips(c, R, tl):
+    if "chips" not in R: return
+    reveal = tl >= PICK + R["race"]; n = len(R["chips"]); w = 300; gap = 30; x0 = (W - n * w - (n - 1) * gap) / 2; y = 470
+    for j, ch in enumerate(R["chips"]):
+        lab = ch[0]; x = x0 + j * (w + gap); win = reveal and (lab == R["answer"][0] if R["answer"] != "TIE" else lab == "C")
+        c.set_source_rgb(*COL[lab]); rr(c, x, y, w, 76, 16)
+        if win: c.fill(); text(c, ch, 38, y + 52, BG, x + w / 2)
+        else: c.set_line_width(4); c.stroke(); text(c, ch, 38, y + 52, COL[lab], x + w / 2)
+        if win:
+            u = ease((tl - PICK - R["race"]) / 0.3); c.set_source_rgb(*WHITE); c.set_line_width(6)
+            rr(c, x - 10 - 8 * (1 - u), y - 10 - 8 * (1 - u), w + 20 + 16 * (1 - u), 96 + 16 * (1 - u), 22); c.stroke()
+
+def frame(t):
+    sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf); c.set_source_rgb(*BG); c.paint()
+    if t < T_SCORE:
+        k = max(i for i, R in enumerate(ROUNDS) if R["t0"] <= t); R = ROUNDS[k]; tl = t - R["t0"]
+        header(c, k, R, tl); countdown(c, tl)
+        (lanes_frame if R["kind"] == "lanes" else throw_frame)(c, R, tl, k); chips(c, R, tl)
+        if k == 0 and tl < PICK:
+            c.save(); pz = 1 + 0.04 * math.sin(tl * 6); c.translate(W / 2, 1720); c.scale(pz, pz); c.translate(-W / 2, -1720)
+            plaque(c, "BET YOU GET ONE WRONG", 58, 1740, RED, WHITE); c.restore()
+        if PICK <= tl < PICK + R["race"]:
+            text(c, f"SLOW MOTION ×{R['slow']:g} · no friction · real gravity", 34, 1860, DIM)
+        if tl >= PICK + R["race"]:
+            u = ease((tl - PICK - R["race"]) / 0.25)
+            c.set_source_rgba(*BG, 0.9 * u); c.rectangle(0, 1640, W, 280); c.fill()
+            plaque(c, R["why"][0], 56, 1720)
+            for j, s in enumerate(R["why"][1:]): text(c, s, 36, 1800 + 46 * j, WHITE)
+    else:
+        R = ROUNDS[-1]; lanes_frame(c, R, R["len"] - 0.01, 2); chips(c, R, R["len"] - 0.01)
+        u = ease((t - T_SCORE) / 0.35); c.set_source_rgba(*BG, 0.96 * u); c.paint()
+        text(c, "HOW MANY DID YOU GET?", 64, 560, WHITE)
+        plaque(c, "COMMENT  _ / 3", 88, 720)
+        text(c, "answers: B · C · B", 42, 830, DIM)
+        text(c, "PREDICT IT #2", 84, 1060, YEL); text(c, "TOMORROW — HARDER PHYSICS", 46, 1135, WHITE)
+        c.save(); c.translate(W / 2, 1320); c.scale(0.85 + 0.15 * u, 0.85 + 0.15 * u); c.translate(-W / 2, -1320)
+        plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1340); c.restore()
+        text(c, "so you don't miss the next round", 42, 1450, WHITE)
+    return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
+
+def sfx(path):
+    sr = 44100; n = int(TOTAL * sr); a = np.zeros(n)
+    def add(t0, sig):
+        i = int(t0 * sr); a[i:i + len(sig)] += sig[:max(0, n - i)]
+    def tone(f, d, v, decay=18):
+        tt = np.arange(int(d * sr)) / sr; return v * np.sin(2 * np.pi * f * tt) * np.exp(-decay * tt)
+    for R in ROUNDS:
+        s0 = R["t0"]; add(s0, tone(330, .4, .25, 8) + tone(495, .4, .15, 8))
+        for sec in range(3): add(s0 + sec, tone(1000 + 200 * sec, .08, .3, 60))
+        tt = np.arange(int(PICK * sr)) / sr; f = 110 * 2 ** (tt / PICK)
+        add(s0, 0.05 * np.sin(2 * np.pi * np.cumsum(f) / sr) * (0.4 + 0.6 * tt / PICK))
+        add(s0 + PICK, tone(1568, .25, .35, 12))                                   # GO
+        rd = R["race"]; tt = np.arange(int(rd * sr)) / sr                           # rolling rumble
+        add(s0 + PICK, 0.08 * np.sin(2 * np.pi * (80 + 60 * tt / rd) * tt) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * tt)))
+        for T in R["T"]: add(s0 + PICK + T * R["slow"], tone(1046, .3, .3, 10))      # finish ticks at the REAL finish times
+        add(s0 + PICK + rd, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
+    tt = np.arange(n) / sr
+    add(0, 0.045 * (np.sin(2 * np.pi * 220 * tt) + 0.6 * np.sin(2 * np.pi * 277.2 * tt) + 0.5 * np.sin(2 * np.pi * 329.6 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * tt)))
+    add(T_SCORE, tone(659, .7, .25, 5) + tone(988, .7, .15, 5))
+    a = np.clip(a, -1, 1); w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+    w.writeframes((a * 32000).astype(np.int16).tobytes()); w.close()
+
+if __name__ == "__main__":
+    print("round times:", [[round(x, 3) for x in R["T"]] for R in ROUNDS], "answers", R1["answer"], R2["answer"], R3["answer"])
+    print("round starts:", [round(R["t0"], 2) for R in ROUNDS], "score", round(T_SCORE, 2), "end", round(T_END, 2), "total", round(TOTAL, 2))
+    if len(sys.argv) < 2: sys.exit()
+    out = sys.argv[1]
+    if os.environ.get("SNAP"):
+        import PIL.Image
+        for s in os.environ["SNAP"].split(","): PIL.Image.fromarray(np.ascontiguousarray(frame(float(s)))).save(f"{out}_{s}.png")
+        sys.exit()
+    wav = out + ".sfx.wav"; sfx(wav)
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "fast", "-c:a", "aac", "-b:a", "160k", "-shortest", out],
+                         stdin=subprocess.PIPE)
+    for f in range(int(TOTAL * FPS)): p.stdin.write(np.ascontiguousarray(frame(f / FPS)).tobytes())
+    p.stdin.close(); p.wait()
