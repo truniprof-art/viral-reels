@@ -254,3 +254,6 @@ def ocean(c, x, g, w, depth_px, a=1.0, t=0.0):
     for i in range(0, int(w) + 1, 10): c.line_to(x + i, g - 4 * math.sin(i / 14 + t * 3))
     c.line_to(x + w, g + depth_px); c.line_to(x, g + depth_px); c.close_path(); c.fill_preserve()
     c.set_source_rgba(*INK, a); c.set_line_width(3); c.stroke()
+
+
+def endbg(c): blueprint(c)

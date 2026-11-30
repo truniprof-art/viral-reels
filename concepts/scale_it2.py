@@ -7,7 +7,12 @@ Earth as an NBA basketball (23.9 cm, callback to #1): 12,262 / 12,742,000 * 239 
 Usage: python3 scale_it2.py OUT.mp4 (SNAP=t1,t2 for stills); voice via voice_mix.py scale_it_2.json."""
 import os, sys, math, subprocess, wave
 import numpy as np, cairo
-import scale_look as L
+import scale_look
+LOOK = os.environ.get('LOOK', 'collage')    # D30b 11-30: 'collage' (default) or 'blueprint'
+if LOOK == 'collage':
+    import scale_collage as L
+else:
+    L = scale_look
 from scale_look import person, bus, building, eiffel, burj, everest
 from scale_it import text, plaque, ease, basketball, dot, ring, dashed, W, H, FPS, BG, YEL, WHITE, BLUE, DIM, RED, GREEN, FONT
 
@@ -60,8 +65,11 @@ def world(c, t):
     c.set_source_rgb(*L.INK); c.set_line_width(2); c.rectangle(HX - hw / 2, g, hw, hd); c.stroke()
     if t > 1.2: L.tape(c, HX + hw / 2 + 6, g, hd, m, 40, min(1, (t - 1.2) / 0.5))
     # above ground, true heights
-    everest(c, 640, g, px(EVEREST)); burj(c, 525, g, px(828)); eiffel(c, 430, g, px(330))
-    building(c, 335, g, px(18), px(30)); bus(c, 262, g, px(12), px(3.2)); person(c, HX + px(0.9) + 40, g, px(1.8))
+    def land(c):
+        everest(c, 640, g, px(EVEREST)); burj(c, 525, g, px(828)); eiffel(c, 430, g, px(330))
+        building(c, 335, g, px(18), px(30)); bus(c, 262, g, px(12), px(3.2)); person(c, HX + px(0.9) + 40, g, px(1.8))
+    if LOOK == 'collage': L.cutout(c, land, (0, 0, W, g + 4), fringe=7)
+    else: land(c)
     for name, val, size, top, x, ax in (("YOU", "1.8 m", px(1.8), px(1.8), HX + px(0.9) + 120, HX + px(0.9) + 40),
                                         ("BUS", "12 m", px(12), px(3.2), 262 + px(6) + 40, 262 + px(6)),
                                         ("10 FLOORS", "30 m", px(30), px(30), 335 + 40, 335 + px(9)),
@@ -79,6 +87,7 @@ def world(c, t):
 
 def frame(t):
     sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf)
+    if LOOK == 'collage': L.set_time(t)
     if t < T_BALL:
         world(c, t)
         if t < 2.4:      # D29: one short line, gone by 2.4 s, the zoom is already moving under it
@@ -90,7 +99,7 @@ def frame(t):
             L.headline(c, "DEEPER THAN EVEREST IS TALL", 1700, 50, YEL, a)
             if t > T_HOLD + 1.8: L.headline(c, "AND DEEPER THAN THE OCEAN", 1810, 50, L.CYAN, ease((t - T_HOLD - 1.8) / 0.4))
     elif t < T_END:   # callback to #1: Earth as a basketball
-        L.blueprint(c); lt = t - T_BALL
+        L.endbg(c); lt = t - T_BALL
         text(c, "IF EARTH WERE", 90, 270, WHITE); text(c, "A BASKETBALL…", 90, 380, YEL)
         r = 330; cx, cy = W / 2, 840
         c.new_path(); c.arc(cx, cy, r + 8, 0, 2 * math.pi); c.set_source_rgb(*L.INK); c.fill(); basketball(c, cx, cy, r, 0.2)
@@ -99,7 +108,7 @@ def frame(t):
             px_, py_ = cx, cy - r; ring(c, px_, py_, 30, YEL, 6)
             c.set_source_rgba(*YEL, a); c.set_line_width(5); c.move_to(px_ + 25, py_ + 20); c.line_to(760, 1330); c.stroke()
             c.save(); c.new_path(); c.arc(W / 2, 1460, 190, 0, 2 * math.pi); c.clip()
-            c.set_source_rgb(0.95, 0.47, 0.13); c.paint(); L.blueprint(c, 1270, 1390)
+            c.set_source_rgb(0.95, 0.47, 0.13); c.paint(); scale_look.blueprint(c, 1270, 1390)
             c.set_source_rgb(0.01, 0.01, 0.02); c.rectangle(W / 2 - 6, 1390, 12, 70 * a); c.fill()
             c.restore(); ring(c, W / 2, 1460, 190, L.INK, 14); ring(c, W / 2, 1460, 190, YEL, 7)
             L.callout(c, "THE HOLE", "(magnified)", W / 2 + 200, 1450, YEL, a, 34, (W / 2 + 8, 1420))
@@ -107,14 +116,16 @@ def frame(t):
             L.headline(c, "0.23 mm DEEP", 1760, 66, YEL, ease((lt - 2.0) / 0.4))
             if lt > 2.4: text(c, "thinner than 3 sheets of paper", 46, 1860, WHITE, a=ease((lt - 2.4) / 0.4))
     else:
-        L.blueprint(c); u = ease((t - T_END) / 0.35)
+        L.endbg(c); u = ease((t - T_END) / 0.35)
         L.headline(c, "NEXT: SCALE IT #3", 560, 84, YEL)
         text(c, "THE BIGGEST ANIMAL", 76, 760, WHITE); text(c, "THAT EVER LIVED", 76, 860, WHITE)
         c.save(); c.translate(W / 2, 1170); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1170)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1190, YEL, BG); c.restore()
         text(c, "a new true-to-scale comparison every day", 42, 1340, WHITE)
     L.badge(c, int(os.environ.get("SCALE_EP", "2")))
-    if t < T_END: text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.85, 0.85, 0.9))
+    if t < T_BALL and LOOK == 'collage': text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.15, 0.13, 0.12))
+    elif t < T_END: text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.85, 0.85, 0.9))
+    if LOOK == 'collage': L.grain_all(c)
     return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
 
 def audio(path):

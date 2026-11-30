@@ -83,3 +83,4 @@ Council: +distribution; viewer, creative-director, recruiter rewritten. Countrie
 2026-11-30 09:50 followers=45
 - 2026-11-30 09:50 Ep52 SCALE IT #2 (deepest hole, D25 one-scale zoom, ElevenLabs George) posted IG 18204432874379364 + FB. Promise ledger: SCALE IT #2 kept; new promise SCALE IT #3 = blue whale (next N1 slot).
 - 2026-11-30 10:30 D30: SCALE IT signature look (scale_look.py) after Kolya's feedback; Ep52 re-rendered for YouTube in the new look.
+- 2026-11-30 11:20 D30b: SCALE IT switched to own paper-collage look (scale_collage.py); Ep52 collage version sent to Kolya for YouTube.
