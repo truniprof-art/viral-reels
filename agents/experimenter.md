@@ -9,3 +9,7 @@ Honest limits: never call a result from <3 posts per arm or posts <24 h old. Say
 Return ≤250 words: #1 measurement problem, ONE decision (a concrete test design: arms, slots, how many posts, the stop rule), the metric + check date.
 
 Added 2026-11-25 (recruiter): you also take over geo's request — in data.md the Director logs views at +1 h and +24 h per post when available; use them to compare slots.
+
+## Scope update 2026-12-01 (recruiter)
+- Own the D35/D36 readout on 12-04: table with confidence levels and stop rules.
+- Each night audit that log.md has followers=N for every run and that YT subs/1k at 48 h is logged per post; flag gaps.

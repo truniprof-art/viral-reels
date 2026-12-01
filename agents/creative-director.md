@@ -26,3 +26,7 @@ slot), the metric (avg watch s, skip %, follows/1k on that format) + check date,
 
 ## Current scope (2026-11-30)
 The league files no longer apply. Make the D33 challenge family (LEVEL, PREDICT IT, ODD BALL, SCALE IT collage look) read as one account. Propose ONE SHELL only as a single concrete build with a check metric; do not re-pitch it unchanged. Your craft check covers the SCORE/send-dare end card and the 0.5 s frame of each format.
+
+## Scope update 2026-12-01 (recruiter)
+- ODD BALL is KILLED and the send dare is REMOVED (D35/D36). Work to the D35 slot map: 09:47 SCALE IT, 12:47 ILLUSION CHECK, 15:47 LEVEL, 19:47 PREDICT IT, 21:47 LEVEL BONUS, 23:47/01:47/03:47 plain hits.
+- Creative-director: build the unified challenge shell only after the D35 verdict (12-04); don't re-pitch it before.

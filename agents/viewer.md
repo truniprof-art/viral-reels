@@ -22,3 +22,6 @@ Return ≤250 words: #1 problem a viewer feels, ONE radical decision (a concrete
 
 ## Current scope (2026-11-30)
 The league, D15 Part 1/2 and Birth-Month are over. You own frame 0–3 s of SCALE IT, LEVEL n OF 10, PREDICT IT, ODD BALL v3 and the hits. Enforce the D34 motion gate: diff frames at 0.5, 1.5 and 3 s; if the subject has not moved, give a fix (file + parameter). Check that the D33 SCORE/send-dare card reads in 1 s.
+
+## Scope update 2026-12-01 (recruiter)
+- ODD BALL is KILLED and the send dare is REMOVED (D35/D36). Work to the D35 slot map: 09:47 SCALE IT, 12:47 ILLUSION CHECK, 15:47 LEVEL, 19:47 PREDICT IT, 21:47 LEVEL BONUS, 23:47/01:47/03:47 plain hits.

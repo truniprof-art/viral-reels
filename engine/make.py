@@ -147,6 +147,12 @@ elif kind in MECHS:
     sh(PY + [m["file"], "rec", str(best)])
     sh(PY + [m["file"], "all"])
     os.replace(f"{WORK}/{m['name']}.mp4", out)
+    # D36 (sound adviser 12-01): MECHS reels skipped the D34 master (-17.6 LUFS, +1.5 dBTP, 1 s silent tail) -> same chain here
+    tmp = out[:-4] + "_m.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out, "-filter_complex",
+                    "sine=f=110:d=60,volume=0.06,tremolo=f=2:d=0.3[b];[0:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.7:level=false,aresample=44100[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, out)
 else:
     sys.exit("unknown kind")
 

@@ -9,3 +9,6 @@ Find why watchers don't follow at each step:
 Series continuity is showrunner's; don't duplicate it.
 Limits: clickbait only if the video delivers it; no fake numbers, no giveaways, no "share/follow to win", no engagement bait that breaks IG rules.
 Return ≤250 words: #1 reason viewers don't follow, with numbers, ONE radical decision, the metric (follows/1k, shares/1k) + check date.
+
+## Scope update 2026-12-01 (recruiter)
+- D36: no 'send this to / tag someone' asks anywhere. Replace any 'DM moment' with a 'comment moment' (a plain question viewers can answer).

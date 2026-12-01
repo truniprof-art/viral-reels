@@ -1,7 +1,7 @@
 # Strategy — crush.multiply (was remon_cats; renamed by Kolya 2026-11-25) (start 2026-11-23, deadline 2027-02-23)
 
 ## Platforms
-UPDATE 2026-11-24 (Kolya): INSTAGRAM ONLY. The YouTube channel is blocked; no YouTube uploads or analysis until Kolya says otherwise.
+UPDATE 2026-11-25 (Kolya, supersedes 11-24): YouTube is back — Kolya uploads Shorts by hand from the packages we send (07:30–23:00 Kyiv); we read channel "Trunik" analytics only. Facebook Page mirror since 11-29.
 Instagram Reels + YouTube Shorts (added 2026-11-23). TikTok: hands off, per Kolya.
 
 ## PRIORITY (Kolya, 2026-11-24, latest): ACCOUNT SUCCESS FIRST, money follows
@@ -78,3 +78,6 @@ Why (data 23–25.11): first showings of new mechs avg ~9.9k views (median 5.5k,
 - KPI: IG followers 47 (+2/day, ~0.2 follows/1k) vs needed ~110/day → ~50× behind. Daily views fell 93k (11-24) → ~10k (11-30); every post since 11-29 sits at 1.1–1.9k; 0 shares since 11-27. FB Page: ~8.5k Reels plays since 11-29, 3 page follows. YT (Windsor stale): ~1.0–1.45k per Short, 0–2 subs; LEVEL 1 ~6 subs/1k (owner-reported).
 - What changes this week: D33 send-first challenge ladder (LEVEL n OF 10, PREDICT IT, ODD BALL — score card + send dare, 100% replies, per-run followers log) and D34 motion+audio gate. MAP IT tested 12-02..04 in the 23:47 hybrid slot. Day-15 formal review (12-10): if follows/1k is still <0.45 on every format, reboot the niche entirely.
 - Monetisation guard (money adviser): YouTube YPP for new applicants rises to 20M Shorts views/90 days from 2027-02-01 — not reachable soon; protect future fan funding by marking the channel 'not made for kids' (needs Kolya).
+
+## KPI check 2026-12-01 (day 6/90)
+IG followers 52 (need ~110/day; actual +2…+5/day, ~0.4 follows/1k). FB Page 14 follows (0.84/1k today). YT: LEVEL 1 ~4.8 subs/1k vs satisfying ~0.5–1 (stale cache). Change for the week: D35 challenge account (3-day test to 12-04) + D36 clean signals (no share bait, audio master, first split ≤0.6 s). Day-15 formal checkpoint: 12-11.

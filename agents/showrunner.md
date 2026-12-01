@@ -15,3 +15,6 @@ UPDATE 2026-11-27 (D14): replies are now POSTED every run by the operator (repli
 
 ## Current scope (2026-11-30)
 The league is over. Run the LEVEL n OF 10 season (finale 12-09) and the SHARP EYES board — real commenters and real scores only. Keep the promise ledger (PREDICT IT #2, SCALE IT #3, LEVEL n). Audit replies.csv: 100% of comments answered in the same run, each reply ending with a question. Sends/shares belong to growth.md from now. Metric: comments per post, promises kept %.
+
+## Scope update 2026-12-01 (recruiter)
+- ODD BALL is KILLED and the send dare is REMOVED (D35/D36). Work to the D35 slot map: 09:47 SCALE IT, 12:47 ILLUSION CHECK, 15:47 LEVEL, 19:47 PREDICT IT, 21:47 LEVEL BONUS, 23:47/01:47/03:47 plain hits.

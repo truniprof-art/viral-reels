@@ -1,4 +1,5 @@
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
+- [KILLED 2026-12-01 night, D35] ODD BALL (all versions): v1 too easy, v2 impossible (Kolya), v3 failed the fresh judge twice. Hybrid slots → PREDICT IT / ILLUSION CHECK / LEVEL BONUS.
 - [KILLED 2026-11-29 22:10 by Kolya: "відстой" — N3 MICRO-CARTOONS removed from the bank; no cartoon/character formats in the niche sprint. Ep48 to be deleted from IG.]
 - [done 11-29 19:49 Ep47] N1 SCALE IT #1: Sun = basketball (concepts/scale_it.py + scale_it_1.json, ElevenLabs George, guess 1/8/26 m, NBA court, Proxima ~6,900 km). PROMISED next: #2 deepest hole
 - [done 11-29 15:52 Ep46] N2 LEVEL 1: odd-one-out, 3 rounds (C-rings, tile shade, B among 8s), 6 s each, score card, ElevenLabs Jessica host
@@ -11,6 +12,30 @@ NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content insi
 NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number' (real-world counts), N6 'Would you rather' (own 2D art).
 
 # Ideas backlog (newest on top; mark [done] when built)
+
+## 2026-12-01 (23:00) — council: why things hit + next ideas
+Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP (2,285, skip 25%); yesterday's ODD BALL v2 grew to 3,980 (press broad look, 0 comments). Nothing passed 5k; 0 shares everywhere (incl. every 'send this to…' dare). Follows +5 (0.4/1k). The only per-post follow outlier is LEVEL 1 on YouTube (~4.8 subs/1k). → D35 challenge account, D36 clean signals.
+
+### Concept track (best first)
+- ILLUSION CHECK #n (scout, D35 12:47): one classic 19th-c. illusion per reel redrawn in our 2D style (Müller-Lyer, Ebbinghaus, café wall, Hermann grid, Zöllner, Ponzo), 3 s pick A/B/SAME, then the proof animates (lines slide together, ruler drops). End card: score + 'ILLUSION #n+1 tomorrow'. Build as concepts/illusion.py on level_n.py's shell. First post through the D27 judge.
+- LEVEL n BONUS (data-skeptic, D35 21:47): one round harder than that day's LEVEL; answer revealed + 'LEVEL n+1 tomorrow 15:47'.
+- PREDICT IT #4 (showrunner, 12-02 19:47): rounds inspired by real comments — cliff height where 45° stops/starts winning (@zacha_rydeckerjcl), the push as the trick (@notu17835); credit them by name on screen.
+- LEVEL with an unscored bonus round whose answer opens the next LEVEL in its first 2 s (growth) — honest cliffhanger.
+
+### New mechanisms
+- ×2 SIEVE DRUM: spinning perforated drum, only shapes falling through a hole split.
+- DOMINO GATE: bars tip one by one, each releases a ×2 burst.
+- FIRST-SPLIT-AT-0.3 s rig for every family (viewer/D36): object spawns touching the laser/gate.
+
+### Hit variations (structural, never repeat a build)
+- press LEFT-STEP: slab on the left third + a ledge step on the right slope.
+- wheel TWIN-HUB: two small wheels side by side, opposite spin, one trough.
+- gates FUNNEL: 3 gates in a narrowing V of columns.
+
+### Experiments
+- LEVEL 4: visible '4/10' progress bar + dated end card 'LEVEL 5 · TOMORROW 15:47' (experimenter) — metric YT subs/1k at 48 h vs the same day's hit.
+- Voiced sign-off on hits (sound): one premade ElevenLabs voice reads the final count + 'next one tomorrow' on 2 of 3 night hits.
+- Trial Reels (distribution): after the D35 read, 2/day as NEW renders with trial_params SS_PERFORMANCE.
 
 ## 2026-11-30 (23:00) — council: why things hit + next ideas (+ weekly trend scan)
 Why: nothing broke out today — every post 1.1–1.9k (account ceiling). Best of the day = LEVEL 2 (1,813, skip 30.8%, 1 viewer comment) → motion from frame 0 + tension bed fixed the puzzle skip. No post led to measurable follows (+2/day). 0 shares since 11-27 = the blocker.

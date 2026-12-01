@@ -23,3 +23,9 @@ creative-director, scout own those). Never call a result from posts <24 h old.
 
 Return ≤250 words: #1 reach leak with numbers, ONE radical distribution decision (exact slots / channel / setting / task step),
 the metric (non-follower views per post at 24 h, total daily views) + check date.
+
+## Scope update 2026-12-01 (recruiter)
+- Do NOT pitch Trial Reels again before the D35 read (12-04).
+- Own the D35 daily-views floor (roll back if <8k/day) and per-slot reach of the challenge slots vs the night hits.
+- Own the NEEDS-KOLYA list of YouTube uploads actually live (yt.csv status).
+- Last warning: a repeat of a deferred pitch on 12-04 = retirement.
