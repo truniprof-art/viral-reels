@@ -195,4 +195,6 @@ Top: press 19:49 (circle:char) 36.4k, skip 23.1%, 15.6 s; press 14:38 27.7k; gat
 - [done 2026-11-25: gates_zig] Gates variation: a "waterfall" of x2 gates in a zigzag (each gate shifted left/right), nuts bounce gate to gate — same readable glow, new path.
 - Press variation: a press with a WINDOW counter on the slab showing how many it crushed (the machine "keeps score") — prediction bait.
 - Cold-open test (viewer): first 0.7 s shows the final full tank with "1 → ?", then cut to 0:30 — test on one gates post.
-- [ ] N1 SCALE IT #3 (PROMISED on Ep52 end card = next N1 slot): biggest animal that ever lived (blue whale ~30 m / ~190 t), same D25 one-scale zoom rule; true numbers, source in caption.
+- [done 12-01 09:53 Ep60] N1 SCALE IT #3 (PROMISED on Ep52 end card = next N1 slot) — concepts/scale_it3.py + scale_it_3.json (collage look; eye close-up → zoom-out lineup bus|bus|elephant|you, whale stands up next to 10 floors, 30-elephant weight card): biggest animal that ever lived (blue whale ~30 m / ~190 t), same D25 one-scale zoom rule; true numbers, source in caption.
+
+- [ ] N1 SCALE IT #4 (PROMISED on Ep60 end card = next 09:47 SCALE IT slot): the tallest tree on Earth (coast redwood 'Hyperion', ~116 m, California) on one scale — person, bus, 10 floors, Statue of Liberty-height generic monument? (no brands: use 'a 30-storey building' ~100 m), blue whale stood up (callback to #3, 30 m). Collage look (D30b), motion from frame 0 (D34).
