@@ -7,6 +7,7 @@ NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content insi
 - LOOK for every SCALE IT (D30b, Kolya 11-30 chose the paper-collage look): concepts/scale_collage.py (LOOK=collage, default) — paper grain, torn strata, halftone, cut-out landmarks with fringe+shadow, taped label scraps, cut-out headlines, yellow measuring tape + SCALE IT #n badge. Same API as scale_look.py (blueprint fallback).
 - RULE for every SCALE IT (Kolya 11-29 on #1: 'concept good, comparisons bad — the scale isn't visible'): show, don't tell. Everything on ONE true-to-scale ruler, side by side, familiar references (person, bus, building, Eiffel…), one continuous camera move (zoom), live scale bar; no 'not to scale' insets except one clearly marked magnifier; no lists of numbers on cards.
 - [done 12-01 15:50 Ep62, seed 41: 6-pt star, clock 10:15, m among rn; 120 items; season OF 10 + send dare] N2 LEVEL 3 (PROMISED for 12-01 — 'even harder'): more/smaller/subtler, NEW round set (never reuse L1/L2 rounds); credit real 3/3 scorers of L2 (Sharp Eyes). Then: spot the difference (two 2D scenes, 3 changes)
+- [ ] N2 LEVEL 4 (PROMISED for 12-02 15:47): 11×13 items or tighter, NEW round set (never stars/clocks/rn-m, rings, tiles, O/0, B/8): e.g. a mirrored letter (R vs Я-free: use p/q), a hexagon among octagons, a 1-px thinner ring; credit real 3/3 scorers of L3 only.
 NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number' (real-world counts), N6 'Would you rather' (own 2D art).
 
 # Ideas backlog (newest on top; mark [done] when built)
