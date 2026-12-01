@@ -27,7 +27,7 @@ Why: nothing broke out today — every post 1.1–1.9k (account ceiling). Best o
 - MONTH CUP: 12 month bars under the press/wheel ('which birth month fills first?') — identity hook without countries.
 
 ### Hit variations (structural, never repeat a build)
-- press LEFT-STEP: slab on the left third + a ledge step on the right slope (opposite of 'right').
+- [note 12-01: press DEEP built instead, LEFT-STEP still open] press LEFT-STEP: slab on the left third + a ledge step on the right slope (opposite of 'right').
 - wheel TWIN-HUB: two small wheels side by side spinning opposite ways over one trough.
 - gates FUNNEL: 3 gates in a narrowing V of columns, tank narrows to the bottom.
 
