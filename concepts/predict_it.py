@@ -73,6 +73,24 @@ if PIT == 2:   # harder, non-textbook rounds (judge 11-30: avoid the familiar br
               angles=[("A", 30), ("B", 45), ("C", 60)], chips=["A · 30°", "B · 45°", "C · 60°"],
               why=["30° WINS — NOT 45°.", "45° is best only on flat ground;", "from a height a lower throw goes farther"])
     ROUNDS = [R1, R2, R3]
+if PIT == 3:   # 2026-12-01 21:47: counter-intuitive rounds — winner climbs back up; order of dip/hump doesn't matter; impact speed
+    def under(w, h): return cycloid(w, h)                       # w/h > pi/2 -> the fastest curve dips BELOW the finish and climbs back
+    def dh(w, D, Hh, rev=False):                                 # dip (depth D) on the first half, hump (height Hh) on the second
+        x = np.linspace(0, w, N); u = np.where(x < w / 2, x, x - w / 2) / (w / 2)
+        y = np.where(x < w / 2, D * (1 - np.cos(2 * np.pi * u)) / 2, -Hh * (1 - np.cos(2 * np.pi * u)) / 2)
+        return np.stack([x, y[::-1] if rev else y], 1)
+    R1 = dict(q="WHICH BALL WINS?", sub="both start still · finish is LOWER than start", kind="lanes", slow=3.0, v0=0.0, sc=760.0,
+              lanes=[("A", straight(1.0, 0.12), "STRAIGHT"), ("B", under(1.0, 0.12), "GOES BELOW + CLIMBS BACK")],
+              oy=[800, 1180], ox=150, chips=["A · STRAIGHT", "B · BELOW", "C · TIE"],
+              why=["B WINS — EVEN UPHILL.", "dropping deep early buys so much speed", "that the climb at the end can't undo it"])
+    R2 = dict(q="WHICH BALL WINS?", sub="same push · same dip · same hump · just swapped", kind="lanes", slow=3.0, v0=1.2, sc=760.0,
+              lanes=[("A", dh(1.0, 0.20, 0.055), "DIP FIRST"), ("B", dh(1.0, 0.20, 0.055, rev=True), "HUMP FIRST")],
+              oy=[830, 1250], ox=150, chips=["A · DIP 1ST", "B · HUMP 1ST", "C · TIE"],
+              why=["IT'S A TIE.", "speed depends only on height, and both", "balls pass the same heights — order doesn't matter"])
+    R3 = dict(q="WHICH HITS THE GROUND FASTER?", sub="same throw speed · one up, one down · no air", kind="cliff", metric="speed", slow=2.5, v0=4.0, h=2.0, sc=250.0,
+              angles=[("A", 55), ("B", -30)], chips=["A · UP", "B · DOWN", "C · SAME"],
+              why=["SAME SPEED: 7.4 m/s.", "the up-ball gives back on the way down", "every bit of speed it lost going up"])
+    ROUNDS = [R1, R2, R3]
 
 def cliff_xy(R, ang, t):
     a = math.radians(ang); return R["v0"] * math.cos(a) * t, R["v0"] * math.sin(a) * t - 0.5 * G * t * t   # metres, y UP
@@ -90,6 +108,11 @@ for R in ROUNDS:
     R["win"] = {"lanes": None}.get(R["kind"])
 if PIT == 1:
     R1["answer"] = "ABC"[int(np.argmin(R1["T"]))]; R3["answer"] = "AB"[int(np.argmin(R3["T"]))]; R2["answer"] = "TIE"
+elif PIT == 3:
+    R1["answer"] = "TIE" if abs(R1["T"][0] - R1["T"][1]) < 1e-3 else "AB"[int(np.argmin(R1["T"]))]
+    R2["answer"] = "TIE" if abs(R2["T"][0] - R2["T"][1]) < 1e-3 else "AB"[int(np.argmin(R2["T"]))]
+    R3["V"] = [math.hypot(R3["v0"] * math.cos(math.radians(a)), R3["v0"] * math.sin(math.radians(a)) - G * T) for (_, a), T in zip(R3["angles"], R3["T"])]
+    R3["answer"] = "TIE" if abs(R3["V"][0] - R3["V"][1]) < 1e-3 else "AB"[int(np.argmax(R3["V"]))]
 else:
     R1["answer"] = "TIE" if abs(R1["T"][0] - R1["T"][1]) < 1e-3 else "AB"[int(np.argmin(R1["T"]))]
     R2["answer"] = "ABC"[int(np.argmin(R2["T"]))]; R3["answer"] = "ABC"[int(np.argmax(R3["X"]))]
@@ -173,14 +196,17 @@ def cliff_frame(c, R, tl, k):
         if tl < PICK:   # aiming arrows sweep in from flat to their angle (motion from frame 0)
             aa = a * ease(0.25 + tl / 1.2); L = 150 + 12 * math.sin(tl * 6 + i)
             c.set_source_rgb(*COL[lab]); c.set_line_width(7); c.move_to(x0 + 10, y0 - BR); c.line_to(x0 + 10 + L * math.cos(aa), y0 - BR - L * math.sin(aa)); c.stroke()
-            text(c, f"{lab} {ang}°", 30, y0 - BR - (L + 30) * math.sin(aa) + 10, COL[lab], x0 + 10 + (L + 60) * math.cos(aa))
+            text(c, (f"{lab} {'UP' if ang > 0 else 'DOWN'} {abs(ang)}°" if R.get("metric") == "speed" else f"{lab} {ang}°"), 30, y0 - BR - (L + 30) * math.sin(aa) + 10, COL[lab], x0 + 10 + (L + 60) * math.cos(aa))
         T = R["T"][i]; t_ = min(race_t, T)
         for j in range(1, int(t_ / 0.04) + 1):
             xj, yj = cliff_xy(R, ang, j * 0.04); c.set_source_rgba(*COL[lab], 0.5); c.arc(x0 + 10 + xj * sc, y0 - BR - yj * sc, 7, 0, 2 * math.pi); c.fill()
         if race_t > 0:
             xx, yy = cliff_xy(R, ang, t_); bx, by = x0 + 10 + xx * sc, y0 - BR - yy * sc
             ball(c, bx, min(by, ground - BR), BR, COL[lab], lab)
-            if race_t >= T or reveal:
+            if R.get("metric") == "speed":
+                vx_, vy_ = R["v0"] * math.cos(a), R["v0"] * math.sin(a) - G * t_
+                text(c, f"{math.hypot(vx_, vy_):.1f} m/s", 40 if race_t >= T else 32, (ground - 80 - 56 * i) if race_t >= T else min(by, ground - BR) - BR - 22, COL[lab], bx)
+            elif race_t >= T or reveal:
                 text(c, f"{R['X'][i]:.2f} m", 32, ground - 70 - 48 * i, COL[lab], bx)
     if tl < PICK:
         ball(c, x0 + 10, y0 - BR - HOP * abs(math.sin(tl * 4.2)), BR, WHITE, "?")
@@ -200,7 +226,7 @@ def lanes_frame(c, R, tl, k):
             for r_ in range(2):
                 c.set_source_rgb(*(WHITE if (q + r_) % 2 == 0 else BG)); c.rectangle(fx + 32 + q * 14, fy - 120 + r_ * 14, 14, 14); c.fill()
         draw_track(c, pts, ox, oy, SC_)
-        text(c, f"{lab} · {name}", 34, oy - 52, COL[lab], ox + 50, center=False)
+        text(c, f"{lab} · {name}", 34, oy - 52, COL[lab], ox + (80 if PIT >= 3 else 50), center=False)
         p, tt = pos_at(pts, ts, race_t); tg = tangent_at(pts, ts, race_t); nrm = np.array([tg[1], -tg[0]])
         bob = (-HOP * abs(math.sin(tl * 4.2 + i * 1.1)) if PIT >= 2 else 3 * math.sin(tl * 9 + i)) if tl < PICK else 0
         bx, by = ox + p[0] * SC_ + nrm[0] * (BR + 6), oy + p[1] * SC_ + nrm[1] * (BR + 6) + bob
@@ -252,7 +278,7 @@ def frame(t):
         {"lanes": lanes_frame, "throw": throw_frame, "chords": chords_frame, "cliff": cliff_frame}[R["kind"]](c, R, tl, k); chips(c, R, tl)
         if k == 0 and tl < PICK:
             c.save(); pz = 1 + 0.04 * math.sin(tl * 6); c.translate(W / 2, 1720); c.scale(pz, pz); c.translate(-W / 2, -1720)
-            plaque(c, "BET YOU GET ONE WRONG" if PIT == 1 else "HARDER THAN #1. BET YOU MISS ONE", 54, 1740, RED, WHITE); c.restore()
+            plaque(c, {1: "BET YOU GET ONE WRONG", 2: "HARDER THAN #1. BET YOU MISS ONE"}.get(PIT, "3 BETS. BET YOU MISS TWO"), 54, 1740, RED, WHITE); c.restore()
         if PICK <= tl < PICK + R["race"]:
             text(c, f"SLOW MOTION ×{R['slow']:g} · " + ("no air · real gravity" if R["kind"] == "cliff" else "no friction · real gravity"), 34, 1860, DIM)
         if tl >= PICK + R["race"]:
@@ -267,7 +293,7 @@ def frame(t):
             text(c, "HOW MANY DID YOU GET?", 64, 470, WHITE)
             plaque(c, "COMMENT  _ / 3", 88, 630)
             text(c, f"answers: {ANS}", 42, 740, DIM)
-            plaque(c, "SEND THIS TO SOMEONE", 52, 900, RED, WHITE); text(c, "who'll say 45° on round 3", 42, 975, WHITE)
+            plaque(c, "SEND THIS TO SOMEONE", 52, 900, RED, WHITE); text(c, "who'll say 45° on round 3" if PIT == 2 else "who'll say 'dip first' on round 2", 42, 975, WHITE)
             text(c, f"PREDICT IT #{PIT + 1}", 80, 1150, YEL); text(c, "THIS WEEK — NEW PHYSICS", 46, 1222, WHITE)
             c.save(); c.translate(W / 2, 1400); c.scale(0.85 + 0.15 * u, 0.85 + 0.15 * u); c.translate(-W / 2, -1400)
             plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1420); c.restore()
