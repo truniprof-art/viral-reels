@@ -10,8 +10,9 @@ BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RE
 FONT = "Poppins"
 SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = {1: (6, 8, 140)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items from Level 2 (harder)
-GX, GY = (W - COLS * CELL) // 2, 450
+COLS, ROWS, CELL = {1: (6, 8, 140), 3: (10, 12, 92)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
+GX, GY = (W - COLS * CELL) // 2, 450 if LEVEL < 3 else 455
+SEASON = LEVEL >= 3   # D33: 'LEVEL n OF 10' season (finale LEVEL 10 on 12-09), score card send dare
 rng = random.Random(SEED)
 
 # ---- rounds for LEVEL 1 (later levels add their own sets; never reuse) ----
@@ -39,6 +40,24 @@ LEVELS = {
         ("MEDIUM", lambda c, x, y, s, odd: tile(c, x, y, s, (0.66, 0.49, 0.98) if odd else (0.57, 0.40, 0.92))),
         ("HARD", lambda c, x, y, s, odd: glyph(c, x, y, s, "O" if odd else "0", WHITE))],
 }
+def star(ctx, x, y, s, pts, col, rot=0.0):
+    ctx.set_source_rgb(*col); ctx.new_path(); R, r = s * 0.40, s * 0.17
+    for k in range(2 * pts):
+        a = -math.pi / 2 + rot + k * math.pi / pts; rr = R if k % 2 == 0 else r
+        (ctx.move_to if k == 0 else ctx.line_to)(x + rr * math.cos(a), y + rr * math.sin(a))
+    ctx.close_path(); ctx.fill()
+
+def clock(ctx, x, y, s, minute, col):
+    ctx.set_source_rgb(*col); ctx.set_line_width(s * 0.07); ctx.new_path(); ctx.arc(x, y, s * 0.36, 0, 2 * math.pi); ctx.stroke()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    h = 10 + minute / 60; ah = -math.pi / 2 + h / 12 * 2 * math.pi; am = -math.pi / 2 + minute / 60 * 2 * math.pi
+    ctx.set_line_width(s * 0.08); ctx.move_to(x, y); ctx.line_to(x + s * 0.18 * math.cos(ah), y + s * 0.18 * math.sin(ah)); ctx.stroke()
+    ctx.set_line_width(s * 0.06); ctx.move_to(x, y); ctx.line_to(x + s * 0.28 * math.cos(am), y + s * 0.28 * math.sin(am)); ctx.stroke()
+
+# LEVEL 3 (12-01): 120 items, NEW round set — 6-point star among 5-point, a clock at 10:15 among 10:10, 'm' among 'rn'
+LEVELS[3] = [("", lambda c, x, y, s, odd: star(c, x, y, s, 6 if odd else 5, (1.0, 0.72, 0.25))),
+             ("", lambda c, x, y, s, odd: clock(c, x, y, s, 15 if odd else 10, (0.45, 0.85, 0.95))),
+             ("", lambda c, x, y, s, odd: glyph(c, x, y, s, "m" if odd else "rn", (0.98, 0.55, 0.70)))]
 ROUNDS = LEVELS[LEVEL]
 ODD = []
 for _ in ROUNDS:
@@ -64,7 +83,7 @@ def frame(t):
     c.set_source_rgb(*BG); c.paint()
     if t < T_SCORE:
         k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
-        text(c, f"LEVEL {LEVEL}", 132, 250, YEL)
+        text(c, f"LEVEL {LEVEL}" + (" OF 10" if SEASON else ""), 132 if not SEASON else 112, 250, YEL)
         plaque(c, "FIND THE ODD ONE" if LEVEL == 1 else f"1 OF {COLS*ROWS} IS WRONG", 64, 375, WHITE, BG)
         text(c, f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL == 1 else "") + (" · 6 SEC" if k == 0 else ""), 46, 1830, WHITE)
         # grid
@@ -74,6 +93,10 @@ def frame(t):
             for j in range(ROWS):
                 x = GX + (i + .5) * CELL; y = GY + (j + .5) * CELL; odd = (i, j) == ODD[k]
                 s = CELL * (1 - 0.3 * pop) * (1 + 0.25 * rev if odd else 1)
+                if SEASON:  # D34: rows slide in 0–0.6 s, then a slow sway so no frame is static
+                    sl = 1 - ease((lt - j * 0.03) / 0.25); x += sl * (W if j % 2 else -W) * 0.6
+                    y += 5 * math.sin(2 * math.pi * (lt * 0.5 + i * 0.07))
+                    s = CELL * (1 + 0.25 * rev if odd else 1)
                 c.push_group(); draw(c, x, y, s, odd); c.pop_group_to_source()
                 c.paint_with_alpha(1.0 if odd else 1 - 0.78 * rev)
         if rev > 0:
@@ -96,7 +119,13 @@ def frame(t):
                 x = 150 + n * 210; c.set_source_rgb(*WHITE); c.rectangle(x, 1060, 180, 120); c.fill()
                 text(c, o, 64, 1143, BG, x=x + 28)
         plaque(c, "COMMENT YOUR SCORE", 62, 1360, YEL, BG)
-        if os.environ.get("SHARP"):  # showrunner 'Sharp Eyes': credit REAL perfect scorers of the previous level (real comments only)
+        if SEASON:
+            plaque(c, "SEND IT TO SOMEONE", 52, 1530, RED, WHITE); plaque(c, "WHO'LL FAIL ROUND 3", 52, 1610, RED, WHITE)
+        if SEASON and not os.environ.get("SHARP"):  # no real 3/3 on the previous level -> invite, never invent names
+            text(c, "3/3 = YOUR NAME ON THE SHARP EYES BOARD", 38, 1740, (0.6, 0.65, 0.8))
+        elif os.environ.get("SHARP") and SEASON:
+            text(c, f"LEVEL {LEVEL-1} PERFECT 3/3: " + os.environ["SHARP"], 40, 1740, YEL)
+        if os.environ.get("SHARP") and not SEASON:  # showrunner 'Sharp Eyes': credit REAL perfect scorers of the previous level (real comments only)
             text(c, f"LEVEL {LEVEL-1} PERFECT 3/3:", 46, 1530, (0.6, 0.65, 0.8)); text(c, os.environ["SHARP"], 56, 1610, YEL)
     else:
         u = ease((t - T_END) / 0.35)
@@ -104,7 +133,7 @@ def frame(t):
         text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
         c.save(); c.translate(W / 2, 1150); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1150)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1170, YEL, BG); c.restore()
-        text(c, "a new level every day", 52, 1330, WHITE)
+        text(c, "a new level every day" if not SEASON else "a new level every day · LEVEL 10 = FINALE", 52 if not SEASON else 44, 1330, WHITE)
     return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
 
 def sfx(path):
