@@ -102,7 +102,7 @@ def opener(ctx, t, text, dur=2.6):
         return
 
     ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
-    text(ctx, f"{n} {ONE if n == 1 else LABEL}. ONE RULE.", W, y - 18, 58, ink(a), cairo.FONT_WEIGHT_BOLD, 2)
+    text(ctx, os.environ.get("BANNER") or f"{n} {ONE if n == 1 else LABEL}. ONE RULE.", W, y - 18, 58, ink(a), cairo.FONT_WEIGHT_BOLD, 2)   # D36(3): BANNER env = <=5-word build-specific line
     text(ctx, "HOW MANY AT 0:00?", W, y + 58, 50, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 4)
 
 def midcue(ctx, t, text, t0=12.0, dur=2.2):
