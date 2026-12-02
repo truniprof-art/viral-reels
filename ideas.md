@@ -19,7 +19,7 @@ Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP
 
 ### Concept track (best first)
 - [done #1 12-02 Ep69] ILLUSION CHECK #n (scout, D35 12:47): one classic 19th-c. illusion per reel redrawn in our 2D style (Müller-Lyer, Ebbinghaus, café wall, Hermann grid, Zöllner, Ponzo), 3 s pick A/B/SAME, then the proof animates (lines slide together, ruler drops). End card: score + 'ILLUSION #n+1 tomorrow'. Build as concepts/illusion.py on level_n.py's shell. First post through the D27 judge.
-- LEVEL n BONUS (data-skeptic, D35 21:47): one round harder than that day's LEVEL; answer revealed + 'LEVEL n+1 tomorrow 15:47'.
+- [done #1 12-02 Ep72: L4 BONUS half-closed eye] LEVEL n BONUS (data-skeptic, D35 21:47): one round harder than that day's LEVEL; answer revealed + 'LEVEL n+1 tomorrow 15:47'.
 - [done 12-02 19:50 Ep71] PREDICT IT #4 (showrunner, 12-02 19:47): rounds inspired by real comments — cliff height where 45° stops/starts winning (@zacha_rydeckerjcl), the push as the trick (@notu17835); credit them by name on screen.
 - LEVEL with an unscored bonus round whose answer opens the next LEVEL in its first 2 s (growth) — honest cliffhanger.
 

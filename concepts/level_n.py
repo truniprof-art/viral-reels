@@ -8,9 +8,10 @@ W, H, FPS = 1080, 1920, 30
 LEVEL = int(os.environ.get("LEVEL", "1")); SEED = int(os.environ.get("SEED", "7"))
 BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RED = (0.95, 0.22, 0.25)
 FONT = "Poppins"
-SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
+BONUS = bool(os.environ.get("BONUS"))  # D35 21:47 'LEVEL n BONUS': ONE round, harder than that day's level, then 'LEVEL n+1 tomorrow'
+SEARCH, REVEAL, GAP = (9.0 if BONUS else 6.0), (2.2 if BONUS else 1.6), 0.3
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = {1: (6, 8, 140), 3: (10, 12, 92), 4: (11, 12, 88)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
+COLS, ROWS, CELL = (12, 13, 84) if BONUS else {1: (6, 8, 140), 3: (10, 12, 92), 4: (11, 12, 88)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
 GX, GY = (W - COLS * CELL) // 2, 450 if LEVEL < 3 else 455
 SEASON = LEVEL >= 3   # D33: 'LEVEL n OF 10' season (finale LEVEL 10 on 12-09), score card send dare
 rng = random.Random(SEED)
@@ -72,7 +73,18 @@ def die(ctx, x, y, s, pips, col):
 LEVELS[4] = [("TILTED ARROW", lambda c, x, y, s, odd: arrow(c, x, y, s, math.radians(14) if odd else 0.0, (0.50, 0.92, 0.55))),
              ("DIE WITH 4 DOTS", lambda c, x, y, s, odd: die(c, x, y, s, 4 if odd else 5, (0.97, 0.94, 0.88))),
              ("ONE p AMONG q", lambda c, x, y, s, odd: glyph(c, x, y, s, "p" if odd else "q", (0.62, 0.78, 1.0)))]
-ROUNDS = LEVELS[LEVEL]
+def face(ctx, x, y, s, wink, col):
+    ctx.set_source_rgb(*col); ctx.new_path(); ctx.arc(x, y, s * 0.38, 0, 2 * math.pi); ctx.fill()
+    ctx.set_source_rgb(*BG); ex, ey, er = s * 0.13, s * 0.08, s * 0.055
+    ctx.new_path(); ctx.arc(x + ex, y - ey, er, 0, 2 * math.pi); ctx.fill()
+    if wink:
+        ctx.save(); ctx.translate(x - ex, y - ey); ctx.scale(1.15, 0.45); ctx.new_path(); ctx.arc(0, 0, er, 0, 2 * math.pi); ctx.restore(); ctx.fill()  # half-closed eye
+    else: ctx.new_path(); ctx.arc(x - ex, y - ey, er, 0, 2 * math.pi); ctx.fill()
+    ctx.set_line_width(s * 0.05); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.new_path(); ctx.arc(x, y + s * 0.02, s * 0.19, 0.2 * math.pi, 0.8 * math.pi); ctx.stroke()
+
+# LEVEL 4 BONUS (12-02 21:47): 156 faces, ONE has a half-closed eye — new round, never used before
+BONUS_ROUNDS = {4: [("ONE EYE IS HALF-CLOSED", lambda c, x, y, s, odd: face(c, x, y, s, odd, (1.0, 0.80, 0.20)))]}
+ROUNDS = BONUS_ROUNDS[LEVEL] if BONUS else LEVELS[LEVEL]
 ODD = []
 for _ in ROUNDS:
     while True:
@@ -104,10 +116,10 @@ def frame(t):
     c.set_source_rgb(*BG); c.paint()
     if t < T_SCORE:
         k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
-        text(c, f"LEVEL {LEVEL}" + (" OF 10" if SEASON else ""), 132 if not SEASON else 112, 250 if LEVEL < 4 else 232, YEL)
+        text(c, f"LEVEL {LEVEL}" + (" · BONUS" if BONUS else " OF 10" if SEASON else ""), 132 if not SEASON else 112, 250 if LEVEL < 4 else 232, YEL)
         if LEVEL >= 4: progress(c, 262, LEVEL)
         plaque(c, "FIND THE ODD ONE" if LEVEL == 1 else f"1 OF {COLS*ROWS} IS WRONG", 64, 375, WHITE, BG)
-        text(c, f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL in (1, 4) else "") + (" · 6 SEC" if k == 0 and LEVEL != 4 else ""), 46, 1830, WHITE)
+        text(c, (f"BONUS ROUND · {name}" if BONUS else f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL in (1, 4) else "")) + (" · 6 SEC" if k == 0 and LEVEL != 4 else ""), 46, 1830, WHITE)
         # grid
         rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH else 0
         pop = 1 - ease((lt) / 0.25) if lt < 0.25 else 0
@@ -132,6 +144,17 @@ def frame(t):
         if left > 0: text(c, f"{math.ceil(left)}", 110, 1770, RED if left < 2 else WHITE, x=None)
         text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.45, 0.5, 0.65))
     elif t < T_END:
+      if BONUS:
+        text(c, f"LEVEL {LEVEL} · BONUS", 100, 560, YEL); progress(c, 660, LEVEL)
+        text(c, "FOUND IT", 110, 860); text(c, "IN 9 SECONDS?", 100, 990)
+        for n, o in enumerate(["YES", "NO"]):
+            a = ease((t - T_SCORE - 0.25 * n) / 0.3)
+            if a > 0:
+                x = 250 + n * 320; c.set_source_rgb(*WHITE); c.rectangle(x, 1080, 260, 120); c.fill()
+                text(c, o, 72, 1166, BG, x=x + (55 if o == "YES" else 75))
+        plaque(c, "COMMENT YES OR NO", 62, 1380, YEL, BG)
+        text(c, "honest answers only", 40, 1520, (0.6, 0.65, 0.8))
+      else:
         text(c, f"LEVEL {LEVEL}", 120, 560, YEL)
         text(c, "HOW MANY", 110, 800); text(c, "DID YOU GET?", 110, 930)
         opts = ["0/3", "1/3", "2/3", "3/3"]
@@ -158,7 +181,7 @@ def frame(t):
         u = ease((t - T_END) / 0.35)
         text(c, f"LEVEL {LEVEL+1}", 150, 640, YEL)
         if LEVEL >= 4:
-            text(c, "TOMORROW", 110, 790); text(c, "SAME TIME · HARDER", 60, 890, (0.6, 0.65, 0.8)); progress(c, 960, LEVEL)
+            text(c, "TOMORROW", 110, 790); text(c, "3 NEW ROUNDS · HARDER" if BONUS else "SAME TIME · HARDER", 60, 890, (0.6, 0.65, 0.8)); progress(c, 960, LEVEL)
         else: text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
         c.save(); c.translate(W / 2, 1150); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1150)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1170, YEL, BG); c.restore()
