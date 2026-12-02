@@ -100,5 +100,5 @@ class Wheel(Mech):
 
 if __name__ == "__main__":
     _r = base.run
-    base.run = lambda m, seed, record=True: _r(m, seed, record, start=((300, 900), (60, 0)))
+    base.run = lambda m, seed, record=True: _r(m, seed, record, start=((float(os.environ.get("START_X", "300")), float(os.environ.get("START_Y", "900"))), (float(os.environ.get("START_VX", "60")), 0)))   # START_* env 2026-12-02 (D36(3) early first split)
     main(Wheel, "wheel")

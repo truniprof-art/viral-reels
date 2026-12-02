@@ -14,6 +14,28 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-12-02 (23:00) — council: why things hit + next ideas
+Top 3 of the week (≥24 h): Ep56 ODD BALL v2 press broad 4,037 (17.4 s avg — the 'track it' task held people, but owner + judge killed the format), Ep57 press right 2,678 (25% skip; slab + glass framing), LEVEL 3 2,623 (season label pulled reach, skip 41%). None of them moved follows: the account sat at ~0.33 follows/1k all week. Only signal of 'send': LEVEL 4 got 2 shares, SCALE IT #4 1 (first shares since 11-27).
+
+### Concept track (best first)
+- DUEL #n — PICK A SIDE (creative-director): split screen, two of our machines differing in ONE setting (wheel 5 vs 9 paddles, press narrow vs wide V), same start, live counters, one line 'LEFT OR RIGHT ends with more?', end card real counts + 'DUEL #n+1 tomorrow'. Real sims, hstack of two MECHS renders. Candidate for the 21:47 slot after the D35 verdict (12-04).
+- SENSE TEST #1 'HOW OLD ARE YOUR EARS?' (scout): own tone sweep 8→15 kHz with a 2D gauge and age bands, stop at 15 kHz; on screen 'rough guide, not a medical test, phone speakers vary'. Gate: download our own published reel and check the 15 kHz tone survived IG compression before any series. Series: which beep is higher / rhythm memory / colour age.
+- OPEN-LOOP LEVEL (showrunner + growth) — adopted as D38 for LEVEL 5.
+
+### New mechanisms
+- Seesaw tank: a long plank on a pivot tips under the weight; shapes that slide off the high end through a laser split — the pile itself rocks the machine.
+- Elevator chain: a vertical bucket chain lifts shapes and tips them into a splitter funnel at the top; buckets visibly fill as the count grows.
+- Rain-gutter cascade: 4 tilted gutters zig-zag down, each gutter end has a ×2 gate; the first split lands in 0.3 s at the top gutter.
+
+### Hit variations (structural, never repeat a build)
+- wheel: two wheels geared together (counter-rotating), one laser between them.
+- press: two slabs stacked at different heights in a tall glass (upper slab smaller), shapes fall from one to the next.
+- gates: one wide shaft with gates that slide sideways (moving gate), elevators on both walls.
+
+### Experiments
+- Caption A/B for 3 days: line 1 = plain keywords ('find the odd one: 132 items, 3 rounds') vs the current hook line; no vote/score asks in either (D38).
+- Night hits with share_to_feed=false (Reels tab only, off the grid) so the grid reads as one challenge show (distribution) — decide with the D35 verdict 12-04.
+
 ## 2026-12-01 (23:00) — council: why things hit + next ideas
 Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP (2,285, skip 25%); yesterday's ODD BALL v2 grew to 3,980 (press broad look, 0 comments). Nothing passed 5k; 0 shares everywhere (incl. every 'send this to…' dare). Follows +5 (0.4/1k). The only per-post follow outlier is LEVEL 1 on YouTube (~4.8 subs/1k). → D35 challenge account, D36 clean signals.
 

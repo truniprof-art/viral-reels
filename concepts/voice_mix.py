@@ -56,7 +56,7 @@ def main(lines_p, vin, vout):
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", vin, "-i", f"{tmp}/voice.wav", "-filter_complex",
        "[1:a]asplit=2[sc][vo];[0:a]aresample=44100,aformat=channel_layouts=mono[mu];"
        "[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[duck];"
-       "[duck][vo]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
+       "[duck][vo]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.8:level=false,aresample=44100[a]",   # D39 (sound 12-02): concept reels shipped at -13.9..-19.2 LUFS -> same -14 master as make.py
        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", vout)
     print("VOICE ENGINE:", engine)
 
