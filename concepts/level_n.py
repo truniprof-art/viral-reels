@@ -10,7 +10,7 @@ BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RE
 FONT = "Poppins"
 SEARCH, REVEAL, GAP = 6.0, 1.6, 0.3
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = {1: (6, 8, 140), 3: (10, 12, 92)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
+COLS, ROWS, CELL = {1: (6, 8, 140), 3: (10, 12, 92), 4: (11, 12, 88)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
 GX, GY = (W - COLS * CELL) // 2, 450 if LEVEL < 3 else 455
 SEASON = LEVEL >= 3   # D33: 'LEVEL n OF 10' season (finale LEVEL 10 on 12-09), score card send dare
 rng = random.Random(SEED)
@@ -58,6 +58,20 @@ def clock(ctx, x, y, s, minute, col):
 LEVELS[3] = [("", lambda c, x, y, s, odd: star(c, x, y, s, 6 if odd else 5, (1.0, 0.72, 0.25))),
              ("", lambda c, x, y, s, odd: clock(c, x, y, s, 15 if odd else 10, (0.45, 0.85, 0.95))),
              ("", lambda c, x, y, s, odd: glyph(c, x, y, s, "m" if odd else "rn", (0.98, 0.55, 0.70)))]
+def arrow(ctx, x, y, s, rot, col):
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.set_source_rgb(*col); ctx.new_path()
+    ctx.move_to(0, -s * 0.40); ctx.line_to(s * 0.26, -s * 0.08); ctx.line_to(s * 0.09, -s * 0.08); ctx.line_to(s * 0.09, s * 0.38)
+    ctx.line_to(-s * 0.09, s * 0.38); ctx.line_to(-s * 0.09, -s * 0.08); ctx.line_to(-s * 0.26, -s * 0.08); ctx.close_path(); ctx.fill(); ctx.restore()
+
+def die(ctx, x, y, s, pips, col):
+    tile(ctx, x, y, s, col); ctx.set_source_rgb(*BG); d = s * 0.19
+    P = {4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0)]}[pips]
+    for a, b in P: ctx.new_path(); ctx.arc(x + a * d, y + b * d, s * 0.065, 0, 2 * math.pi); ctx.fill()
+
+# LEVEL 4 (12-02): 132 items, NEW round set — an arrow tilted 14 deg among straight ones, a die with 4 pips among 5, 'p' among 'q'
+LEVELS[4] = [("TILTED ARROW", lambda c, x, y, s, odd: arrow(c, x, y, s, math.radians(14) if odd else 0.0, (0.50, 0.92, 0.55))),
+             ("DIE WITH 4 DOTS", lambda c, x, y, s, odd: die(c, x, y, s, 4 if odd else 5, (0.97, 0.94, 0.88))),
+             ("ONE p AMONG q", lambda c, x, y, s, odd: glyph(c, x, y, s, "p" if odd else "q", (0.62, 0.78, 1.0)))]
 ROUNDS = LEVELS[LEVEL]
 ODD = []
 for _ in ROUNDS:
@@ -76,6 +90,13 @@ def plaque(ctx, s, size, y, bg=YEL, fg=BG, pad=28):
     e = ctx.text_extents(s); w = e.width + 2 * pad; h = size * 1.35
     ctx.set_source_rgb(*bg); ctx.rectangle((W - w) / 2, y - h * 0.78, w, h); ctx.fill(); text(ctx, s, size, y, fg)
 
+def progress(ctx, y, lev):  # D35: visible season progress 'n/10'
+    for i in range(10):
+        x = 130 + i * 70; ctx.set_source_rgb(*(YEL if i < lev else (0.20, 0.25, 0.38))); ctx.rectangle(x, y, 60, 24); ctx.fill()
+    if lev >= 1:
+        ctx.set_source_rgb(*WHITE); ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(44)
+        ctx.move_to(130 + 10 * 70 + 4, y + 26); ctx.show_text(f" {lev}/10")
+
 def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
 
 def frame(t):
@@ -83,9 +104,10 @@ def frame(t):
     c.set_source_rgb(*BG); c.paint()
     if t < T_SCORE:
         k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
-        text(c, f"LEVEL {LEVEL}" + (" OF 10" if SEASON else ""), 132 if not SEASON else 112, 250, YEL)
+        text(c, f"LEVEL {LEVEL}" + (" OF 10" if SEASON else ""), 132 if not SEASON else 112, 250 if LEVEL < 4 else 232, YEL)
+        if LEVEL >= 4: progress(c, 262, LEVEL)
         plaque(c, "FIND THE ODD ONE" if LEVEL == 1 else f"1 OF {COLS*ROWS} IS WRONG", 64, 375, WHITE, BG)
-        text(c, f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL == 1 else "") + (" · 6 SEC" if k == 0 else ""), 46, 1830, WHITE)
+        text(c, f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL in (1, 4) else "") + (" · 6 SEC" if k == 0 and LEVEL != 4 else ""), 46, 1830, WHITE)
         # grid
         rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH else 0
         pop = 1 - ease((lt) / 0.25) if lt < 0.25 else 0
@@ -119,18 +141,25 @@ def frame(t):
                 x = 150 + n * 210; c.set_source_rgb(*WHITE); c.rectangle(x, 1060, 180, 120); c.fill()
                 text(c, o, 64, 1143, BG, x=x + 28)
         plaque(c, "COMMENT YOUR SCORE", 62, 1360, YEL, BG)
-        if SEASON:
+        if LEVEL >= 4: progress(c, 660, LEVEL)
+        if SEASON and LEVEL < 4:  # D36: send dare removed from LEVEL 4 on (engagement bait)
             plaque(c, "SEND IT TO SOMEONE", 52, 1530, RED, WHITE); plaque(c, "WHO'LL FAIL ROUND 3", 52, 1610, RED, WHITE)
         if SEASON and not os.environ.get("SHARP"):  # no real 3/3 on the previous level -> invite, never invent names
             text(c, "3/3 = YOUR NAME ON THE SHARP EYES BOARD", 38, 1740, (0.6, 0.65, 0.8))
         elif os.environ.get("SHARP") and SEASON:
-            text(c, f"LEVEL {LEVEL-1} PERFECT 3/3: " + os.environ["SHARP"], 40, 1740, YEL)
+            lab = os.environ.get("SHARP_LEVEL", str(LEVEL - 1))
+            if LEVEL >= 4:
+                text(c, "SHARP EYES BOARD", 44, 1530, (0.6, 0.65, 0.8)); text(c, f"LEVEL {lab} · 3/3 · " + os.environ["SHARP"], 50, 1610, YEL)
+                text(c, "3/3 TODAY = YOUR NAME HERE TOMORROW", 36, 1720, (0.6, 0.65, 0.8))
+            else: text(c, f"LEVEL {lab} PERFECT 3/3: " + os.environ["SHARP"], 40, 1740, YEL)
         if os.environ.get("SHARP") and not SEASON:  # showrunner 'Sharp Eyes': credit REAL perfect scorers of the previous level (real comments only)
             text(c, f"LEVEL {LEVEL-1} PERFECT 3/3:", 46, 1530, (0.6, 0.65, 0.8)); text(c, os.environ["SHARP"], 56, 1610, YEL)
     else:
         u = ease((t - T_END) / 0.35)
         text(c, f"LEVEL {LEVEL+1}", 150, 640, YEL)
-        text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
+        if LEVEL >= 4:
+            text(c, "TOMORROW", 110, 790); text(c, "SAME TIME · HARDER", 60, 890, (0.6, 0.65, 0.8)); progress(c, 960, LEVEL)
+        else: text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
         c.save(); c.translate(W / 2, 1150); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1150)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1170, YEL, BG); c.restore()
         text(c, "a new level every day" if not SEASON else "a new level every day · LEVEL 10 = FINALE", 52 if not SEASON else 44, 1330, WHITE)
