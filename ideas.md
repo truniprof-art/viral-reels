@@ -18,7 +18,7 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP (2,285, skip 25%); yesterday's ODD BALL v2 grew to 3,980 (press broad look, 0 comments). Nothing passed 5k; 0 shares everywhere (incl. every 'send this to…' dare). Follows +5 (0.4/1k). The only per-post follow outlier is LEVEL 1 on YouTube (~4.8 subs/1k). → D35 challenge account, D36 clean signals.
 
 ### Concept track (best first)
-- ILLUSION CHECK #n (scout, D35 12:47): one classic 19th-c. illusion per reel redrawn in our 2D style (Müller-Lyer, Ebbinghaus, café wall, Hermann grid, Zöllner, Ponzo), 3 s pick A/B/SAME, then the proof animates (lines slide together, ruler drops). End card: score + 'ILLUSION #n+1 tomorrow'. Build as concepts/illusion.py on level_n.py's shell. First post through the D27 judge.
+- [done #1 12-02 Ep69] ILLUSION CHECK #n (scout, D35 12:47): one classic 19th-c. illusion per reel redrawn in our 2D style (Müller-Lyer, Ebbinghaus, café wall, Hermann grid, Zöllner, Ponzo), 3 s pick A/B/SAME, then the proof animates (lines slide together, ruler drops). End card: score + 'ILLUSION #n+1 tomorrow'. Build as concepts/illusion.py on level_n.py's shell. First post through the D27 judge.
 - LEVEL n BONUS (data-skeptic, D35 21:47): one round harder than that day's LEVEL; answer revealed + 'LEVEL n+1 tomorrow 15:47'.
 - PREDICT IT #4 (showrunner, 12-02 19:47): rounds inspired by real comments — cliff height where 45° stops/starts winning (@zacha_rydeckerjcl), the push as the trick (@notu17835); credit them by name on screen.
 - LEVEL with an unscored bonus round whose answer opens the next LEVEL in its first 2 s (growth) — honest cliffhanger.
