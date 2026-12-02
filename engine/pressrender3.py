@@ -3,7 +3,7 @@ import cairo, math, sys, os, subprocess, wave
 import numpy as np
 import style as ST_
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from presssim2 import BX0, BX1, BY0, BY1, ANVIL_Y, PX0, PX1, SLOPE_Y, BR, T_ZERO, T_END, FPS, W, H, HEAD_H
+from presssim2 import LEDGES, BX0, BX1, BY0, BY1, ANVIL_Y, PX0, PX1, SLOPE_Y, BR, T_ZERO, T_END, FPS, W, H, HEAD_H
 
 D = np.load(f"{WORK}/press2.npz")
 P, COLS, BORN, HEADY, CR, SLAMS, HIT = D["P"], D["COLS"], D["BORN"], D["HEADY"], D["CR"], D["SLAMS"], D["HIT"]
@@ -125,6 +125,11 @@ def draw_box(ctx, a=1.0):
     ctx.rectangle(XL_AN - 20, ANVIL_Y + 22, XR_AN - XL_AN + 40, 90); ctx.set_source_rgba(.24, .25, .28, a); ctx.fill()
     ctx.move_to(WL, YL); ctx.line_to(WL, LID); ctx.line_to(WR, LID); ctx.line_to(WR, YR)
     ctx.set_source_rgba(.5, .52, .56, a); ctx.set_line_width(6); ctx.stroke()
+    for x0, y0, x1, y1 in LEDGES:                      # shelves (LEDGE env): thick steel bar + hazard tip
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.move_to(x0, y0); ctx.line_to(x1, y1)
+        ctx.set_source_rgba(.5, .52, .56, a); ctx.set_line_width(28); ctx.stroke()
+        ctx.move_to(x0, y0); ctx.line_to(x1, y1); ctx.set_source_rgba(.3, .32, .36, a); ctx.set_line_width(14); ctx.stroke()
+        ctx.set_line_cap(cairo.LINE_CAP_BUTT)
 
 def text(ctx, s, x, y, size, rgba, weight=cairo.FONT_WEIGHT_NORMAL, track=0):
     ctx.select_font_face("Fira Sans", cairo.FONT_SLANT_NORMAL, weight); ctx.set_font_size(size)

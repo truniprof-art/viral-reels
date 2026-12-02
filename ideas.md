@@ -51,7 +51,7 @@ Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP
 - FIRST-SPLIT-AT-0.3 s rig for every family (viewer/D36): object spawns touching the laser/gate.
 
 ### Hit variations (structural, never repeat a build)
-- press LEFT-STEP: slab on the left third + a ledge step on the right slope.
+- [ledge part done 12-03 Ep74 as press LEDGE2 (two wall shelves, centred slab); LEFT-slab + shelf combo still open] press LEFT-STEP: slab on the left third + a ledge step on the right slope.
 - wheel TWIN-HUB: two small wheels side by side, opposite spin, one trough.
 - gates FUNNEL: 3 gates in a narrowing V of columns.
 

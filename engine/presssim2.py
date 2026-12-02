@@ -16,6 +16,7 @@ HEAD_H = 70
 UP_GAP = 120                                    # gap between head and anvil when raised
 
 FUNNEL = SLOPE_Y < 1200
+LEDGES = [tuple(map(float, q.split(","))) for q in os.environ.get("LEDGE", "").split(";") if q.strip()]   # "x0,y0,x1,y1;..." shelves
 def wall_x(y):
     """inner x of the slanted walls at height y (wall line (BX0-14,SLOPE_Y-14)->(PX0,ANVIL_Y+14), radius 22)"""
     u = (y - (SLOPE_Y - 14)) / (ANVIL_Y + 28 - SLOPE_Y)
@@ -57,6 +58,7 @@ def run(first, i0, i1, seed, record=True):
     seg((BX0 - 14, BY0 - 300), (BX0 - 14, SLOPE_Y)); seg((BX1 + 14, BY0 - 300), (BX1 + 14, SLOPE_Y))
     seg((BX0 - 14, BY0 - 14), (BX1 + 14, BY0 - 14))
     seg((BX0 - 14, SLOPE_Y - 14), (PX0, ANVIL_Y + 14)); seg((BX1 + 14, SLOPE_Y - 14), (PX1, ANVIL_Y + 14))
+    for _l in LEDGES: seg(_l[:2], _l[2:], 14, 0.5)          # LEDGE env (2026-12-03): static shelves on the walls
     anvil = seg((PX0, ANVIL_Y + 22), (PX1, ANVIL_Y + 22), 22, 0.4)
     head = pymunk.Body(body_type=pymunk.Body.KINEMATIC); head.position = ((PX0 + PX1) / 2, ANVIL_Y - UP_GAP - HEAD_H / 2)
     hw = (PX1 - PX0) / 2

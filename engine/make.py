@@ -33,7 +33,7 @@ VARIANTS = {
     "blender": {"arm4": {}, "arm3": dict(NARM="3", ARM="200"), "arm6": dict(NARM="6")},
     "wheel":   {"pad6": {}, "pad4": dict(NP="4"), "pad8": dict(NP="8"), "small": dict(WR="280", CH0="1.4"), "pad3": dict(NP="3", LY="1120"), "pad5": dict(NP="5"), "pad4hi": dict(NP="4", LY="1040"), "small4": dict(NP="4", WR="280", CH0="1.4", LY="1100"), "big10": dict(NP="10", WR="360", LY="1020", CH0="1.6"), "duo2": dict(NP="2", WR="370", LY="1060", CH0="1.2", W1="3.8"), "pad7lo": dict(NP="7", WR="300", LY="1140", CH0="1.5", W1="3.0"), "nine9": dict(NP="9", WR="340", LY="1070", CH0="1.6", W1="3.0", START_X="310", START_Y="1045", START_VX="20", BANNER="NINE PADDLES. ONE LASER.")},
     "gates":   {"g3": {}, "g4": dict(GY="850,1020,1190,1360", GACT="0,10,16,21"), "wide": dict(COLW="130"), "g2": dict(GY="960,1260", GACT="0,8", CH0="0.8"), "bucket": dict(PSP="130", V1="1100"), "stack": dict(GY="1060,1180,1300", GACT="0,11,19", COLW="112"), "high": dict(GY="760,880,1000", GACT="0,11,19", COLW="104"), "tight": dict(GY="800,1050,1300", GACT="0,10,18", COLW="84", PSP="72", START_Y="745", START_VX="40", CH0="1.3")},
-    "press":   {"c1": "2.2,1.5,0.7", "c2": "2.0,1.4,0.65", "c3": "2.4,1.6,0.75", "funnel": "2.2,1.5,0.7", "wide": "2.2,1.5,0.7", "chunky": "2.2,1.5,0.7", "narrow": "2.2,1.2,0.5", "offset": "2.2,1.5,0.7", "tiny": "2.2,1.5,0.7", "anvil": "0.9,2.0,0.75", "squat": "2.2,1.5,0.7", "tall": "2.2,1.5,0.7", "broad": "2.3,1.5,0.7", "right": "2.2,1.5,0.7", "deep": "2.2,1.5,0.7", "vtall": "0.3,1.6,0.7"},
+    "press":   {"c1": "2.2,1.5,0.7", "c2": "2.0,1.4,0.65", "c3": "2.4,1.6,0.75", "funnel": "2.2,1.5,0.7", "wide": "2.2,1.5,0.7", "chunky": "2.2,1.5,0.7", "narrow": "2.2,1.2,0.5", "offset": "2.2,1.5,0.7", "tiny": "2.2,1.5,0.7", "anvil": "0.9,2.0,0.75", "squat": "2.2,1.5,0.7", "tall": "2.2,1.5,0.7", "broad": "2.3,1.5,0.7", "right": "2.2,1.5,0.7", "deep": "2.2,1.5,0.7", "vtall": "0.3,1.6,0.7", "ledge2": "0.3,1.4,0.65"},
 }
 VLOG = os.path.join(HERE, "..", "variants.log")
 used = [l.split() for l in open(VLOG)] if os.path.exists(VLOG) else []
@@ -60,7 +60,8 @@ PRESS_ENV = {"funnel": dict(PX0="440", PX1="640", SLOPE_Y="1050", PBR="13", PBY0
              "broad": dict(PBY0="980", PX0="250", PX1="830", SLOPE_Y="1560", PBR="17", MAXN="620"),
              "right": dict(PBY0="940", PX0="580", PX1="860", SLOPE_Y="1250", PBR="16", MAXN="720"),
              "deep": dict(PBY0="880", PX0="290", PX1="790", SLOPE_Y="1480", PBR="14", MAXN="900"),
-             "vtall": dict(PBY0="860", PX0="400", PX1="680", SLOPE_Y="1180", PBR="12.5", MAXN="1000", START="anvil")}   # vtall 2026-12-02 01:47: tallest glass (860) + steep V walls (1180) under a mid slab (280 px), shape starts ON the anvil, first slam 0.3 s -> first x2 at 0.3 s (D36(3)); a steep V + WIDE slab wedges the splits on the walls (tested, dropped)
+             "vtall": dict(PBY0="860", PX0="400", PX1="680", SLOPE_Y="1180", PBR="12.5", MAXN="1000", START="anvil"),
+             "ledge2": dict(PBY0="880", PBR="13", MAXN="900", START="anvil", LEDGE="150,1150,330,1200;930,1020,730,1075", BANNER="TWO SHELVES. ONE PRESS.")}   # ledge2 2026-12-03 01:47: two steel shelves on the walls (left low, right high) catch the thrown splits and spill them back onto the slab; vtall 2026-12-02 01:47: tallest glass (860) + steep V walls (1180) under a mid slab (280 px), shape starts ON the anvil, first slam 0.3 s -> first x2 at 0.3 s (D36(3)); a steep V + WIDE slab wedges the splits on the walls (tested, dropped)
 if kind == "press": env.update(PRESS_ENV.get(variant, {}))
 PY = [sys.executable, "-B"]
 
@@ -78,7 +79,7 @@ def mux(parts, wav):
     tmp = out[:-4] + "_tmp.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-filter_complex",
                     # D34 audio master (sound adviser 11-30): quiet own pulse bed so no gap >0.5 s, loudnorm -14 LUFS / TP -1 dB
-                    "sine=f=110:d=60,volume=0.06,tremolo=f=2:d=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11,alimiter=limit=0.89,aresample=44100[a]",
+                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11,aresample=176400,volume=2.3dB,alimiter=limit=0.8:level=false:attack=0.5:release=40,lowpass=f=15000,aresample=44100[a]",
                     "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, out)
@@ -151,7 +152,7 @@ elif kind in MECHS:
     # D36 (sound adviser 12-01): MECHS reels skipped the D34 master (-17.6 LUFS, +1.5 dBTP, 1 s silent tail) -> same chain here
     tmp = out[:-4] + "_m.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out, "-filter_complex",
-                    "sine=f=110:d=60,volume=0.06,tremolo=f=2:d=0.3[b];[0:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.7:level=false,aresample=44100[a]",
+                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[0:a][b]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.7:level=false,aresample=44100[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, out)
 else:
