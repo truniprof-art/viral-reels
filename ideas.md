@@ -20,7 +20,7 @@ Why: top of the day = LEVEL 3 (2,353, but skip 40.7%, 0 comments) and press DEEP
 ### Concept track (best first)
 - [done #1 12-02 Ep69] ILLUSION CHECK #n (scout, D35 12:47): one classic 19th-c. illusion per reel redrawn in our 2D style (Müller-Lyer, Ebbinghaus, café wall, Hermann grid, Zöllner, Ponzo), 3 s pick A/B/SAME, then the proof animates (lines slide together, ruler drops). End card: score + 'ILLUSION #n+1 tomorrow'. Build as concepts/illusion.py on level_n.py's shell. First post through the D27 judge.
 - LEVEL n BONUS (data-skeptic, D35 21:47): one round harder than that day's LEVEL; answer revealed + 'LEVEL n+1 tomorrow 15:47'.
-- PREDICT IT #4 (showrunner, 12-02 19:47): rounds inspired by real comments — cliff height where 45° stops/starts winning (@zacha_rydeckerjcl), the push as the trick (@notu17835); credit them by name on screen.
+- [done 12-02 19:50 Ep71] PREDICT IT #4 (showrunner, 12-02 19:47): rounds inspired by real comments — cliff height where 45° stops/starts winning (@zacha_rydeckerjcl), the push as the trick (@notu17835); credit them by name on screen.
 - LEVEL with an unscored bonus round whose answer opens the next LEVEL in its first 2 s (growth) — honest cliffhanger.
 
 ### New mechanisms
@@ -225,4 +225,4 @@ Top: press 19:49 (circle:char) 36.4k, skip 23.1%, 15.6 s; press 14:38 27.7k; gat
 - [done 12-01 09:53 Ep60] N1 SCALE IT #3 (PROMISED on Ep52 end card = next N1 slot) — concepts/scale_it3.py + scale_it_3.json (collage look; eye close-up → zoom-out lineup bus|bus|elephant|you, whale stands up next to 10 floors, 30-elephant weight card): biggest animal that ever lived (blue whale ~30 m / ~190 t), same D25 one-scale zoom rule; true numbers, source in caption.
 
 - [ ] N1 SCALE IT #4 (PROMISED on Ep60 end card = next 09:47 SCALE IT slot): the tallest tree on Earth (coast redwood 'Hyperion', ~116 m, California) on one scale — person, bus, 10 floors, Statue of Liberty-height generic monument? (no brands: use 'a 30-storey building' ~100 m), blue whale stood up (callback to #3, 30 m). Collage look (D30b), motion from frame 0 (D34).
-- [ ] PREDICT IT #4 round (from viewer notu17835 on Ep64, 12-01): 'how small a push still gets over the hump?' — same dip+hump track, pushes 1.0 / 1.1 / 1.3 m/s: which ones finish, and do dip-first vs hump-first ever differ? (honest answer: threshold √(2gh) ≈1.04 m/s for both orders). Credit the commenter on screen.
+- [done 12-02 Ep71 as hump-only vs dip-first, both roll back] PREDICT IT #4 round (from viewer notu17835 on Ep64, 12-01): 'how small a push still gets over the hump?' — same dip+hump track, pushes 1.0 / 1.1 / 1.3 m/s: which ones finish, and do dip-first vs hump-first ever differ? (honest answer: threshold √(2gh) ≈1.04 m/s for both orders). Credit the commenter on screen.
