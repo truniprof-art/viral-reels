@@ -113,5 +113,5 @@ class Gates(Mech):
 
 if __name__ == "__main__":
     _r = base.run
-    base.run = lambda m, seed, record=True: _r(m, seed, record, start=((540, 700), (60, 0)))
+    base.run = lambda m, seed, record=True: _r(m, seed, record, start=((540, float(os.environ.get("START_Y", "700"))), (float(os.environ.get("START_VX", "60")), 0)))
     main(Gates, "gates")
