@@ -100,9 +100,76 @@ def r_cafe(c, lt, bob, pr):
         for r in range(1, NR):
             y = Y0 + bob + r * (T + M) - M / 2; c.move_to(X0, y); c.line_to(X0 + 1080 * a, y); c.stroke()
 
+
+# ================= ILLUSION CHECK #2 (12-03): Ponzo 1911 (rigged: B truly 6 % longer), Zöllner 1860 (honest), Jastrow 1889 (honest) =================
+def r_ponzo(c, lt, bob, pr):
+    fade = 1 - ease((pr - 0.1) / 0.7)
+    YT, YBOT = 450, 1330
+    def rx(y, side):
+        u = (YBOT - y) / (YBOT - YT); return (60 + 380 * u) if side < 0 else (1020 - 380 * u)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # sleepers scroll toward the viewer (motion from frame 0), perspective spacing
+    c.set_source_rgba(0.42, 0.36, 0.30, fade); 
+    for i in range(14):
+        v = ((i + lt * 0.9) % 14) / 14.0; y = YT + (YBOT - YT) * v ** 1.8
+        c.set_line_width(6 + 18 * v); x0, x1 = rx(y, -1) - 30 * v, rx(y, 1) + 30 * v
+        c.move_to(x0, y); c.line_to(x1, y); c.stroke()
+    c.set_source_rgba(*GREY, fade); c.set_line_width(14)
+    for sd in (-1, 1): c.move_to(rx(YT, sd), YT); c.line_to(rx(YBOT, sd), YBOT); c.stroke()
+    LA, LB = 300.0, 318.0                      # B is truly 6 % longer
+    m = ease((pr - 0.6) / 0.7)                 # bars slide together, left-aligned
+    ya, yb = 620 + bob * (1 - m), 1120 + bob * (1 - m)
+    ya2, yb2 = 840, 960; xl = 240
+    for lab, L, y0, y1 in (("A", LA, ya, ya2), ("B", LB, yb, yb2)):
+        y = y0 + (y1 - y0) * m; x = (540 - L / 2) + (xl - (540 - L / 2)) * m
+        c.set_source_rgb(*ORANGE); c.set_line_width(26); c.set_line_cap(cairo.LINE_CAP_BUTT); c.move_to(x, y); c.line_to(x + L, y); c.stroke()
+        text(c, lab, 70, y + 25, YEL, x=x - 70)
+    if pr > 1.4:
+        a = ease((pr - 1.4) / 0.4); c.set_source_rgba(1.0, 0.35, 0.35, a); c.set_line_width(6); c.set_dash([18, 12])
+        for x in (xl, xl + LA): c.move_to(x, 760); c.line_to(x, 1040); c.stroke()
+        c.set_dash([])
+        c.set_source_rgba(*RED, a); c.rectangle(xl + LA, yb2 - 13, LB - LA, 26); c.fill()
+        c.set_line_width(5); c.set_source_rgba(*YEL, a); c.move_to(xl + LA + 9, yb2 + 30); c.line_to(xl + LA + 60, 1120); c.stroke()
+        text(c, "B'S EXTRA PIECE", 50, 1170, YEL, x=640)
+
+def r_zollner(c, lt, bob, pr):
+    hk = 1 - ease((pr - 0.1) / 0.7); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    Y0, Y1 = 480, 1255; xs = [160 + k * 190 for k in range(5)]; tilt = math.radians(38)
+    for k, x0 in enumerate(xs):
+        c.set_source_rgb(*WHITE); c.set_line_width(12); c.move_to(x0, Y0 + bob); c.line_to(x0, Y1 + bob); c.stroke()
+        c.set_source_rgba(*WHITE, hk); c.set_line_width(7); s = 1 if k % 2 == 0 else -1
+        hx, hy = 62 * math.sin(tilt) * s, 62 * math.cos(tilt)
+        for j in range(1, 14):
+            py = Y0 + (Y1 - Y0) * j / 14 + bob; c.move_to(x0 - hx, py - hy); c.line_to(x0 + hx, py + hy); c.stroke()
+    if pr > 0.9:   # a yellow ruler-straight copy of line 1 slides across and lands exactly on every line
+        v = ease((pr - 0.9) / 1.6) * 4; x0 = xs[0] + 190 * v
+        c.set_source_rgba(*YEL, 0.35); c.set_line_width(8)
+        for k in range(int(min(v, 4)) + 1): c.move_to(xs[k], Y0 - 25); c.line_to(xs[k], Y1 + 25); c.stroke()
+        c.set_source_rgba(*YEL, 0.9); c.set_line_width(20); c.move_to(x0, Y0 - 25); c.line_to(x0, Y1 + 25); c.stroke()
+
+def sector(c, cx, cy, r1, r2, a0, a1):
+    c.new_path(); c.arc(cx, cy, r2, a0, a1); c.arc_negative(cx, cy, r1, a1, a0); c.close_path()
+
+def r_jastrow(c, lt, bob, pr):
+    R1, R2 = 400.0, 600.0; a0, a1 = math.radians(-90 - 38), math.radians(-90 + 38)
+    CA, CB = 1130, 1470
+    m = ease((pr - 0.1) / 0.9); sw = ease((pr - 2.0) / 0.8)     # B rises onto A, then they swap places
+    ya = CA + bob + (CB - CA) * sw; yb = CB + bob * (1 - m) + (CA - CB) * m
+    if sw > 0: yb = CA + (CA - CA) * sw; ya = CA + (CB - CA) * sw   # after the overlay: A drops below B
+    sector(c, 540, ya, R1, R2, a0, a1); c.set_source_rgb(*ORANGE); c.fill()
+    sector(c, 540, yb, R1, R2, a0, a1); c.set_source_rgba(0.25, 0.75, 0.95, 0.75 if m > 0.02 else 1.0); c.fill()
+    if m > 0.95 and sw < 0.02:
+        sector(c, 540, yb, R1, R2, a0, a1); c.set_source_rgb(*WHITE); c.set_line_width(4); c.stroke()
+    if not (m > 0.3 and sw < 0.3): text(c, "A", 80, ya - R2 + 140, BG)
+    text(c, "B", 80, yb - R2 + 140, BG)
+
 ROUNDSETS = {1: [("WHICH LINE IS LONGER?", ["A", "B", "SAME"], 0, r_muller, "A IS 8% LONGER!", 1.7),
                  ("ARE THE GREY LINES TILTED?", ["TILTED", "STRAIGHT"], 1, r_cafe, "DEAD STRAIGHT!", 1.9),
-                 ("WHICH ORANGE IS BIGGER?", ["A", "B", "SAME"], 1, r_ebb, "B IS 8% WIDER!", 2.6)]}
+                 ("WHICH ORANGE IS BIGGER?", ["A", "B", "SAME"], 1, r_ebb, "B IS 8% WIDER!", 2.6)],
+             2: [("WHICH BAR IS LONGER?", ["A", "B", "SAME"], 1, r_ponzo, "B IS 6% LONGER!", 1.6),
+                 ("ARE THE LONG LINES PARALLEL?", ["YES", "NO"], 0, r_zollner, "PERFECTLY PARALLEL!", 1.5),
+                 ("WHICH SHAPE IS BIGGER?", ["A", "B", "SAME"], 2, r_jastrow, "EXACTLY THE SAME!", 1.1)]}
+HOOK = {1: "2 OF THESE 3 ARE RIGGED", 2: "ONLY 1 OF THESE 3 IS RIGGED"}
 ROUNDS = ROUNDSETS[ILL]
 T_SCORE = len(ROUNDS) * RLEN; T_END = T_SCORE; TOTAL = T_END + 3.2
 
@@ -115,7 +182,7 @@ def frame(t):
         text(c, f"ILLUSION CHECK #{ILL}", 92, 210, YEL)
         if k == 0 and lt < SEARCH:
             sh = 14 * math.sin(lt * 60) * max(0, 1 - lt / 0.5)
-            plaque(c, "2 OF THESE 3 ARE RIGGED", 54, 300, RED, WHITE, x=W / 2 + sh)
+            plaque(c, HOOK[ILL], 54, 300, RED, WHITE, x=W / 2 + sh)
         plaque(c, q, 58 if len(q) < 24 else 52, 380 if k == 0 and lt < SEARCH else 340, WHITE, BG)
         slide = 0 if k == 0 else 1 - ease(lt / 0.5); bob = 9 * math.sin(2 * math.pi * 0.45 * lt) * (1 if pr == 0 else max(0, 1 - pr))
         c.save(); c.translate(slide * (W if k % 2 else -W), 0); draw(c, lt, bob, pr); c.restore()
@@ -149,7 +216,8 @@ def frame(t):
         for n, o in enumerate(["0/3", "1/3", "2/3", "3/3"]):
             if ease((t - T_END - 0.15 * n) / 0.25) > 0:
                 x = 150 + n * 210; c.set_source_rgb(*WHITE); c.rectangle(x, 640, 180, 120); c.fill(); text(c, o, 64, 722, BG, x=x + 90)
-        plaque(c, "COMMENT YOUR SCORE", 62, 880, YEL, BG)
+        if ILL == 1: plaque(c, "COMMENT YOUR SCORE", 62, 880, YEL, BG)
+        else: plaque(c, "WHICH ONE FOOLED YOU?", 62, 880, WHITE, BG)   # D38: open question, no score ask
         text(c, f"ILLUSION CHECK #{ILL+1}", 96, 1140, YEL); text(c, "TOMORROW · 3 NEW ILLUSIONS", 58, 1235, DIM)
         c.save(); c.translate(W / 2, 1420); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1420)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 74, 1440, YEL, BG); c.restore()
