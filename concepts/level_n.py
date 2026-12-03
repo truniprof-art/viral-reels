@@ -111,8 +111,19 @@ LEVELS[5] = [("HEXAGON AMONG OCTAGONS", lambda c, x, y, s, odd: poly(c, x, y, s,
              ("BATTERY WITH 3 BARS", lambda c, x, y, s, odd: battery(c, x, y, s, 3 if odd else 4, (0.50, 0.92, 0.55))),
              ("ONE LOCK IS OPEN", lambda c, x, y, s, odd: padlock(c, x, y, s, odd, (0.62, 0.78, 1.0)))]
 
+def mug(ctx, x, y, s, mirrored, col):
+    ctx.save(); ctx.translate(x, y)
+    if mirrored: ctx.scale(-1, 1)
+    ctx.set_source_rgb(*col); bw, bh = s * 0.42, s * 0.50
+    ctx.new_path(); ctx.rectangle(-bw / 2 - s * 0.06, -bh / 2, bw, bh); ctx.fill()
+    ctx.set_line_width(s * 0.07); ctx.new_path(); ctx.arc(bw / 2 - s * 0.06, 0, s * 0.12, -math.pi / 2, math.pi / 2); ctx.stroke()
+    ctx.set_source_rgb(*BG); ctx.rectangle(-bw / 2 + s * 0.02, -bh / 2 + s * 0.08, bw * 0.18, bh * 0.55); ctx.fill()  # stripe
+    ctx.restore()
+
 # LEVEL 4 BONUS (12-02 21:47): 156 faces, ONE has a half-closed eye — new round, never used before
-BONUS_ROUNDS = {4: [("ONE EYE IS HALF-CLOSED", lambda c, x, y, s, odd: face(c, x, y, s, odd, (1.0, 0.80, 0.20)))]}
+# LEVEL 5 BONUS (12-03 21:47): opens on the LEVEL 5 round-3 ANSWER (D38 open loop), then 156 mugs, ONE is mirrored (handle on the left)
+BONUS_ROUNDS = {4: [("ONE EYE IS HALF-CLOSED", lambda c, x, y, s, odd: face(c, x, y, s, odd, (1.0, 0.80, 0.20)))],
+                5: [("ONE MUG IS MIRRORED", lambda c, x, y, s, odd: mug(c, x, y, s, odd, (0.98, 0.62, 0.42)))]}
 ROUNDS = BONUS_ROUNDS[LEVEL] if BONUS else LEVELS[LEVEL]
 ODD = []
 for _ in ROUNDS:
@@ -121,6 +132,17 @@ for _ in ROUNDS:
         if p not in ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > (3 if COLS > 4 else 2) for q in ODD): ODD.append(p); break
 T_SCORE = (len(ROUNDS) - 1) * RLEN + LAST_SEARCH + GAP if OPEN else len(ROUNDS) * RLEN; T_END = T_SCORE + (3.6 if OPEN else 2.8); TOTAL = T_END + 3.6
 def spot(p): return "ABCDEFGHIJKL"[p[0]] + str(p[1] + 1)
+ANSWER = BONUS and os.environ.get("ANSWER_OF")  # D38: e.g. ANSWER_OF=5 -> replay the LEVEL 5 round-3 grid and ring its answer first
+INTRO = 4.8 if ANSWER else 0.0
+if ANSWER:  # recompute the open round exactly as the LEVEL n OPEN render did (same seed/grid), so the ringed spot is the real one
+    A_COLS, A_ROWS, A_CELL = {5: (12, 13, 80)}[LEVEL]; A_GX, A_GY = (W - A_COLS * A_CELL) // 2, 470
+    _r = random.Random(int(os.environ["ANSWER_SEED"])); A_ODD = []
+    for _ in LEVELS[LEVEL]:
+        while True:
+            p = (_r.randrange(A_COLS), _r.randrange(A_ROWS))
+            if p not in A_ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 3 for q in A_ODD): A_ODD.append(p); break
+    A_P = A_ODD[-1]; A_DRAW = LEVELS[LEVEL][-1][1]
+TOTAL += INTRO
 
 def text(ctx, s, size, y, col=WHITE, x=None):
     ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
@@ -231,10 +253,33 @@ def frame(t):
         text(c, "a new level every day" if not SEASON else "a new level every day · LEVEL 10 = FINALE", 52 if not SEASON else 44, 1330, WHITE)
     return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
 
+def frame_intro(t):  # D38 answer opener: the real round-3 grid of LEVEL n, red ring on the answer within ~1 s
+    sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf); c.set_source_rgb(*BG); c.paint()
+    text(c, f"LEVEL {LEVEL} · ROUND 3", 100, 200, YEL)
+    plaque(c, "WHERE WAS THE OPEN LOCK?" if t < 2.6 else "BONUS ROUND NEXT", 58, 330, WHITE if t < 2.6 else YEL, BG)
+    for i in range(A_COLS): text(c, "ABCDEFGHIJKL"[i], 28, A_GY - 10, (0.55, 0.6, 0.75), x=A_GX + (i + .5) * A_CELL - 9)
+    for j in range(A_ROWS): text(c, str(j + 1), 26, A_GY + (j + .5) * A_CELL + 10, (0.55, 0.6, 0.75), x=8 if j < 9 else 2)
+    rev = ease((t - 0.7) / 0.4)
+    for i in range(A_COLS):
+        for j in range(A_ROWS):
+            x = A_GX + (i + .5) * A_CELL; y = A_GY + (j + .5) * A_CELL + 5 * math.sin(2 * math.pi * (t * 0.5 + i * 0.07)); odd = (i, j) == A_P
+            c.push_group(); A_DRAW(c, x, y, A_CELL * (1 + 0.3 * rev if odd else 1), odd); c.pop_group_to_source(); c.paint_with_alpha(1.0 if odd else 1 - 0.75 * rev)
+    if rev > 0:
+        x = A_GX + (A_P[0] + .5) * A_CELL; y = A_GY + (A_P[1] + .5) * A_CELL
+        c.new_path(); c.set_source_rgb(*RED); c.set_line_width(12); c.arc(x, y, A_CELL * (0.66 + 0.15 * (1 - rev)), 0, 2 * math.pi); c.stroke()
+        plaque(c, f"ANSWER: {spot(A_P)}", 96, 1640, RED, WHITE)
+    if t > 2.6:
+        a = ease((t - 2.6) / 0.3); c.push_group()
+        text(c, os.environ.get("ANSWER_NAMES_1", "NOBODY NAMED IT IN THE COMMENTS YET"), 40, 1760, WHITE)
+        text(c, os.environ.get("ANSWER_NAMES_2", "BE THE FIRST ON THE BONUS ROUND"), 40, 1825, YEL)
+        c.pop_group_to_source(); c.paint_with_alpha(a)
+    text(c, "@CRUSH.MULTIPLY", 34, 1900, (0.45, 0.5, 0.65))
+    return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
+
 def sfx(path):
     sr = 44100; n = int(TOTAL * sr); a = np.zeros(n)
-    def add(t0, sig):
-        i = int(t0 * sr); a[i:i + len(sig)] += sig[:max(0, n - i)]
+    def add(t0, sig, raw=False):
+        i = int((t0 if raw else t0 + INTRO) * sr); a[i:i + len(sig)] += sig[:max(0, n - i)]
     def tone(f, d, v, decay=18):
         tt = np.arange(int(d * sr)) / sr; return v * np.sin(2 * np.pi * f * tt) * np.exp(-decay * tt)
     for k in range(len(ROUNDS)):
@@ -250,8 +295,10 @@ def sfx(path):
         if OPEN and k == len(ROUNDS) - 1:
             add(s0 + LAST_SEARCH, tone(220, .8, .35, 4) + tone(233, .8, .25, 4)); continue  # unresolved buzz, no reveal chime
         add(s0 + SEARCH, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
+    if ANSWER:
+        add(0, tone(330, .4, .25, 8), True); add(0.7, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5), True); add(2.6, tone(523, .4, .2, 6), True)
     tt = np.arange(n) / sr  # D29: soft continuous pad so reveals/score/end card never go silent
-    add(0, 0.05 * (np.sin(2 * np.pi * 220 * tt) + 0.6 * np.sin(2 * np.pi * 277.2 * tt) + 0.5 * np.sin(2 * np.pi * 329.6 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * tt)))
+    add(0, 0.05 * (np.sin(2 * np.pi * 220 * tt) + 0.6 * np.sin(2 * np.pi * 277.2 * tt) + 0.5 * np.sin(2 * np.pi * 329.6 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * tt)), True)
     add(T_SCORE, tone(523, .5, .2, 6)); add(T_END, tone(659, .7, .25, 5) + tone(988, .7, .15, 5))
     a = np.clip(a, -1, 1); w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
     w.writeframes((a * 32000).astype(np.int16).tobytes()); w.close()
@@ -261,6 +308,6 @@ if __name__ == "__main__":
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "fast", "-c:a", "aac", "-b:a", "160k", "-shortest", out],
                          stdin=subprocess.PIPE)
-    for f in range(int(TOTAL * FPS)): p.stdin.write(np.ascontiguousarray(frame(f / FPS)).tobytes())
+    for f in range(int(TOTAL * FPS)): p.stdin.write(np.ascontiguousarray(frame_intro(f / FPS) if f / FPS < INTRO else frame(f / FPS - INTRO)).tobytes())
     p.stdin.close(); p.wait()
-    print("odd cells:", ODD, [spot(p) for p in ODD], "total", TOTAL, "rounds at", [round(k * RLEN, 1) for k in range(len(ROUNDS))])
+    print("answer:", spot(A_P) if ANSWER else None, "intro", INTRO, "odd cells:", ODD, [spot(p) for p in ODD], "total", TOTAL, "rounds at", [round(k * RLEN, 1) for k in range(len(ROUNDS))])
