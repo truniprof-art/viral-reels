@@ -10,9 +10,12 @@ BG = (0.07, 0.10, 0.20); YEL = (1.0, 0.80, 0.15); WHITE = (0.97, 0.96, 0.92); RE
 FONT = "Poppins"
 BONUS = bool(os.environ.get("BONUS"))  # D35 21:47 'LEVEL n BONUS': ONE round, harder than that day's level, then 'LEVEL n+1 tomorrow'
 SEARCH, REVEAL, GAP = (9.0 if BONUS else 6.0), (2.2 if BONUS else 1.6), 0.3
+OPEN = bool(os.environ.get("OPEN"))  # D38 open loop: the LAST round is NOT revealed; its answer opens tonight's LEVEL n BONUS
+LAST_SEARCH = 8.0 if OPEN else SEARCH
 RLEN = SEARCH + REVEAL + GAP
-COLS, ROWS, CELL = (12, 13, 84) if BONUS else {1: (6, 8, 140), 3: (10, 12, 92), 4: (11, 12, 88)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
-GX, GY = (W - COLS * CELL) // 2, 450 if LEVEL < 3 else 455
+COLS, ROWS, CELL = (12, 13, 84) if BONUS else {1: (6, 8, 140), 3: (10, 12, 92), 4: (11, 12, 88), 5: (12, 13, 80)}.get(int(os.environ.get("LEVEL", "1")), (9, 11, 100))  # Kolya 11-29: MORE, SMALLER, more similar items each level (harder)
+GX, GY = (W - COLS * CELL) // 2, 450 if LEVEL < 3 else 470 if LEVEL >= 5 else 455
+COORDS = LEVEL >= 5 and not BONUS  # D38: column letters + row numbers so viewers can name a spot ('F7') in comments
 SEASON = LEVEL >= 3   # D33: 'LEVEL n OF 10' season (finale LEVEL 10 on 12-09), score card send dare
 rng = random.Random(SEED)
 
@@ -82,6 +85,32 @@ def face(ctx, x, y, s, wink, col):
     else: ctx.new_path(); ctx.arc(x - ex, y - ey, er, 0, 2 * math.pi); ctx.fill()
     ctx.set_line_width(s * 0.05); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.new_path(); ctx.arc(x, y + s * 0.02, s * 0.19, 0.2 * math.pi, 0.8 * math.pi); ctx.stroke()
 
+def poly(ctx, x, y, s, n, col):
+    ctx.set_source_rgb(*col); ctx.new_path(); R = s * 0.40
+    for k in range(n):
+        a = -math.pi / 2 + math.pi / n + k * 2 * math.pi / n; (ctx.move_to if k == 0 else ctx.line_to)(x + R * math.cos(a), y + R * math.sin(a))
+    ctx.close_path(); ctx.fill()
+
+def battery(ctx, x, y, s, bars, col):
+    w, h = s * 0.70, s * 0.40; ctx.set_source_rgb(*col); ctx.set_line_width(s * 0.06)
+    ctx.new_path(); ctx.rectangle(x - w / 2 - s * 0.03, y - h / 2, w, h); ctx.stroke()
+    ctx.rectangle(x + w / 2 - s * 0.03, y - h * 0.22, s * 0.07, h * 0.44); ctx.fill()
+    bw = (w - s * 0.14) / 4
+    for b in range(bars): ctx.rectangle(x - w / 2 + s * 0.04 + b * bw, y - h / 2 + s * 0.07, bw - s * 0.04, h - s * 0.14); ctx.fill()
+
+def padlock(ctx, x, y, s, opened, col):
+    ctx.set_source_rgb(*col); bw, bh = s * 0.56, s * 0.40; by = y - s * 0.02
+    r = s * 0.06; ctx.new_path(); ctx.rectangle(x - bw / 2, by, bw, bh); ctx.fill()
+    ctx.set_line_width(s * 0.09); ctx.set_line_cap(cairo.LINE_CAP_BUTT); sr = s * 0.17; lift = s * 0.10 if opened else 0.0
+    ctx.new_path(); ctx.move_to(x - sr, by + (0 if not opened else -lift)); ctx.line_to(x - sr, by - s * 0.12 - lift)
+    ctx.arc(x, by - s * 0.12 - lift, sr, math.pi, 0); ctx.line_to(x + sr, by - lift); ctx.stroke()
+    ctx.set_source_rgb(*BG); ctx.new_path(); ctx.arc(x, by + bh * 0.45, s * 0.05, 0, 2 * math.pi); ctx.fill()
+
+# LEVEL 5 (12-03): 156 items, NEW round set — a hexagon among octagons, a battery with 3 bars among 4, ONE OPEN padlock (round 3 left OPEN, D38)
+LEVELS[5] = [("HEXAGON AMONG OCTAGONS", lambda c, x, y, s, odd: poly(c, x, y, s, 6 if odd else 8, (0.98, 0.55, 0.35))),
+             ("BATTERY WITH 3 BARS", lambda c, x, y, s, odd: battery(c, x, y, s, 3 if odd else 4, (0.50, 0.92, 0.55))),
+             ("ONE LOCK IS OPEN", lambda c, x, y, s, odd: padlock(c, x, y, s, odd, (0.62, 0.78, 1.0)))]
+
 # LEVEL 4 BONUS (12-02 21:47): 156 faces, ONE has a half-closed eye — new round, never used before
 BONUS_ROUNDS = {4: [("ONE EYE IS HALF-CLOSED", lambda c, x, y, s, odd: face(c, x, y, s, odd, (1.0, 0.80, 0.20)))]}
 ROUNDS = BONUS_ROUNDS[LEVEL] if BONUS else LEVELS[LEVEL]
@@ -90,7 +119,8 @@ for _ in ROUNDS:
     while True:
         p = (rng.randrange(COLS), rng.randrange(ROWS))
         if p not in ODD and all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > (3 if COLS > 4 else 2) for q in ODD): ODD.append(p); break
-T_SCORE = len(ROUNDS) * RLEN; T_END = T_SCORE + 2.8; TOTAL = T_END + 3.6
+T_SCORE = (len(ROUNDS) - 1) * RLEN + LAST_SEARCH + GAP if OPEN else len(ROUNDS) * RLEN; T_END = T_SCORE + (3.6 if OPEN else 2.8); TOTAL = T_END + 3.6
+def spot(p): return "ABCDEFGHIJKL"[p[0]] + str(p[1] + 1)
 
 def text(ctx, s, size, y, col=WHITE, x=None):
     ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
@@ -115,13 +145,17 @@ def frame(t):
     sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(sf)
     c.set_source_rgb(*BG); c.paint()
     if t < T_SCORE:
-        k = int(t // RLEN); lt = t - k * RLEN; name, draw = ROUNDS[k]
+        k = min(int(t // RLEN), len(ROUNDS) - 1); lt = t - k * RLEN; name, draw = ROUNDS[k]
+        last_open = OPEN and k == len(ROUNDS) - 1; srch = LAST_SEARCH if last_open else SEARCH
         text(c, f"LEVEL {LEVEL}" + (" · BONUS" if BONUS else " OF 10" if SEASON else ""), 132 if not SEASON else 112, 250 if LEVEL < 4 else 232, YEL)
         if LEVEL >= 4: progress(c, 262, LEVEL)
         plaque(c, "FIND THE ODD ONE" if LEVEL == 1 else f"1 OF {COLS*ROWS} IS WRONG", 64, 375, WHITE, BG)
-        text(c, (f"BONUS ROUND · {name}" if BONUS else f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL in (1, 4) else "")) + (" · 6 SEC" if k == 0 and LEVEL != 4 else ""), 46, 1830, WHITE)
+        text(c, (f"BONUS ROUND · {name}" if BONUS else f"ROUND {k+1}/{len(ROUNDS)}" + (f" · {name}" if LEVEL in (1, 4, 5) else "")) + (" · 6 SEC" if k == 0 and LEVEL < 4 else ""), 46, 1830, WHITE)
         # grid
-        rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH else 0
+        rev = ease((lt - SEARCH) / 0.4) if lt > SEARCH and not last_open else 0
+        if COORDS:
+            for i in range(COLS): text(c, "ABCDEFGHIJKL"[i], 28, GY - 10, (0.55, 0.6, 0.75), x=GX + (i + .5) * CELL - 9)
+            for j in range(ROWS): text(c, str(j + 1), 26, GY + (j + .5) * CELL + 10, (0.55, 0.6, 0.75), x=8 if j < 9 else 2)
         pop = 1 - ease((lt) / 0.25) if lt < 0.25 else 0
         for i in range(COLS):
             for j in range(ROWS):
@@ -138,13 +172,21 @@ def frame(t):
             c.new_path(); c.set_source_rgb(*RED); c.set_line_width(12); c.arc(x, y, CELL * (0.62 + 0.1 * (1 - rev)), 0, 2 * math.pi); c.stroke()
             plaque(c, "HERE!", 70, min(max(y - CELL * 0.85, GY + 40), GY + ROWS * CELL - 10), RED, WHITE)
         # timer bar
-        left = max(0.0, SEARCH - lt); u = left / SEARCH
+        left = max(0.0, srch - lt); u = left / srch
+        if last_open and left <= 0: plaque(c, "TIME'S UP", 80, 1000, RED, WHITE)
         c.set_source_rgb(0.18, 0.22, 0.34); c.rectangle(90, 1615, 900, 34); c.fill()
         c.set_source_rgb(*(RED if left < 2 and left > 0 else YEL)); c.rectangle(90, 1615, 900 * u, 34); c.fill()
         if left > 0: text(c, f"{math.ceil(left)}", 110, 1770, RED if left < 2 else WHITE, x=None)
         text(c, "@CRUSH.MULTIPLY", 34, 1895, (0.45, 0.5, 0.65))
     elif t < T_END:
-      if BONUS:
+      if OPEN:
+        text(c, f"LEVEL {LEVEL} OF 10", 100, 500, YEL); progress(c, 560, LEVEL)
+        text(c, "WHERE IS", 100, 760); text(c, "THE OPEN LOCK?", 100, 880)
+        plaque(c, "ROUND 3 ANSWER: TONIGHT", 62, 1080, YEL, BG)
+        text(c, "LEVEL 5 BONUS · IN ~6 HOURS", 50, 1190, WHITE)
+        text(c, "comment its spot, like F7", 44, 1330, (0.6, 0.65, 0.8))
+        text(c, "right answers get named in the bonus", 38, 1420, (0.6, 0.65, 0.8))
+      elif BONUS:
         text(c, f"LEVEL {LEVEL} · BONUS", 100, 560, YEL); progress(c, 660, LEVEL)
         text(c, "FOUND IT", 110, 860); text(c, "IN 9 SECONDS?", 100, 990)
         for n, o in enumerate(["YES", "NO"]):
@@ -182,6 +224,7 @@ def frame(t):
         text(c, f"LEVEL {LEVEL+1}", 150, 640, YEL)
         if LEVEL >= 4:
             text(c, "TOMORROW", 110, 790); text(c, "3 NEW ROUNDS · HARDER" if BONUS else "SAME TIME · HARDER", 60, 890, (0.6, 0.65, 0.8)); progress(c, 960, LEVEL)
+            if OPEN: plaque(c, "+ ROUND 3 ANSWER TONIGHT", 48, 1460, RED, WHITE)
         else: text(c, "TOMORROW", 110, 790); text(c, "IT'S HARDER", 80, 920, (0.6, 0.65, 0.8))
         c.save(); c.translate(W / 2, 1150); c.scale(0.8 + 0.2 * u, 0.8 + 0.2 * u); c.translate(-W / 2, -1150)
         plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1170, YEL, BG); c.restore()
@@ -197,12 +240,15 @@ def sfx(path):
     for k in range(len(ROUNDS)):
         s0 = k * RLEN
         add(s0, tone(330, .4, .25, 8) + tone(495, .4, .15, 8))
-        for sec in range(int(SEARCH)):
-            hi = sec >= SEARCH - 3
+        sr_k = LAST_SEARCH if OPEN and k == len(ROUNDS) - 1 else SEARCH
+        for sec in range(int(sr_k)):
+            hi = sec >= sr_k - 3
             add(s0 + sec, tone(1400 if hi else 1000, .08, .35 if hi else .22, 60))
-        tt = np.arange(int(SEARCH * sr)) / sr; f = 110 * 2 ** (tt / SEARCH)          # D29 (sound): rising tension bed, no silent search
-        pulse = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (2 + 4 * tt / SEARCH) * tt))
-        add(s0, 0.06 * np.sin(2 * np.pi * np.cumsum(f) / sr) * pulse * (0.4 + 0.6 * tt / SEARCH))
+        tt = np.arange(int(sr_k * sr)) / sr; f = 110 * 2 ** (tt / sr_k)          # D29 (sound): rising tension bed, no silent search
+        pulse = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (2 + 4 * tt / sr_k) * tt))
+        add(s0, 0.06 * np.sin(2 * np.pi * np.cumsum(f) / sr) * pulse * (0.4 + 0.6 * tt / sr_k))
+        if OPEN and k == len(ROUNDS) - 1:
+            add(s0 + LAST_SEARCH, tone(220, .8, .35, 4) + tone(233, .8, .25, 4)); continue  # unresolved buzz, no reveal chime
         add(s0 + SEARCH, tone(880, .9, .35, 5) + tone(1320, .9, .2, 5) + tone(1760, .9, .1, 5))
     tt = np.arange(n) / sr  # D29: soft continuous pad so reveals/score/end card never go silent
     add(0, 0.05 * (np.sin(2 * np.pi * 220 * tt) + 0.6 * np.sin(2 * np.pi * 277.2 * tt) + 0.5 * np.sin(2 * np.pi * 329.6 * tt)) * (0.75 + 0.25 * np.sin(2 * np.pi * 0.5 * tt)))
@@ -217,4 +263,4 @@ if __name__ == "__main__":
                          stdin=subprocess.PIPE)
     for f in range(int(TOTAL * FPS)): p.stdin.write(np.ascontiguousarray(frame(f / FPS)).tobytes())
     p.stdin.close(); p.wait()
-    print("odd cells:", ODD, "total", TOTAL, "rounds at", [round(k * RLEN, 1) for k in range(len(ROUNDS))])
+    print("odd cells:", ODD, [spot(p) for p in ODD], "total", TOTAL, "rounds at", [round(k * RLEN, 1) for k in range(len(ROUNDS))])
