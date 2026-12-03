@@ -12,6 +12,12 @@ R = float(os.environ.get("WR", "330"))
 NP = int(os.environ.get("NP", "6"))
 LY = float(os.environ.get("LY", "1080"))                 # laser height (above the hub, rising = left side)
 LX0, LX1 = BX0 + 4, HUB[0] - 30
+# LADDER env "y_start,y_end,steps" (2026-12-03 23:47 wheel 'climb'): the x2 laser climbs one visible step every T_ZERO/steps s
+_LAD = [float(v) for v in os.environ.get("LADDER", "").split(",")] if os.environ.get("LADDER") else None
+def lyf(t):
+    if not _LAD: return LY
+    y0, y1, n = _LAD; k = min(int(n) - 1, int(max(0, t) / (T_ZERO / n)))
+    return y0 + (y1 - y0) * k / (n - 1)
 W0, W1, WE = float(os.environ.get("W0", "0.45")), float(os.environ.get("W1", "3.2")), float(os.environ.get("WE", "1.2"))
 CH0, CH1 = float(os.environ.get("CH0", "1.8")), float(os.environ.get("CH1", "0.01"))
 base.MAXN = int(os.environ.get("MAXN", "720"))
@@ -54,7 +60,7 @@ class Wheel(Mech):
         m = np.zeros(len(pos), bool)
         if not len(pos): return m
         if self.charge < recharge(t): return m
-        zone = (np.abs(pos[:, 1] - LY) < 5) & (pos[:, 0] > LX0) & (pos[:, 0] < LX1)
+        zone = (np.abs(pos[:, 1] - lyf(t)) < 5) & (pos[:, 0] > LX0) & (pos[:, 0] < LX1)
         if zone.any():
             idx = np.where(zone)[0]; m[idx[:1 + int(len(idx) * min(1, t / T_ZERO))]] = True
             self.charge = 0.0; self.flash = t
@@ -72,7 +78,7 @@ class Wheel(Mech):
         x = tt(T_ZERO); v = np.array([omega(q) for q in x[::441]]); v = np.repeat(v, 441)[:len(x)]
         add(0, .05 * np.sin(2 * np.pi * np.cumsum(55 + v * 18) / sr) + .03 * np.convolve(rr.normal(0, 1, len(x)), np.ones(30) / 30, "same") * (v / W1) ** .5)
     def draw(self, ctx, t, st, a=1.0, under=True):
-        ang, fl = float(st[0]), float(st[1])
+        ang, fl = float(st[0]), float(st[1]); LY = lyf(t)
         if under:
             ctx.move_to(*self.TR_PTS[0])
             for p in self.TR_PTS[1:]: ctx.line_to(*p)

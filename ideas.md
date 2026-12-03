@@ -114,7 +114,7 @@ Why (top of the week): pad5 26.8k, pad4hi 22.3k, press_chunky 15.0k, press_narro
 Why the top hit (wheel pad4hi, 21.6k, skip 21.2%, avg 18.5 s): one object + empty machine at 0.5 s, nothing to read, ×2 laser fires by 3 s, explosion after 20 s — pure curiosity gap. Brought follows? ~+4 in its window (37→41) — the only meaningful window of the day. Press narrow 13.2k (+2). Every League/voice/Part post: 0 follows.
 NEW-MECH ideas (only as rare replacements in hit slots now, D22):
 - [ ] press with a SEESAW anvil (tilts toward the heavier side, crushes alternate left/right)
-- [ ] wheel with a sliding ×2 laser that moves up one step every 10 s (visible ladder)
+- [done 12-03 23:47 Ep81 wheel climb4] wheel with a sliding ×2 laser that climbs one step every 7.5 s (visible ladder)
 HIT VARIATIONS (structural, never repeat a build):
 - [ ] press offset RIGHT + taller glass (mirror of offset, PBY0 760, MAXN 1000)
 - [done 11-29 01:47 Ep42 wheel small4] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
