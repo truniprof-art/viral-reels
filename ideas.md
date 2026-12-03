@@ -30,7 +30,7 @@ Top 3 of the week (≥24 h): Ep56 ODD BALL v2 press broad 4,037 (17.4 s avg — 
 ### Hit variations (structural, never repeat a build)
 - wheel: two wheels geared together (counter-rotating), one laser between them.
 - press: two slabs stacked at different heights in a tall glass (upper slab smaller), shapes fall from one to the next.
-- gates: one wide shaft with gates that slide sideways (moving gate), elevators on both walls.
+- [done 12-03 03:47 Ep75 slide4] gates: gates that slide sideways (moving gate), elevators on both walls.
 
 ### Experiments
 - Caption A/B for 3 days: line 1 = plain keywords ('find the odd one: 132 items, 3 rounds') vs the current hook line; no vote/score asks in either (D38).

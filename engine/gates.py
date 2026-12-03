@@ -17,6 +17,14 @@ GACT = [float(x) for x in os.environ.get("GACT", "0,12,20").split(",")]
 V0, V1, VE = float(os.environ.get("V0", "380"), ), float(os.environ.get("V1", "1500")), float(os.environ.get("VE", "1.4"))
 CH0, CH1 = float(os.environ.get("CH0", "1.6")), float(os.environ.get("CH1", "0.015"))   # gate recharge time (s)
 base.MAXN = int(os.environ.get("MAXN", "760"))
+# sliding gates (2026-12-03 'slide'): GSLIDE="hw,amp,period" -> each gate is a short bar of half-width hw whose centre
+# slides sideways x = 540 + amp*sin(2*pi*t/period + k*pi) (neighbours move in opposite directions). Empty = fixed full gates.
+_gs = os.environ.get("GSLIDE", "")
+GHW, GAMP, GPER = ([float(x) for x in _gs.split(",")] if _gs else [0.0, 0.0, 1.0])
+def gate_span(k, t):
+    if not GHW: return GX0, GX1
+    c = 540 + GAMP * math.sin(2 * math.pi * t / GPER + k * math.pi)
+    return max(GX0, c - GHW), min(GX1, c + GHW)
 
 def speed(t):
     u = min(1, t / T_ZERO); return V0 * (V1 / V0) ** (u ** VE)
@@ -58,7 +66,8 @@ class Gates(Mech):
         if not len(pos): return m
         for k, gy in enumerate(GATES):
             if t < GACT[k] or self.charge[k] < recharge(t): continue
-            zone = (np.abs(pos[:, 1] - gy) < 5) & (pos[:, 0] > GX0) & (pos[:, 0] < GX1)
+            ga, gb = gate_span(k, t)
+            zone = (np.abs(pos[:, 1] - gy) < 5) & (pos[:, 0] > ga) & (pos[:, 0] < gb)
             if zone.any():
                 idx = np.where(zone)[0]; m[idx[:1 + int(len(idx) * min(1, t / T_ZERO))]] = True
                 self.charge[k] = 0.0; self.flash[k] = t
@@ -90,12 +99,15 @@ class Gates(Mech):
             for k, gy in enumerate(GATES):
                 on = t >= GACT[k]; fl = max(0.0, 1 - (t - float(st[2 + k])) / .25) if on else 0.0
                 c = (.25, .95, .55) if on else (.35, .36, .4)
-                ctx.set_source_rgba(*c, (.10 + .25 * fl) * a); ctx.rectangle(GX0, gy - 16, GX1 - GX0, 32); ctx.fill()
+                ga, gb = gate_span(k, t)
+                if GHW:   # thin rail the sliding gate rides on
+                    ctx.set_source_rgba(.4, .42, .46, .55 * a); ctx.rectangle(GX0, gy - 2, GX1 - GX0, 4); ctx.fill()
+                ctx.set_source_rgba(*c, (.10 + .25 * fl) * a); ctx.rectangle(ga, gy - 16, gb - ga, 32); ctx.fill()
                 ctx.set_source_rgba(*c, (.85 if on else .5) * a); ctx.set_line_width(5)
-                ctx.move_to(GX0, gy); ctx.line_to(GX1, gy); ctx.stroke()
-                for xx in (GX0, GX1):
+                ctx.move_to(ga, gy); ctx.line_to(gb, gy); ctx.stroke()
+                for xx in (ga, gb):
                     ctx.rectangle(xx - 9, gy - 22, 18, 44); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
-                text(ctx, "×2", GX1 - 60, gy - 26, 40, (*c, (.95 if on else .45) * a), cairo.FONT_WEIGHT_BOLD)
+                text(ctx, "×2", (ga + gb) / 2 if GHW else GX1 - 60, gy - 26, 40, (*c, (.95 if on else .45) * a), cairo.FONT_WEIGHT_BOLD)
             return
         # separators, moving paddles (positions derived from belt travel), deflectors
         for side in (-1, 1):
