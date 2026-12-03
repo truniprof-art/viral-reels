@@ -15,6 +15,24 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-12-03 (23:00) — council: why things hit + next ideas (D41 all-hit holdout from 12-05)
+Top 3 (14 d): wheel pad4 ring:slate 59.7k (11-24, 11 shares, skip 20.3%), press 36.9k (11-23), press 33.8k (11-25). This week's best: wheel nine9 2,155, press ledge2 1,713 (24.4 s avg watch — best retention ever, still capped). Why the old ones hit: one big readable machine, a full tank on screen early, wordless. Did they bring follows? ~+9/+10 per >20k day (≈0.2/1k). Today: no post >1.6k; challenge formats 0.35–1.6k, skip 38–66%; 0 comments; +0 followers.
+New mechanisms (hit look, for D41 width):
+- [ ] SEESAW: a long plank on a pivot tips left/right; shapes sliding off the low end through a ×2 slot at the bottom are thrown back up by a flipper — the tilt rhythm speeds up.
+- [ ] CONVEYOR LOOP: an oval conveyor carries shapes past a ×2 stamp; the belt accelerates; the oval sits in a glass that fills.
+- [ ] DOMINO STAIRS: shapes bounce down a 6-step staircase; every step edge is a ×2 laser, the last step dumps into the tank.
+Structural hit variations:
+- [ ] press TWIN SLABS side by side out of phase over a W floor shelf (new geometry, not press_twin's W only — two slabs of different widths).
+- [ ] gates CASCADE ZIGZAG: 4 gates staggered left/right with ramps between them (shape zigzags down).
+- [ ] wheel REVERSE: laser on the falling right side + wheel spinning clockwise (mirror build, new laser height).
+Concept bank (parked until the 12-08 verdict; add back ONE/day only if dilution is confirmed):
+- [ ] ABILITY CUP (scout): 8 balls with one physics ability each (Multiplier, Giant, Magnet, Spike, Ghost, Heavy, Bouncer, Splitter), real 1v1 pymunk bracket, seed fixed before render, end card next match — our own look.
+- [ ] THE RECORD (growth): every hit tries to beat the all-time final count; honest NEW RECORD / FAILED card.
+- [ ] CHAIN EPISODE (creative-director): tonight's final count becomes tomorrow's starting count (real).
+Experiments:
+- [ ] D42 flash-forward A/B (running 12-04..07).
+- [ ] Pentatonic split ladder + 0.4 s sonic logo (sound) — after 12-08.
+
 ## 2026-12-02 (23:00) — council: why things hit + next ideas
 Top 3 of the week (≥24 h): Ep56 ODD BALL v2 press broad 4,037 (17.4 s avg — the 'track it' task held people, but owner + judge killed the format), Ep57 press right 2,678 (25% skip; slab + glass framing), LEVEL 3 2,623 (season label pulled reach, skip 41%). None of them moved follows: the account sat at ~0.33 follows/1k all week. Only signal of 'send': LEVEL 4 got 2 shares, SCALE IT #4 1 (first shares since 11-27).
 

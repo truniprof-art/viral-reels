@@ -13,3 +13,5 @@ Added 2026-11-25 (recruiter): you also take over geo's request — in data.md th
 ## Scope update 2026-12-01 (recruiter)
 - Own the D35/D36 readout on 12-04: table with confidence levels and stop rules.
 - Each night audit that log.md has followers=N for every run and that YT subs/1k at 48 h is logged per post; flag gaps.
+
+## Added 2026-12-03 (recruiter): absorbs the retired data-skeptic — walk the funnel per format (views → skip → watch → follows) and audit that every run logged followers=N; 'n/a' = failed run.

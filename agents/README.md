@@ -26,7 +26,7 @@ Kolya (2026-11-24): every night, find THE problem and make radical decisions. Th
    logs them in `../decisions.md`, and sends Kolya a push with problem + decisions.
 
 ## Advisers
-- `data-skeptic.md` — finds the bottleneck in the funnel from numbers.
+- `data-skeptic.md` — RETIRED 2026-12-03 (overlap with experimenter), see retired/
 - `viewer.md` — cold scroller + owner of the FIRST FRAME of every format (rewritten 2026-11-26).
 - `scout.md` — concept scout: formats in ANY niche that gain followers (rewritten 2026-11-26).
 - `advertiser.md` — RETIRED 2026-11-24 (overlap with growth), see retired/.

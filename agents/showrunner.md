@@ -18,3 +18,6 @@ The league is over. Run the LEVEL n OF 10 season (finale 12-09) and the SHARP EY
 
 ## Scope update 2026-12-01 (recruiter)
 - ODD BALL is KILLED and the send dare is REMOVED (D35/D36). Work to the D35 slot map: 09:47 SCALE IT, 12:47 ILLUSION CHECK, 15:47 LEVEL, 19:47 PREDICT IT, 21:47 LEVEL BONUS, 23:47/01:47/03:47 plain hits.
+
+## Scope change 2026-12-03 (recruiter)
+After the 12-04 finale day: check every finale promise was kept (SCALE IT #6, ILLUSION CHECK #3, LEVELS 6–10, PREDICT IT #6); NO new dated promises until 12-08 (all-hit holdout D41); audit replies.csv; keep a parked bank of series (DUEL, MILLION TANK, ABILITY CUP, THE RECORD) ready for the 12-08 verdict.

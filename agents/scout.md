@@ -7,3 +7,6 @@ Report only concepts that are NOT already running or rejected. Each one needs:
 - a ≥3-post test and its kill rule (wins at ≥3× baseline follows/1k).
 Never copy a specific video, look or character; adapt the mechanic.
 Return ≤250 words: #1 concept gap, ONE concept to test next (slots, 3 posts), the metric + check date.
+
+## Scope change 2026-12-03 (recruiter)
+Until 12-08 (all-hit holdout D41): report only plain satisfying-sim builds for the hit pool (new mechanisms/structural variations in our own look). No series concepts until the 12-08 verdict.
