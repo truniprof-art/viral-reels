@@ -101,7 +101,7 @@ def opener(ctx, t, text, dur=2.6):
             text(ctx, f"ONLY 1 STAYS WHITE. THE REST ARE {KIND_LABEL}", W, y + 50, 30, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 2)
         return
 
-    ctx.set_source_rgba(*BG, .78 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()
+    ctx.set_source_rgba(*BG, .95 * a); ctx.rectangle(110, y - 95, 860, 190); ctx.fill()   # .78 -> .95 (2026-12-04): the press rod housing showed through and drowned '0:00'
     text(ctx, os.environ.get("BANNER") or f"{n} {ONE if n == 1 else LABEL}. ONE RULE.", W, y - 18, 58, ink(a), cairo.FONT_WEIGHT_BOLD, 2)   # D36(3): BANNER env = <=5-word build-specific line
     text(ctx, "HOW MANY AT 0:00?", W, y + 58, 50, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 4)
 
