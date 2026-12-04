@@ -6,8 +6,8 @@ src, out = sys.argv[1], sys.argv[2]
 t0 = float(sys.argv[3]) if len(sys.argv) > 3 else 28.6
 d = float(sys.argv[4]) if len(sys.argv) > 4 else 0.8
 FONT = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
-lab = (f"drawbox=x=0:y=300:w=iw:h=150:color=black@0.55:t=fill,"
-       f"drawtext=fontfile={FONT}:text='IN 30 SECONDS\\:':fontcolor=0xFFB83F:fontsize=92:x=(w-tw)/2:y=322")
+lab = (f"drawbox=x=0:y=120:w=iw:h=420:color=black@1.0:t=fill,"
+       f"drawtext=fontfile={FONT}:text='IN 30 SECONDS\\:':fontcolor=0xFFB83F:fontsize=92:x=(w-tw)/2:y=250")
 fc = (f"[0:v]trim=start={t0}:duration={d},setpts=PTS-STARTPTS,{lab}[pv];"
       f"[0:a]atrim=start={t0}:duration={d},asetpts=PTS-STARTPTS,afade=t=out:st={d-0.12}:d=0.12[pa];"
       f"[0:v]setpts=PTS-STARTPTS[mv];[0:a]asetpts=PTS-STARTPTS[ma];"

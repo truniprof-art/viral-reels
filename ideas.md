@@ -15,6 +15,22 @@ NICHE BACKLOG: N4 'This day in space' (NASA public domain), N5 'Guess the number
 
 # Ideas backlog (newest on top; mark [done] when built)
 
+## 2026-12-04 (23:00) — council: why things hit + next ideas
+Top today: tumbler high3 2,980 (03:47, skip 30%), wheel climb4 2,399, probe wheel pad4hi 1,875 @2 h (skip 27%, 16.3 s). Why: one big readable machine, wordless, night slot (US evening). Follows: +1 all day (0.13/1k). Challenge finales 1.1–1.6k, skip 39–55%. FB Page +3 follows on ~3–5k views.
+New mechanisms:
+- [ ] PINBALL FLIPPERS: two flippers at the bottom bat shapes up through a ×2 arch; flip rate rises.
+- [ ] RISING WATER LINE: a ×2 line that climbs as the tank fills — shapes split only when they float up to it (buoyancy look, flat 2D).
+Structural hit variations:
+- [ ] blender TWIN TANKS: two small jars side by side sharing one counter (left 3 blades, right 5) — total counter.
+- [ ] tumbler LOW LASER + 5 short fins (mirror of high3).
+- [ ] portal DOUBLE OUT: two OUT portals left/right, IN portal at the funnel bottom.
+Concept track (after 12-08, per D43(b)/D45):
+- [ ] THE RECORD (scout #1, growth): on-screen 'RECORD: N' plaque from real logs, bar fills toward it, honest NEW RECORD / FAILED BY X card, 'NEXT ATTEMPT IN 3H' — no dated promise.
+- [ ] MULTIPLY SPECIES CUP (scout rework of ABILITY CUP): each species splits by its own rule, most at 0:00 advances; own look, no HP/weapons.
+Experiments:
+- [ ] D42 arms swap on 12-06 (D45).
+- [ ] mid-reel density test (viewer: W0/CH0 up, ≥30 objects at 10 s) — after 12-08.
+
 ## 2026-12-03 (23:00) — council: why things hit + next ideas (D41 all-hit holdout from 12-05)
 Top 3 (14 d): wheel pad4 ring:slate 59.7k (11-24, 11 shares, skip 20.3%), press 36.9k (11-23), press 33.8k (11-25). This week's best: wheel nine9 2,155, press ledge2 1,713 (24.4 s avg watch — best retention ever, still capped). Why the old ones hit: one big readable machine, a full tank on screen early, wordless. Did they bring follows? ~+9/+10 per >20k day (≈0.2/1k). Today: no post >1.6k; challenge formats 0.35–1.6k, skip 38–66%; 0 comments; +0 followers.
 New mechanisms (hit look, for D41 width):

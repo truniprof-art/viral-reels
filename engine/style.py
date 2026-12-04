@@ -111,7 +111,7 @@ def midcue(ctx, t, text, t0=12.0, dur=2.2):
     u = t - t0; a = min(1.0, u / .25, (dur - u) / .3)
     ctx.set_source_rgba(1, .72, .25, .92 * a); ctx.rectangle(140, 1712, 800, 104); ctx.fill()
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1760, 40, (.08, .08, .1, a), cairo.FONT_WEIGHT_BOLD, 4)
-    text(ctx, "a new challenge every day", 540, 1800, 30, (.08, .08, .1, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)
+    text(ctx, "new simulation every few hours", 540, 1800, 30, (.08, .08, .1, .85 * a), cairo.FONT_WEIGHT_NORMAL, 1)
 
 def endcard(ctx, t, T_END, text, dur=1.5):
     if os.environ.get("ODD"): return endcard_odd(ctx, t, T_END, text)
@@ -134,8 +134,8 @@ def endcard(ctx, t, T_END, text, dur=1.5):
         text(ctx, "NEW CHALLENGE EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     else:
         text(ctx, "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
-        text(ctx, "higher or lower than yours?", W, 1228, 32, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)   # D38 (12-03): no comment-your-guess ask on the card; plain open question
-        text(ctx, "A NEW CHALLENGE EVERY DAY", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
+        # D44 (12-04 night): challenges closed by D41 -> the old 'A NEW CHALLENGE EVERY DAY' line was no longer true
+        text(ctx, "NEW SIMULATION EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1360, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
 
 

@@ -29,3 +29,5 @@ the metric (non-follower views per post at 24 h, total daily views) + check date
 - Own the D35 daily-views floor (roll back if <8k/day) and per-slot reach of the challenge slots vs the night hits.
 - Own the NEEDS-KOLYA list of YouTube uploads actually live (yt.csv status).
 - Last warning: a repeat of a deferred pitch on 12-04 = retirement.
+
+Scope note (recruiter 2026-12-04): own the FB-vs-IG conversion gap — the FB Page mirror converts ~0.6–1 follows/1k vs ~0.1 on IG with the same videos. Each night say why (audience, surface, caption line, page follow button) and what IG can borrow.
