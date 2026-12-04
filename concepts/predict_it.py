@@ -124,6 +124,22 @@ if PIT == 5:   # 2026-12-03 19:47: NEW physics = pendulums (no viewer bets came 
               why=["TWO. NOT FOUR.", "swing time grows with the square ROOT", "of length: 4× longer = only 2× slower"])
     ROUNDS = [R1, R2, R3]
 
+if PIT == 6:   # 2026-12-04 19:47: FINAL episode (D41) — keeps '#6 this week'; no new dated promises
+    def hump(w, Hh): x = np.linspace(0, w, N); return np.stack([x, -Hh * (1 - np.cos(2 * np.pi * x / w)) / 2], 1)
+    def flat(w): return np.stack([np.linspace(0, w, N), np.zeros(N)], 1)
+    R1 = dict(q="WHICH LANDS FARTHEST?", sub="same 4 m/s throw off a 2 m cliff · no air", kind="cliff", slow=2.5, v0=4.0, h=2.0, sc=250.0,
+              angles=[("A", 30), ("B", 0), ("C", -30)], chips=["A · 30° UP", "B · FLAT", "C · 30° DOWN"],
+              why=["30° UP WINS.", "the extra time in the air beats", "a head start toward the ground"])
+    R2 = dict(q="WHICH BALL WINS?", sub="same push · same start · same finish", kind="lanes", slow=3.0, v0=1.5, sc=760.0,
+              lanes=[("A", flat(1.0), "FLAT"), ("B", dip(1.0, 0.15), "DIP"), ("C", hump(1.0, 0.08), "HUMP")],
+              oy=[760, 1110, 1480], ox=150, chips=["A · FLAT", "B · DIP", "C · HUMP"],
+              why=["THE DIP WINS. HUMP IS LAST.", "going down buys speed, going up spends it —", "same heights, very different times"])
+    R3 = dict(q="WHICH ONE GETS OVER?", sub="same 10 cm hump · A pushed 1.35 m/s · B 1.45 m/s", kind="roll", slow=1.6, v0=None, sc=760.0,
+              lanes=[("A", None, "PUSH 1.35 m/s"), ("B", None, "PUSH 1.45 m/s")],
+              oy=[860, 1250], ox=150, chips=["A · 1.35", "B · 1.45", "C · BOTH"],
+              why=["ONLY B. A ROLLS BACK.", "a 10 cm hump needs 1.40 m/s —", "A was 0.05 m/s short"])
+    ROUNDS = [R1, R2, R3]
+
 def pend_period(L, th0):
     k = math.sin(math.radians(th0) / 2); a, b = 1.0, math.sqrt(1 - k * k)
     for _ in range(30): a, b = (a + b) / 2, math.sqrt(a * b)
@@ -156,7 +172,12 @@ for R in ROUNDS:
     if R["kind"] == "cliff":
         R["T"] = [cliff_T(R, a) for _, a in R["angles"]]; R["X"] = [cliff_xy(R, a, T)[0] for (_, a), T in zip(R["angles"], R["T"])]
     elif R["kind"] == "roll":
-        R["sim"] = [roll_sim(p, R["v0"]) for _, p, _ in R["lanes"]]; R["T"] = [sm[0][-1] for sm in R["sim"]]; R["ok"] = [sm[2] for sm in R["sim"]]
+        if PIT == 6:
+            hp = np.stack([np.linspace(0, 1.0, N), -0.10 * (1 - np.cos(2 * np.pi * np.linspace(0, 1.0, N))) / 2], 1)
+            R["lanes"] = [(l, hp, nm) for l, _, nm in R["lanes"]]; R["sim"] = [roll_sim(hp, v) for v in (1.35, 1.45)]
+        else:
+            R["sim"] = [roll_sim(p, R["v0"]) for _, p, _ in R["lanes"]]
+        R["T"] = [sm[0][-1] for sm in R["sim"]]; R["ok"] = [sm[2] for sm in R["sim"]]
     elif R["kind"] == "pend":
         R["P"] = [pend_period(L, a) for _, L, a, _ in R["lanes"]]
         R["T"] = [R["P"][1]] * 2 if R.get("count") else R["P"]
@@ -179,6 +200,9 @@ elif PIT == 5:
     R1["answer"] = "TIE" if abs(R1["P"][0] - R1["P"][1]) < 1e-3 else "AB"[int(np.argmin(R1["P"]))]
     R2["answer"] = "TIE" if abs(R2["P"][0] - R2["P"][1]) < 1e-3 else "AB"[int(np.argmin(R2["P"]))]
     R3["swings"] = R3["P"][1] / R3["P"][0]; R3["answer"] = {2: "A", 4: "B", 16: "C"}[int(round(R3["swings"]))]
+elif PIT == 6:
+    R1["answer"] = "ABC"[int(np.argmax(R1["X"]))]; R2["answer"] = "ABC"[int(np.argmin(R2["T"]))]
+    R3["answer"] = "C" if all(R3["ok"]) else ("AB"[R3["ok"].index(True)] if any(R3["ok"]) else "TIE")
 elif PIT == 4:
     R1["answer"] = "ABC"[int(np.argmax(R1["X"]))]; R3["answer"] = "ABC"[int(np.argmax(R3["X"]))]
     R2["answer"] = "TIE" if not any(R2["ok"]) else ("AB"[R2["ok"].index(True)] if sum(R2["ok"]) == 1 else "BOTH")
@@ -419,6 +443,16 @@ def frame(t):
     else:
         R = ROUNDS[-1]; {"lanes": lanes_frame, "throw": throw_frame, "chords": chords_frame, "cliff": cliff_frame, "roll": roll_frame, "pend": pend_frame}[R["kind"]](c, R, R["len"] - 0.01, 2); chips(c, R, R["len"] - 0.01)
         u = ease((t - T_SCORE) / 0.35); c.set_source_rgba(*BG, 0.96 * u); c.paint()
+        if PIT == 6:   # D41 finale card: season closed, no new dated promise
+            text(c, "THE ANSWERS", 56, 430, DIM); plaque(c, ANS, 96, 570)
+            text(c, "no bets came in on #5 — so these were all new", 36, 680, DIM)
+            plaque(c, "PREDICT IT · SEASON OVER", 60, 880, RED, WHITE)
+            text(c, "6 episodes · 18 rounds · every answer computed", 38, 960, WHITE)
+            text(c, "DAILY SIMULATIONS CONTINUE", 56, 1180, YEL)
+            c.save(); c.translate(W / 2, 1400); c.scale(0.85 + 0.15 * u, 0.85 + 0.15 * u); c.translate(-W / 2, -1400)
+            plaque(c, "FOLLOW @CRUSH.MULTIPLY", 70, 1420); c.restore()
+            text(c, "a new satisfying physics sim every few hours", 40, 1530, WHITE)
+            return np.frombuffer(sf.get_data(), np.uint8).reshape(H, sf.get_stride() // 4, 4)[:, :W, :3][:, :, ::-1]
         if PIT >= 5:   # D38: no score ask; one honest invitation + the dated-ish next episode
             text(c, "THE ANSWERS", 56, 430, DIM); plaque(c, ANS, 96, 570)
             text(c, "no bets came in on #4 — so these were all new", 36, 680, DIM)
