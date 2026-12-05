@@ -153,7 +153,7 @@ Why (top of the week): pad5 26.8k, pad4hi 22.3k, press_chunky 15.0k, press_narro
 - Rotating sieve: a slowly spinning perforated drum; only shapes that fall through a hole split ×2.
 - Domino gate: a row of flat bars tips one by one; each bar that falls releases a ×2 burst.
 ### Hit variations (structural, never repeat a build)
-- wheel twin-laser on big10 (two lasers at different heights, ×2 each).
+- [done 12-06 01:47 Ep98 wheel twin5 — on a 5-paddle wheel, not big10] wheel twin-laser (two lasers at different heights, ×2 each).
 - press "stairs": the tank floor is 3 steps, shapes cascade down under the slab.
 - gates "funnel": ×2 gates on a V-funnel instead of straight rows.
 ### Experiments

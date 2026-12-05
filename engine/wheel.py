@@ -18,6 +18,7 @@ def lyf(t):
     if not _LAD: return LY
     y0, y1, n = _LAD; k = min(int(n) - 1, int(max(0, t) / (T_ZERO / n)))
     return y0 + (y1 - y0) * k / (n - 1)
+LY2 = float(os.environ["LY2"]) if os.environ.get("LY2") else None   # TWIN laser 2026-12-06 01:47: optional 2nd x2 laser line (rising side)
 W0, W1, WE = float(os.environ.get("W0", "0.45")), float(os.environ.get("W1", "3.2")), float(os.environ.get("WE", "1.2"))
 CH0, CH1 = float(os.environ.get("CH0", "1.8")), float(os.environ.get("CH1", "0.01"))
 base.MAXN = int(os.environ.get("MAXN", "720"))
@@ -61,6 +62,7 @@ class Wheel(Mech):
         if not len(pos): return m
         if self.charge < recharge(t): return m
         zone = (np.abs(pos[:, 1] - lyf(t)) < 5) & (pos[:, 0] > LX0) & (pos[:, 0] < LX1)
+        if LY2 is not None: zone |= (np.abs(pos[:, 1] - LY2) < 5) & (pos[:, 0] > LX0) & (pos[:, 0] < LX1)
         if zone.any():
             idx = np.where(zone)[0]; m[idx[:1 + int(len(idx) * min(1, t / T_ZERO))]] = True
             self.charge = 0.0; self.flash = t
@@ -86,14 +88,16 @@ class Wheel(Mech):
             ctx.arc(*HUB, R + 6, 0, 2 * math.pi); ctx.set_source_rgba(.5, .52, .56, .10 * a); ctx.fill()
             ctx.arc(*HUB, R + 6, 0, 2 * math.pi); ctx.set_source_rgba(.5, .52, .56, .5 * a); ctx.set_line_width(3); ctx.stroke()
             g = max(0.0, 1 - (t - fl) / .25)
-            ctx.set_source_rgba(1, .25, .3, (.08 + .25 * g) * a); ctx.rectangle(LX0, LY - 14, LX1 - LX0, 28); ctx.fill()
+            for _y in ([LY] + ([LY2] if LY2 is not None else [])):
+                ctx.set_source_rgba(1, .25, .3, (.08 + .25 * g) * a); ctx.rectangle(LX0, _y - 14, LX1 - LX0, 28); ctx.fill()
             return
         # laser line + emitters
         g = max(0.0, 1 - (t - fl) / .25)
-        ctx.set_source_rgba(1, .25, .3, (.75 + .25 * g) * a); ctx.set_line_width(4 + 3 * g)
-        ctx.move_to(LX0, LY); ctx.line_to(LX1, LY); ctx.stroke()
-        ctx.rectangle(LX1 - 4, LY - 20, 18, 40); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
-        text(ctx, "×2", LX0 + 60, LY - 24, 40, (1, .35, .38, .95 * a), cairo.FONT_WEIGHT_BOLD)
+        for _y in ([LY] + ([LY2] if LY2 is not None else [])):
+            ctx.set_source_rgba(1, .25, .3, (.75 + .25 * g) * a); ctx.set_line_width(4 + 3 * g)
+            ctx.move_to(LX0, _y); ctx.line_to(LX1, _y); ctx.stroke()
+            ctx.rectangle(LX1 - 4, _y - 20, 18, 40); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
+            text(ctx, "×2", LX0 + 60, _y - 24, 40, (1, .35, .38, .95 * a), cairo.FONT_WEIGHT_BOLD)
         # paddles + hub
         ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         for k in range(NP):
