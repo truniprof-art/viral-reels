@@ -8,7 +8,7 @@ import base
 from base import *
 
 JC = (540.0, 1185.0); JR = 425.0                         # jar (circle) centre / radius
-HUB = (540.0, 1430.0)
+HUB = (540.0, float(os.environ.get("HUBY", "1430")))   # HUBY env: blade mount height (mid2 2026-12-05 puts it in the jar centre)
 ARM = float(os.environ.get("ARM", "172"))
 NARM = int(os.environ.get("NARM", "4"))
 W0, W1, WE = float(os.environ.get("W0", "0.25")), float(os.environ.get("W1", "9")), float(os.environ.get("WE", "1.5"))
