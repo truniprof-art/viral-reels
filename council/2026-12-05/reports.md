@@ -1,0 +1,11 @@
+# Council 2026-12-05 (night) — summaries of adviser reports
+- creative-director: preview ON skip 43.9/33.9/41.7/40.9 vs OFF 23.1/24.7/30.2/27.3 (no overlap) → kill preview on all slots; no light palettes in holdout.
+- distribution: shares ≈0 (2 total in 9 posts); breakouts only Ep88 10.4k / Ep91 5.1k (both ~24% skip); add one honest send line to captions; night median 3.3k vs day 1.5k (0.45×).
+- experimenter: preview arm confounded with kind (ON = gates/tumbler/portal); rank p≈0.06 → kind-matched pairs 12-06, early stop 12-07 (ON ≥ OFF+8 pp on ≥4/arm). 12-05 follows 7/12.9k ≈0.5/1k (CI 0.22–1.1), vs 12-01..03 p≈0.03. fb= logging gap.
+- growth: follow cue only at ~30 s, avg watch 13–18 s → mid-reel honest follow strip A/B from 12-09; bio + pins via Kolya.
+- platform-health: Account Status still unknown; Ep88 10.4k argues against suppression; checklist for Kolya; no niche reset without screenshots.
+- scout: D46 formats COLOUR SORTER (chaos → rainbow bins, per-bin pitch) and LAST BALL STANDING (named balls in nested rings, league; banked to 12-08).
+- showrunner: 21/23 promises true; bio becomes false when D46 formats start → new bio to Kolya before 12-09; sample preview-ON end cards at 33 s.
+- sound: audio clean (−14.4..−16.5 LUFS, no gaps); Bounce Melody v2 re-score: bass ostinato, time-based transposition to +24, ≥4 notes/s before 0:10, kick per bounce from 0:15.
+- viewer: preview = answer shown → cut to empty stage repeating an answered question; preview v2 (no black box, 0.5 s real rewind).
+- recruiter: scores experimenter 5, distribution 5, sound 4, showrunner 4, growth 3, scout 3, creative-director 2, viewer 2, platform-health 2. No hires. platform-health rewritten (new evidence only + owns NEEDS-KOLYA tracker). Scope: bio owned by showrunner, drafted by growth; preview questions → creative-director until 12-08.

@@ -1,3 +1,19 @@
+TONIGHT'S BANK (2026-12-05 night council; top = next):
+NEW MECHANISMS
+- COLOUR SORTER (scout): ~400 mixed balls fall through a pegboard, colour-tuned deflectors steer them into 8 bins → perfect rainbow at 0:00; each landing plays its bin's pitch (own synth) → full chord at the end. D46 slot candidate #2 (after Bounce Melody v2). Own look, no counter.
+- SPIRAL DRAIN (own): balls ride a slowly rotating spiral groove toward a central ×2 ring; the spiral reverses at 15 s so the pile unwinds. New look: radial, top-down.
+- ELEVATOR ×2 (own): a vertical bucket conveyor lifts shapes; a shape tipped out at the top through a ×2 gate falls back into the hopper. Visible loop, slow start by bucket spacing.
+HIT VARIATIONS (structural, never repaint)
+- press TWIN-RAMP STAGGER: hopper ramps at different heights + one short centre wedge above the slab that splits the falling stream.
+- wheel pad4hi MIRROR: the proven 59.7k/10.4k geometry with the laser BELOW the hub and the wheel turning the other way (W sign flip) — test whether the geometry, not the seed, carries reach.
+- gates SEESAW: 3 gates on a tilting beam that pivots every 6 s, so the lit gate shifts sides.
+CONCEPT / FOLLOW-REASON
+- THE RECORD (banked D43(b), 12-09 if D45 says 'not shown'): every hit attacks the all-time final count; honest NEW RECORD / FAILED card.
+- LAST BALL STANDING (scout): 8 named colour balls in nested rotating rings with gaps; escape = out; running league table on the end card (series → only after 12-08, no dated promises before).
+EXPERIMENTS
+- D48 send line (live from 12-06). Next: mid-reel honest follow strip at 9–12 s, odd vs even slots (growth, from 12-09).
+- preview matched pairs (D47, 12-06).
+
 NICHE SPRINT (D23, from 11-29 19:47 — top = next; each post = NEW content inside its niche):
 - [KILLED 2026-12-01 night, D35] ODD BALL (all versions): v1 too easy, v2 impossible (Kolya), v3 failed the fresh judge twice. Hybrid slots → PREDICT IT / ILLUSION CHECK / LEVEL BONUS.
 - [KILLED 2026-11-29 22:10 by Kolya: "відстой" — N3 MICRO-CARTOONS removed from the bank; no cartoon/character formats in the niche sprint. Ep48 to be deleted from IG.]
