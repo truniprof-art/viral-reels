@@ -283,3 +283,11 @@ Top: press 19:49 (circle:char) 36.4k, skip 23.1%, 15.6 s; press 14:38 27.7k; gat
 
 - [ ] N1 SCALE IT #4 (PROMISED on Ep60 end card = next 09:47 SCALE IT slot): the tallest tree on Earth (coast redwood 'Hyperion', ~116 m, California) on one scale — person, bus, 10 floors, Statue of Liberty-height generic monument? (no brands: use 'a 30-storey building' ~100 m), blue whale stood up (callback to #3, 30 m). Collage look (D30b), motion from frame 0 (D34).
 - [done 12-02 Ep71 as hump-only vs dip-first, both roll back] PREDICT IT #4 round (from viewer notu17835 on Ep64, 12-01): 'how small a push still gets over the hump?' — same dip+hump track, pushes 1.0 / 1.1 / 1.3 m/s: which ones finish, and do dip-first vs hump-first ever differ? (honest answer: threshold √(2gh) ≈1.04 m/s for both orders). Credit the commenter on screen.
+
+## MESMERISING NEW FORMATS (D46, 2026-12-05, Kolya's ask — for the day slots from 12-09; own graphics/sound only)
+- [ ] MARBLE RUN BUILDER — one marble, a track that is drawn piece by piece in real time ahead of it (it must not fall); timer, honest result.
+- [ ] SAND TIMER RACE — 6 hourglass-like funnels of different shapes fill in parallel; which empties first? (guess, true sim)
+- [ ] FRACTAL GROWTH — a 2D crystal/tree grows from one seed by a visible rule; final shape revealed at 0:00 (new rule every reel).
+- [ ] DOMINO SPIRAL — a 2D domino chain spirals inward and triggers a final contraption; one take, real physics.
+- [ ] PENDULUM WAVE / HARMONY — 15–20 pendulums of tuned lengths drift in and out of patterns (own sine sound per pendulum).
+- [ ] PAINT POUR — coloured fluid particles poured in layers, then a single cut reveals the pattern.
