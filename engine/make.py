@@ -84,7 +84,7 @@ def mux(parts, wav):
     tmp = out[:-4] + "_tmp.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-filter_complex",
                     # D34 audio master (sound adviser 11-30): quiet own pulse bed so no gap >0.5 s, loudnorm -14 LUFS / TP -1 dB
-                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2:LRA=7,aresample=176400,alimiter=limit=0.65:level=false:attack=1:release=50,lowpass=f=15000,aresample=44100[a]",
+                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2:LRA=7,aresample=176400,alimiter=limit=0.55:level=false:attack=1:release=50,lowpass=f=15000,aresample=44100[a]",
                     "-map", "0:v", "-map", "[a]",
                     "-c:v", "copy", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, out)
@@ -157,7 +157,7 @@ elif kind in MECHS:
     # D36 (sound adviser 12-01): MECHS reels skipped the D34 master (-17.6 LUFS, +1.5 dBTP, 1 s silent tail) -> same chain here
     tmp = out[:-4] + "_m.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out, "-filter_complex",
-                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[0:a][b]amix=inputs=2:duration=first:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2:LRA=7,aresample=176400,alimiter=limit=0.65:level=false:attack=1:release=50,aresample=44100[a]",
+                    "sine=f=110:d=60,volume=0.14,tremolo=f=2:d=0.3[b];[0:a][b]amix=inputs=2:duration=first:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2:LRA=7,aresample=176400,alimiter=limit=0.55:level=false:attack=1:release=50,lowpass=f=15000,aresample=44100[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, out)
 else:

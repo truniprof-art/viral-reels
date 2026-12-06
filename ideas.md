@@ -308,3 +308,20 @@ Top: press 19:49 (circle:char) 36.4k, skip 23.1%, 15.6 s; press 14:38 27.7k; gat
 - [built 2026-12-05; Kolya: 'not very mesmerising' → NOT for IG; Kolya posts it on YouTube as a one-off test] PENDULUM WAVE — concepts/pendulum_wave.py: 12 pendulums (15..26 swings in 30 s) line up again exactly at 0:00; music = each bob rings its own D-pentatonic note on the walls. Kolya asked for music that fits the action.
 - [built 2026-12-05; Kolya: 'more or less OK' → first D46 IG slot from 12-09, make it more intense first (v2: denser web, ball splits/second ball at the halfway point, stronger drop at the fill)] BOUNCE MELODY — concepts/bounce_melody.py: one ball in a ring, every bounce = next note of 'In the Hall of the Mountain King' (Grieg 1875, PD, own synth), ball grows each bounce so the tune accelerates by itself; web of strings; ring fills at ~0:00 (growth calibrated by sim). Hook 'name the tune before 0:00', answer on end card.
 - [ ] PAINT POUR — coloured fluid particles poured in layers, then a single cut reveals the pattern.
+
+## 2026-12-06 night (council) — best on top
+CONCEPT TRACK / D46 (from 12-09):
+- [next] SURVIVAL SEASON (D49): 12 named colour balls (e.g. Ember, Mint, Cobalt, Plum, Saffron, Coral, Jade, Slate, Rose, Lime, Sky, Onyx — our own names) race a 2D obstacle course; last through each gate is out; season table on the end card; one course feature changes per episode; seed fixed before render.
+- SURVIVAL: SEASON FINAL — last 3 balls on the hardest course of the season (only when ≤3 remain).
+- THE RECORD (D43(b)/D50): every hit attacks the all-time final count, honest NEW RECORD / FAILED card.
+NEW MECHANISMS:
+- 'Conveyor oven': a belt carries shapes through a heat zone that doubles them, the belt speeds up.
+- 'Pinball splitter': flippers bat shapes into ×2 bumpers.
+- 'Elevator shaft': a lift cage carries a load up through a ×2 laser and dumps it.
+HIT VARIATIONS:
+- wheel big4 + LY2 second laser low (big twin).
+- tumbler low2 with 3 fins and the laser below centre (low3).
+- press roof mirrored (press right, roof left) with a second smaller roof.
+EXPERIMENTS:
+- 12-10 15:47: THE 20-SECOND CUT (T_ZERO 20) vs a 30 s twin of the same kind (creative-director spec).
+- Count-reveal sting + seamless loop seam (sound) once D50 lands.
