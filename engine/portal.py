@@ -13,6 +13,7 @@ PX, PY_ = 540.0, FLOOR - 22                     # IN portal centre (bottom)
 OX, OY = 540.0, float(os.environ.get("OY", "650"))  # OUT portal centre (top)
 OSW = [float(v) for v in os.environ.get("OSW", "0,1").split(",")]   # OUT portal swing: amplitude px, period s (swing 2026-12-06)
 def ox_at(t): return OX + OSW[0] * math.sin(2 * math.pi * t / OSW[1])
+ODUAL = float(os.environ.get("ODUAL", "0"))     # DOUBLE OUT (2026-12-06 19:47): two OUT portals at OX -/+ ODUAL, one child each
 PW = float(os.environ.get("PW", "70"))          # IN portal half width
 FUN_Y = float(os.environ.get("FUN_Y", "1400"))  # funnel walls start height at the tank sides
 PEG0, PEG1 = float(os.environ.get("PEG0", "800")), float(os.environ.get("PEG1", "1280"))
@@ -31,7 +32,7 @@ class Portal(Mech):
         while y <= PEG1:
             x = BX0 + 60 + (0 if r % 2 == 0 else PEGDX / 2)
             while x < BX1 - 50:
-                if not (r == 0 and abs(x - OX) < 40): self.pegs.append((x, y))   # drop line under OUT open on row 0
+                if not (r == 0 and (abs(x - OX) < 40 if not ODUAL else min(abs(x - OX + ODUAL), abs(x - OX - ODUAL)) < 40)): self.pegs.append((x, y))   # drop line under OUT open on row 0
                 x += PEGDX
             y += PEGDY; r += 1
     def build(self, space):
@@ -60,6 +61,7 @@ class Portal(Mech):
         return m
     def spawn_xy(self, x0, y0, sgn):
         self.out = self._t if hasattr(self, "_t") else 0
+        if ODUAL: return OX + (ODUAL if sgn > 0 else -ODUAL) + sgn * BR * 0.3, OY + 10
         return ox_at(getattr(self, "_t", 0.0)) + sgn * BR * 1.2, OY + 10
     def fix_xy(self, x, y): return x, max(y, BY0 + BR + 2)
     def spawn_dir(self, x, y): return (0.0, 0.15)
@@ -74,7 +76,7 @@ class Portal(Mech):
         x = tt(T_ZERO); e = np.repeat(np.array([u_(q) for q in x[::441]]), 441)[:len(x)]
         add(0, .05 * np.sin(2 * np.pi * np.cumsum(55 + e * 50) / sr) * (0.4 + e) + .02 * np.sin(2 * np.pi * np.cumsum(110 + e * 100) / sr))
     def _ring(self, ctx, x, y, w, col, a, g, front):
-        ctx.save(); ctx.translate(x, y); ctx.scale(1, .26)
+        ctx.new_path(); ctx.save(); ctx.translate(x, y); ctx.scale(1, .26)
         if front: ctx.arc(0, 0, w, 0, math.pi)
         else: ctx.arc(0, 0, w, math.pi, 2 * math.pi)
         ctx.restore(); ctx.set_source_rgba(*col, a); ctx.set_line_width(10 + 5 * g); ctx.stroke()
@@ -93,6 +95,11 @@ class Portal(Mech):
                 X0 = globals()["OX"]; ctx.move_to(X0 - OSW[0] - 90, OY); ctx.line_to(X0 + OSW[0] + 90, OY)
                 ctx.set_source_rgba(.75, .45, 1.0, .28 * a); ctx.set_line_width(6); ctx.stroke()
             # OUT portal disc + back rim
+            for dx in ((-ODUAL, ODUAL) if ODUAL else ()):
+                ctx.save(); ctx.translate(OX + dx, OY); ctx.scale(1, .26); ctx.arc(0, 0, 80, 0, 2 * math.pi); ctx.restore()
+                ctx.set_source_rgba(*VI, (.22 + .4 * go) * a); ctx.fill()
+                self._ring(ctx, OX + dx, OY, 80, VI, (.6 + .3 * go) * a, go, False)
+            if ODUAL: OX = -9999
             ctx.save(); ctx.translate(OX, OY); ctx.scale(1, .26); ctx.arc(0, 0, 80, 0, 2 * math.pi); ctx.restore()
             ctx.set_source_rgba(*VI, (.22 + .4 * go) * a); ctx.fill()
             self._ring(ctx, OX, OY, 80, VI, (.6 + .3 * go) * a, go, False)
@@ -101,6 +108,12 @@ class Portal(Mech):
                 ctx.arc(x, y, PEGR, 0, 2 * math.pi); ctx.set_source_rgba(.62, .64, .68, a); ctx.fill()
             return
         self._ring(ctx, PX, PY_, PW + 10, GR, a, g, True)
+        if ODUAL:
+            X0 = globals()["OX"]
+            for dx in (-ODUAL, ODUAL):
+                self._ring(ctx, X0 + dx, OY, 80, VI, a, go, True)
+                text(ctx, "OUT", X0 + dx, OY - 62, 40, (*VI, .95 * a), cairo.FONT_WEIGHT_BOLD)
+            text(ctx, "IN", PX + PW + 70, PY_ - 4, 34, (*GR, .95 * a), cairo.FONT_WEIGHT_BOLD); return
         self._ring(ctx, OX, OY, 80, VI, a, go, True)
         text(ctx, "IN", PX + PW + 70, PY_ - 4, 34, (*GR, .95 * a), cairo.FONT_WEIGHT_BOLD)
         if OSW[0]: text(ctx, "OUT ×2", OX, OY - 62, 40, (*VI, .95 * a), cairo.FONT_WEIGHT_BOLD); return

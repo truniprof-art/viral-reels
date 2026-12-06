@@ -39,7 +39,7 @@ New mechanisms:
 Structural hit variations:
 - [ ] blender TWIN TANKS: two small jars side by side sharing one counter (left 3 blades, right 5) — total counter.
 - [ ] tumbler LOW LASER + 5 short fins (mirror of high3).
-- [ ] portal DOUBLE OUT: two OUT portals left/right, IN portal at the funnel bottom.
+- [done 2026-12-06 19:47: portal dual Ep103] portal DOUBLE OUT: two OUT portals left/right, IN portal at the funnel bottom.
 Concept track (after 12-08, per D43(b)/D45):
 - [ ] THE RECORD (scout #1, growth): on-screen 'RECORD: N' plaque from real logs, bar fills toward it, honest NEW RECORD / FAILED BY X card, 'NEXT ATTEMPT IN 3H' — no dated promise.
 - [ ] MULTIPLY SPECIES CUP (scout rework of ABILITY CUP): each species splits by its own rule, most at 0:00 advances; own look, no HP/weapons.
