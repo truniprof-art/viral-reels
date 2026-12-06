@@ -168,7 +168,7 @@ NEW-MECH ideas (only as rare replacements in hit slots now, D22):
 HIT VARIATIONS (structural, never repeat a build):
 - [ ] press offset RIGHT + taller glass (mirror of offset, PBY0 760, MAXN 1000)
 - [done 11-29 01:47 Ep42 wheel small4] wheel pad4hi with a smaller wheel (WR 280) and laser high — fuse the two best wheel builds
-- [ ] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
+- [done 12-06 12:47 Ep101 wide2] gates g2 on a dark bg with very wide columns (COLW 160) — full reel, no split
 CONCEPT TRACK (D21 'ONE' episodes — reasons to follow):
 - [done 11-29 09:54, Ep44] ONE Ep1 'The Press' (11-29 09:47): ONE under the slab, copies repeat his words, one copy slips out → 'next: THE WHEEL'
 - [killed D24] ONE Ep2 'The Wheel': opens inside the wheel, the escaped copy thinks he is the original now
