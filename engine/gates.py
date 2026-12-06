@@ -17,6 +17,7 @@ GACT = [float(x) for x in os.environ.get("GACT", "0,12,20").split(",")]
 V0, V1, VE = float(os.environ.get("V0", "380"), ), float(os.environ.get("V1", "1500")), float(os.environ.get("VE", "1.4"))
 CH0, CH1 = float(os.environ.get("CH0", "1.6")), float(os.environ.get("CH1", "0.015"))   # gate recharge time (s)
 base.MAXN = int(os.environ.get("MAXN", "760"))
+GNS = int(os.environ.get("GNS", "2"))   # 2026-12-06 'one3': shapes born per gate split (2 = x2, 3 = x3); default keeps old builds
 # sliding gates (2026-12-03 'slide'): GSLIDE="hw,amp,period" -> each gate is a short bar of half-width hw whose centre
 # slides sideways x = 540 + amp*sin(2*pi*t/period + k*pi) (neighbours move in opposite directions). Empty = fixed full gates.
 _gs = os.environ.get("GSLIDE", "")
@@ -33,6 +34,7 @@ def recharge(t):
 
 class Gates(Mech):
     name = "gates"
+    NSPLIT = GNS
     def build(self, space):
         self.static = []; self.paddles = []
         def seg(a, b, r=8, fr=0.5, e=0.4, body=None):
@@ -107,7 +109,7 @@ class Gates(Mech):
                 ctx.move_to(ga, gy); ctx.line_to(gb, gy); ctx.stroke()
                 for xx in (ga, gb):
                     ctx.rectangle(xx - 9, gy - 22, 18, 44); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
-                text(ctx, "×2", (ga + gb) / 2 if GHW else GX1 - 60, gy - 26, 40, (*c, (.95 if on else .45) * a), cairo.FONT_WEIGHT_BOLD)
+                text(ctx, f"×{GNS}", (ga + gb) / 2 if GHW else GX1 - 60, gy - 26, 40, (*c, (.95 if on else .45) * a), cairo.FONT_WEIGHT_BOLD)
             return
         # separators, moving paddles (positions derived from belt travel), deflectors
         for side in (-1, 1):
