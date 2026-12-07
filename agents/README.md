@@ -27,7 +27,7 @@ Kolya (2026-11-24): every night, find THE problem and make radical decisions. Th
 
 ## Advisers
 - `data-skeptic.md` — RETIRED 2026-12-03 (overlap with experimenter), see retired/
-- `viewer.md` — cold scroller + owner of the FIRST FRAME of every format (rewritten 2026-11-26).
+- `viewer.md` — RETIRED 2026-12-07 (preview opener failed; first-frame tuning of a non-converting template), see retired/
 - `scout.md` — concept scout: formats in ANY niche that gain followers (rewritten 2026-11-26).
 - `advertiser.md` — RETIRED 2026-11-24 (overlap with growth), see retired/.
 - `experimenter.md` — makes decisions measurable: noise vs signal, test design, stop rules (hired 2026-11-24).
@@ -38,9 +38,11 @@ Kolya (2026-11-24): every night, find THE problem and make radical decisions. Th
 - `recruiter.md` — decides which advisers the council needs: scores them, hires new ones, rewrites or retires weak ones.
 - `geo.md` — RETIRED 2026-11-25 (overlap with experimenter; re-hire at ≥100 followers), see retired/.
 - `sound.md` — sound designer: audio of the reels (melody per split, ASMR), public-domain/own synth only (hired 2026-11-25).
-- `creative-director.md` — look and build quality of every format; proposes new builds.
+- `creative-director.md` — RETIRED 2026-12-07 (kept proposing builds of a template that doesn't convert), see retired/
+- `follow-auditor.md` — owns follows/1k: ledger, kill list, veto on proposals that can't raise follows (hired 2026-12-07).
+- `niche-strategist.md` — what the account IS: identity, SEND/FOLLOW/BUILD tests, niche changes (hired 2026-12-07).
 - `platform-health.md` — platform rules and reach eligibility on IG/FB/YT (hired 2026-11-30).
-- `distribution.md` — reach outside the video: slots, dilution, Trial Reels, cross-posting, YouTube mirror, keyword captions (hired 2026-11-27).
+- `distribution.md` — RETIRED 2026-12-07 (reach work while the problem was conversion; repeated profile pitches outside its scope), see retired/
 The Director may add, rewrite or retire advisers (new file here + note in decisions.md) when the account needs a different view.
 
 ## What counts as radical (allowed)

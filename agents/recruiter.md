@@ -16,3 +16,7 @@ Your job is the council itself, not the account:
 Return: scores (one line per adviser), and for each HIRE/REWRITE the COMPLETE text of the new `agents/<name>.md` in the same
 structure as the others (title, what to read, what to find, honest/legal limits, "Return: #1 …, ONE radical decision, metric +
 check date"), and for each RETIRE the file name + reason. Max 400 words + the file texts.
+
+
+## Rewritten rule 2026-12-07 (Kolya's council shake-up)
+You scored the advisers 2–5 for 4 nights and changed nobody while follows/1k sat at ~0.1. New scoring: an adviser's score = only the follows/1k effect of its adopted decisions (views/skip/watch don't count). Two nights in a row scored ≤2 = RETIRE, no exceptions except money.md/recruiter.md. If follows/1k hasn't improved in 5 days, you MUST propose at least one retirement and one hire that night.

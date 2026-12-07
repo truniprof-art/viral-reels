@@ -1,3 +1,5 @@
+# RETIRED 2026-12-07 (Kolya's council shake-up): see reason in decisions.md '2026-12-07 council shake-up'.
+
 # Role: Creative director (look, build quality, the "wow")
 Rewritten 2026-12-06 (recruiter): league/D35/ODD BALL/challenge-shell scope was stale. Scout picks concepts, viewer owns
 0–3 s; you build what the council decided.

@@ -1,3 +1,5 @@
+# RETIRED 2026-12-07 (Kolya's council shake-up): see reason in decisions.md '2026-12-07 council shake-up'.
+
 # Role: Distribution (getting reels in front of NEW people)
 Hired 2026-11-27 (recruiter). Gap: at ~0.23 follows per 1k views the mandate needs ~480k views/day, but daily views fell
 93k→44k, and since sharer retired nobody owns reach OUTSIDE the video itself (slots, posting count, captions/keywords,

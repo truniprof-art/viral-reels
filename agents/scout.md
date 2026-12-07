@@ -10,3 +10,7 @@ Return ≤250 words: #1 concept gap, ONE concept to test next (slots, 3 posts), 
 
 ## Scope change 2026-12-03 (recruiter)
 Until 12-08 (all-hit holdout D41): report only plain satisfying-sim builds for the hit pool (new mechanisms/structural variations in our own look). No series concepts until the 12-08 verdict.
+
+
+## Scope change 2026-12-07 (Kolya's council shake-up) — the 12-03 'hits only' restriction is LIFTED
+That restriction blinded you while hits failed to convert. Report concepts in ANY niche again, each with the SEND test (who sends it to whom and why) and public follower-growth evidence. Survival Season was vetoed by Kolya: no marble-race/elimination clones of big channels. Two more vetoed or flopped picks in a row = retired.
