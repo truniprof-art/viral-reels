@@ -40,11 +40,11 @@ if LANG == "uk":
 TX = {"en": dict(followers="FOLLOWERS", depth="DEPTH", m="m", locked="STILL LOCKED", every="every follow = 1 metre deeper",
                  surface="0 m · SURFACE", scale="not to scale", here="WE ARE HERE", now="RIGHT NOW", yours="YOUR FOLLOW = +1 m",
                  btn="FOLLOW", nextl="NEXT LOCK", log="DIVE LOG · EP", t1="EVERY FOLLOWER", t2="= 1 METRE DEEPER", fl="followers",
-                 first=("FIRST METRE", "your follow starts the dive"), wait=("THE SUB IS STILL ON THE SURFACE", "first follower = first metre")),
+                 first=("FIRST METRE", "your follow starts the dive"), goal="THIS SUB'S GOAL", bottom="THE OCEAN FLOOR", far="AND WHERE IT IS NOW...", wait=("THE SUB IS STILL ON THE SURFACE", "first follower = first metre")),
       "uk": dict(followers="ПІДПИСНИКІВ", depth="ГЛИБИНА", m="м", locked="ЩЕ ЗАКРИТО", every="кожна підписка = 1 метр глибше",
                  surface="0 м · ПОВЕРХНЯ", scale="не в масштабі", here="МИ ТУТ", now="ПРЯМО ЗАРАЗ", yours="ТВОЯ ПІДПИСКА = +1 м",
                  btn="ПІДПИШИСЬ", nextl="НАСТУПНИЙ ЗАМОК", log="ЖУРНАЛ ЗАНУРЕННЯ · №", t1="КОЖЕН ПІДПИСНИК", t2="= 1 МЕТР ГЛИБШЕ", fl="підписників",
-                 first=("ПЕРШИЙ МЕТР", "твоя підписка — і ми пірнаємо"), wait=("ЧОВЕН ЩЕ НА ПОВЕРХНІ", "перший підписник = перший метр"))}[LANG]
+                 first=("ПЕРШИЙ МЕТР", "твоя підписка — і ми пірнаємо"), goal="ЦІЛЬ ЦЬОГО ЧОВНА", bottom="ДНО ОКЕАНУ", far="А ДЕ ВІН ЗАРАЗ...", wait=("ЧОВЕН ЩЕ НА ПОВЕРХНІ", "перший підписник = перший метр"))}[LANG]
 facts = [f for f in FACTS if f[0] < N][-3:]
 locks = [l for l in LOCKS if l[0] > N]
 if N == 0:                                   # fresh account: nothing reached yet -> the first depths become locks too (honest)
@@ -56,7 +56,8 @@ def mix(c1, c2, u): return tuple(lerp(a, b, u) for a, b in zip(c1, c2))
 def hexc(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 # ---- timeline: dive keyframes with holds at each fact ----
-T_DIVE0, T_HERE = 2.8, (15.2 if N else 5.6)
+T_DIVE0, T_HERE = (2.8, 15.2) if N else (4.2, 5.0)
+INTRO = 0.0 if N else 1.9     # N=0 hook: open at the goal (the abyss, 10,935 m), whip up to the surface where we really are
 keys = [(T_DIVE0, 0.0)]
 span = (T_HERE - 0.6 - T_DIVE0) / (len(facts) + 1)
 for i, (d, _, _) in enumerate(facts):
@@ -339,17 +340,38 @@ def endcard(ctx, t, u):
     if HANDLE: text(ctx, HANDLE, W / 2, 1610, 40, (1, 1, 1), True, "c", a3, 4)
     if EP: text(ctx, f"{TX['log']} {EP}" if LANG == "uk" else f"{TX['log']} {EP}", W / 2, 1690, 26, hexc("#9fd6ea"), False, "c", a3, 3)
 
+def abyss(ctx, t):
+    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, *hexc("#06203d")); g.add_color_stop_rgb(.6, *hexc("#020a17")); g.add_color_stop_rgb(1, *hexc("#000205"))
+    ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
+    snow(ctx, t, 8000 + t * 4, 1.0)
+    ctx.move_to(0, H)                                          # seabed silhouette
+    for x in range(0, W + 41, 40): ctx.line_to(x, 1560 + 60 * math.sin(x * .011) + 30 * math.sin(x * .037 + 1))
+    ctx.line_to(W, H); ctx.close_path(); ctx.set_source_rgb(*hexc("#0b1b2c")); ctx.fill()
+    gl = cairo.RadialGradient(W / 2, 1180, 20, W / 2, 1180, 380); gl.add_color_stop_rgba(0, 1, .35, .3, .35); gl.add_color_stop_rgba(1, 1, .35, .3, 0)
+    ctx.rectangle(0, 700, W, 900); ctx.set_source(gl); ctx.fill()
+    p = 1 + .04 * math.sin(t * 7)
+    ctx.arc(W / 2, 1180, 110 * p, 0, 2 * math.pi); ctx.set_source_rgb(*hexc("#ff5a4f")); ctx.fill()
+    lock(ctx, W / 2, 1200, 110, (1, 1, 1))
+    text(ctx, TX["goal"], W / 2, 400, 46, hexc("#9fd6ea"), True, "c", 1, 6)
+    text(ctx, "10 935 м" if LANG == "uk" else "10,935 m", W / 2, 600, 170, hexc("#ffc93c"), True, "c")
+    text(ctx, TX["bottom"], W / 2, 720, 72, (1, 1, 1), True, "c", 1, 3)
+    text(ctx, TX["far"], W / 2, 1420, 52, (1, 1, 1), True, "c", 1, 2)
+
 def frame(t):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(sf)
-    if t < T_OV0:
+    if t < INTRO:
+        u = sm((t - (INTRO - .55)) / .55)
+        if u > 0:
+            ctx.save(); ctx.translate(0, -H * (1 - u)); dive_scene(ctx, t, 0.0); ctx.restore()
+        ctx.save(); ctx.translate(0, H * u); abyss(ctx, t); ctx.restore()
+    elif t < T_OV0:
         d = depth(t); dive_scene(ctx, t, d)
         hud(ctx, t, d)
         if t < T_DIVE0 + .3:                                    # title over the sky
-            a = 1 - sm((t - T_DIVE0 + .2) / .5)
+            a = (1 - sm((t - T_DIVE0 + .2) / .5)) * (sm((t - INTRO) / .25) if INTRO else 1)
             text(ctx, TX["t1"], W / 2, 360, 84, hexc("#3b1f12"), True, "c", a, 2)
             text(ctx, TX["t2"], W / 2, 470, 84, hexc("#ff5a4f"), True, "c", a, 2)
         for i, (dm, l1, l2) in enumerate(facts): fact_card(ctx, t, FACT_T[i], dm, l1, l2)
-        if N == 0: fact_card(ctx, t, 3.3, 0, *TX["wait"])
         if t > T_HERE - .5:                                     # arrival badge
             u = t - (T_HERE - .5); a = sm(u / .3)
             shadow_card(ctx, W / 2 - 300, 1360, 600, 150, 40, hexc("#ffc93c"), a, .3)
@@ -381,6 +403,16 @@ def audio(path):
         s = sum(np.sin(2 * np.pi * f * x + j) * (.5 if j else 1) for j, f in enumerate(chords[i % 4]))
         lp = np.convolve(s, np.ones(8) / 8, "same") * env * .06
         out[seg, 0] += lp; out[seg, 1] += np.roll(lp, 200)
+    if INTRO:
+        L = int(1.8 * sr); x = np.arange(L) / sr                 # deep boom on frame 0
+        boom = np.sin(2 * np.pi * np.cumsum(38 + 40 * np.exp(-x * 6)) / sr) * np.exp(-x * 1.6) * .9
+        out[:L, 0] += boom; out[:L, 1] += boom
+        a0 = at(INTRO - .6); L = int(.75 * sr); x = np.arange(L) / sr  # whoosh up
+        nz = np.convolve(rr.normal(0, 1, L), np.ones(3) / 3, "same") * np.sin(np.pi * x / x[-1]) ** 2 * .35
+        out[a0:a0 + L, 0] += nz; out[a0:a0 + L, 1] += np.roll(nz, 120)
+        a0 = at(INTRO); L = int(.5 * sr); x = np.arange(L) / sr      # splash at the surface
+        sp = np.convolve(rr.normal(0, 1, L), np.ones(2) / 2, "same") * np.exp(-x * 9) * .3
+        out[a0:a0 + L, 0] += sp; out[a0:a0 + L, 1] += sp
     def ping(t0, f=1320, vol=.3):
         for k, (dt, g) in enumerate(((0, 1), (.38, .35), (.76, .12))):
             a0 = at(t0 + dt); L = int(1.6 * sr); x = np.arange(L) / sr
@@ -406,8 +438,8 @@ def audio(path):
 def lines():
     if LANG == "uk" and N == 0:
         lt = dict(zip([l[0] for l in locks], LOCK_T))
-        return [{"t": 0.15, "text": "Кожен підписник опускає наш підводний човен на один метр глибше."},
-                {"t": 3.4, "text": "А поки нас нуль. Тож ми ще на поверхні."},
+        return [{"t": 0.05, "text": "Цей човен має дістатися дна океану."},
+                {"t": round(INTRO + .1, 2), "text": "А зараз він тут. Нуль метрів. Кожен підписник — це метр униз."},
                 {"t": round(T_OV0 + .4, 2), "text": "Ось що чекає внизу. Перший метр — це твоя підписка."},
                 {"t": round(lt[40] + .1, 2), "text": "На сорока метрах зупиняються дайвери."},
                 {"t": round(lt[3800] - .3, 2), "text": "Титанік. І саме дно океану."},
