@@ -5,7 +5,7 @@ NEW MECHANISMS
 - ELEVATOR ×2 (own): a vertical bucket conveyor lifts shapes; a shape tipped out at the top through a ×2 gate falls back into the hopper. Visible loop, slow start by bucket spacing.
 HIT VARIATIONS (structural, never repaint)
 - press TWIN-RAMP STAGGER: hopper ramps at different heights + one short centre wedge above the slab that splits the falling stream.
-- wheel pad4hi MIRROR: the proven 59.7k/10.4k geometry with the laser BELOW the hub and the wheel turning the other way (W sign flip) — test whether the geometry, not the seed, carries reach.
+- [done 2026-12-07 12:47 Ep109 wheel mirror4 — MIRROR env; laser lowered to 1090 on WR 350] wheel pad4hi MIRROR: the proven 59.7k/10.4k geometry with the laser BELOW the hub and the wheel turning the other way (W sign flip) — test whether the geometry, not the seed, carries reach.
 - gates SEESAW: 3 gates on a tilting beam that pivots every 6 s, so the lit gate shifts sides.
 CONCEPT / FOLLOW-REASON
 - THE RECORD (banked D43(b), 12-09 if D45 says 'not shown'): every hit attacks the all-time final count; honest NEW RECORD / FAILED card.
@@ -56,7 +56,7 @@ New mechanisms (hit look, for D41 width):
 Structural hit variations:
 - [ ] press TWIN SLABS side by side out of phase over a W floor shelf (new geometry, not press_twin's W only — two slabs of different widths).
 - [ ] gates CASCADE ZIGZAG: 4 gates staggered left/right with ramps between them (shape zigzags down).
-- [ ] wheel REVERSE: laser on the falling right side + wheel spinning clockwise (mirror build, new laser height).
+- [done 2026-12-07 12:47 Ep109 wheel mirror4] wheel REVERSE: laser on the falling right side + wheel spinning clockwise (mirror build, new laser height).
 Concept bank (parked until the 12-08 verdict; add back ONE/day only if dilution is confirmed):
 - [ ] ABILITY CUP (scout): 8 balls with one physics ability each (Multiplier, Giant, Magnet, Spike, Ghost, Heavy, Bouncer, Splitter), real 1v1 pymunk bracket, seed fixed before render, end card next match — our own look.
 - [ ] THE RECORD (growth): every hit tries to beat the all-time final count; honest NEW RECORD / FAILED card.

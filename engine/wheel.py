@@ -12,6 +12,9 @@ R = float(os.environ.get("WR", "330"))
 NP = int(os.environ.get("NP", "6"))
 LY = float(os.environ.get("LY", "1080"))                 # laser height (above the hub, rising = left side)
 LX0, LX1 = BX0 + 4, HUB[0] - 30
+# MIRROR env 2026-12-07 12:47 (wheel 'mirror4'): wheel spins the other way, the rising side + x2 laser move to the RIGHT
+MIR = os.environ.get("MIRROR") == "1"
+if MIR: LX0, LX1 = HUB[0] + 30, BX1 - 4
 # LADDER env "y_start,y_end,steps" (2026-12-03 23:47 wheel 'climb'): the x2 laser climbs one visible step every T_ZERO/steps s
 _LAD = [float(v) for v in os.environ.get("LADDER", "").split(",")] if os.environ.get("LADDER") else None
 def lyf(t):
@@ -56,7 +59,7 @@ class Wheel(Mech):
             s = pymunk.Segment(space.static_body, p, q, 10); s.friction = 0.3; s.elasticity = 0.3; space.add(s); self.tsegs.append(s)
         self.charge = 9.0; self.flash = -9.0
     def step(self, t, dt):
-        self.body.angular_velocity = omega(t); self.charge += dt
+        self.body.angular_velocity = -omega(t) if MIR else omega(t); self.charge += dt
     def crush(self, t, pos):
         m = np.zeros(len(pos), bool)
         if not len(pos): return m
@@ -69,7 +72,7 @@ class Wheel(Mech):
         return m
     def spawn_xy(self, x0, y0, sgn):
         return min(BX1 - BR - 2, max(BX0 + BR + 2, x0 + sgn * BR * 1.1)), y0 - BR - 6
-    def spawn_dir(self, x, y): return (0.4, -0.5)
+    def spawn_dir(self, x, y): return (-0.4, -0.5) if MIR else (0.4, -0.5)
     def squash(self, x, y): return (0, 1)
     def state(self, t):
         return np.array([self.body.angle, self.flash, omega(t), 0], np.float32)
@@ -96,8 +99,8 @@ class Wheel(Mech):
         for _y in ([LY] + ([LY2] if LY2 is not None else [])):
             ctx.set_source_rgba(1, .25, .3, (.75 + .25 * g) * a); ctx.set_line_width(4 + 3 * g)
             ctx.move_to(LX0, _y); ctx.line_to(LX1, _y); ctx.stroke()
-            ctx.rectangle(LX1 - 4, _y - 20, 18, 40); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
-            text(ctx, "×2", LX0 + 60, _y - 24, 40, (1, .35, .38, .95 * a), cairo.FONT_WEIGHT_BOLD)
+            ctx.rectangle((LX0 - 14) if MIR else (LX1 - 4), _y - 20, 18, 40); ctx.set_source_rgba(.5, .52, .56, a); ctx.fill()
+            text(ctx, "×2", (LX1 - 60) if MIR else (LX0 + 60), _y - 24, 40, (1, .35, .38, .95 * a), cairo.FONT_WEIGHT_BOLD)
         # paddles + hub
         ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         for k in range(NP):
