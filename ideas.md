@@ -311,7 +311,7 @@ Top: press 19:49 (circle:char) 36.4k, skip 23.1%, 15.6 s; press 14:38 27.7k; gat
 
 ## 2026-12-06 night (council) — best on top
 CONCEPT TRACK / D46 (from 12-09):
-- [next] SURVIVAL SEASON (D49): 12 named colour balls (e.g. Ember, Mint, Cobalt, Plum, Saffron, Coral, Jade, Slate, Rose, Lime, Sky, Onyx — our own names) race a 2D obstacle course; last through each gate is out; season table on the end card; one course feature changes per episode; seed fixed before render.
+- [dropped 2026-12-07, Kolya veto] SURVIVAL SEASON (D49): 12 named colour balls (e.g. Ember, Mint, Cobalt, Plum, Saffron, Coral, Jade, Slate, Rose, Lime, Sky, Onyx — our own names) race a 2D obstacle course; last through each gate is out; season table on the end card; one course feature changes per episode; seed fixed before render.
 - SURVIVAL: SEASON FINAL — last 3 balls on the hardest course of the season (only when ≤3 remain).
 - THE RECORD (D43(b)/D50): every hit attacks the all-time final count, honest NEW RECORD / FAILED card.
 NEW MECHANISMS:
