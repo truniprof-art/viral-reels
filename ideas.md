@@ -325,3 +325,4 @@ HIT VARIATIONS:
 EXPERIMENTS:
 - 12-10 15:47: THE 20-SECOND CUT (T_ZERO 20) vs a 30 s twin of the same kind (creative-director spec).
 - Count-reveal sting + seamless loop seam (sound) once D50 lands.
+- [done 2026-12-07: blender rev4, Ep110] Blender variation: the blade keeps REVERSING direction every 6 s (REV env) — own idea for the 15:47 holdout experiment.

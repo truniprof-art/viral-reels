@@ -20,6 +20,10 @@ base.MAXN = int(os.environ.get("MAXN", "560"))
 def omega(t):
     u = min(1, t / T_ZERO); return W0 * (W1 / W0) ** (u ** WE)
 
+REV = float(os.environ.get("REV", "0"))                  # rev4 2026-12-07: blade reverses direction every REV s (smooth flip through zero)
+def wdir(t):
+    return math.tanh(3 * math.cos(math.pi * t / REV)) if REV > 0 else 1.0
+
 def angle(t, n=400):
     ts = np.linspace(0, t, n); return float(np.trapezoid([omega(x) for x in ts], ts)) if t > 0 else 0.0
 
@@ -45,8 +49,8 @@ class Blender(Mech):
         space.add(self.body, hub, *self.arms)
         self.ang = 0.0; self.press = [0.0] * NARM; self.cuts = []
     def step(self, t, dt):
-        w = omega(t); self.body.angular_velocity = w; self.ang += w * dt
-        for k in range(NARM): self.press[k] += w * dt
+        w = omega(t) * wdir(t); self.body.angular_velocity = w; self.ang += w * dt
+        for k in range(NARM): self.press[k] += abs(w) * dt
     def crush(self, t, pos):
         m = np.zeros(len(pos), bool)
         if not len(pos): return m
@@ -56,6 +60,7 @@ class Blender(Mech):
             a = self.body.angle + 2 * math.pi * k / NARM
             # leading side of the arm (rotation is +): ball just ahead of the edge, within the arm length
             da = (th - a) % (2 * math.pi)
+            if wdir(t) < 0: da = (a - th) % (2 * math.pi)       # turning backwards: the other face of the blade leads
             perp = r * np.sin(da)
             zone = (r > 40) & (r < ARM + 6) & (da < math.pi / 2) & (perp > 0) & (perp < BR + 12)
             if zone.any():
@@ -76,7 +81,7 @@ class Blender(Mech):
         if L > JR - BR - 4: q = q / L * (JR - BR - 4)
         return float(JC[0] + q[0]), float(JC[1] + q[1])
     def squash(self, x, y): return (1, 0)
-    def state(self, t): return np.array([self.body.angle, omega(t), 0, 0], np.float32)
+    def state(self, t): return np.array([self.body.angle, omega(t) * wdir(t), 0, 0], np.float32)
     def explode(self, space):
         for s in self.walls + self.arms: s.sensor = True
     def sounds(self): return [(0.05, "on")]
@@ -94,14 +99,17 @@ class Blender(Mech):
             ctx.move_to(HUB[0] - 22, HUB[1]); ctx.line_to(HUB[0] + 22, HUB[1]); ctx.line_to(HUB[0] + 70, JC[1] + JR + 6); ctx.line_to(HUB[0] - 70, JC[1] + JR + 6)
             ctx.close_path(); ctx.set_source_rgba(.24, .25, .28, a); ctx.fill()
             return
-        ang = float(st[0]); w = float(st[1])
+        ang = float(st[0]); w = float(st[1]); sg = 1 if w >= 0 else -1; w = abs(w)
         ctx.save(); ctx.translate(*HUB)
         # motion blur fan behind the arms when fast
         blur = min(1, w / W1)
         for k in range(NARM):
             aa = ang + 2 * math.pi * k / NARM
             if blur > .15:
-                ctx.move_to(0, 0); ctx.arc_negative(0, 0, ARM, aa, aa - .9 * blur); ctx.close_path()
+                ctx.move_to(0, 0)
+                if sg > 0: ctx.arc_negative(0, 0, ARM, aa, aa - .9 * blur)
+                else: ctx.arc(0, 0, ARM, aa, aa + .9 * blur)
+                ctx.close_path()
                 ctx.set_source_rgba(.75, .77, .82, .12 * a * blur); ctx.fill()
             ctx.save(); ctx.rotate(aa)
             ctx.move_to(0, -14); ctx.curve_to(ARM * .4, -26, ARM * .8, -16, ARM + 2, 2); ctx.curve_to(ARM * .7, 8, ARM * .3, 10, 0, 14); ctx.close_path()
