@@ -306,7 +306,7 @@ Reference (NOT to copy — look, name, history-timeline idea stay theirs): a ree
 
 ## MESMERISING NEW FORMATS (D46, 2026-12-05, Kolya's ask — for the day slots from 12-09; own graphics/sound only)
 - [ ] MARBLE RUN BUILDER — one marble, a track that is drawn piece by piece in real time ahead of it (it must not fall); timer, honest result.
-- [ ] SAND TIMER RACE — 6 hourglass-like funnels of different shapes fill in parallel; which empties first? (guess, true sim)
+- [built+posted 2026-12-07 21:47 as Ep113: concepts/hourglass_race.py — HOURGLASS RACE, same sand/hole, 6 shapes, real pymunk granular flow; steep won, flat floor jammed] SAND TIMER RACE — 6 hourglass-like funnels of different shapes fill in parallel; which empties first? (guess, true sim)
 - [ ] FRACTAL GROWTH — a 2D crystal/tree grows from one seed by a visible rule; final shape revealed at 0:00 (new rule every reel).
 - [ ] DOMINO SPIRAL — a 2D domino chain spirals inward and triggers a final contraption; one take, real physics.
 - [built 2026-12-05; Kolya: 'not very mesmerising' → NOT for IG; Kolya posts it on YouTube as a one-off test] PENDULUM WAVE — concepts/pendulum_wave.py: 12 pendulums (15..26 swings in 30 s) line up again exactly at 0:00; music = each bob rings its own D-pentatonic note on the walls. Kolya asked for music that fits the action.
