@@ -22,6 +22,11 @@ GNS = int(os.environ.get("GNS", "2"))   # 2026-12-06 'one3': shapes born per gat
 # slides sideways x = 540 + amp*sin(2*pi*t/period + k*pi) (neighbours move in opposite directions). Empty = fixed full gates.
 _gs = os.environ.get("GSLIDE", "")
 GHW, GAMP, GPER = ([float(x) for x in _gs.split(",")] if _gs else [0.0, 0.0, 1.0])
+# vertical bob (2026-12-07 'bob2'): GVERT="amp,period" -> each gate line moves up/down y = gy + amp*sin(2*pi*t/period + k*pi)
+_gv = os.environ.get("GVERT", "")
+GVA, GVP = ([float(x) for x in _gv.split(",")] if _gv else [0.0, 1.0])
+def gate_y(k, t):
+    return GATES[k] + (GVA * math.sin(2 * math.pi * t / GVP + k * math.pi) if GVA else 0.0)
 def gate_span(k, t):
     if not GHW: return GX0, GX1
     c = 540 + GAMP * math.sin(2 * math.pi * t / GPER + k * math.pi)
@@ -66,7 +71,8 @@ class Gates(Mech):
     def crush(self, t, pos):
         m = np.zeros(len(pos), bool)
         if not len(pos): return m
-        for k, gy in enumerate(GATES):
+        for k in range(len(GATES)):
+            gy = gate_y(k, t)
             if t < GACT[k] or self.charge[k] < recharge(t): continue
             ga, gb = gate_span(k, t)
             zone = (np.abs(pos[:, 1] - gy) < 5) & (pos[:, 0] > ga) & (pos[:, 0] < gb)
@@ -98,10 +104,14 @@ class Gates(Mech):
             ctx.move_to(BX0 + COLW - 4, FLOOR); ctx.line_to(BX0 + COLW - 4, FLOOR - 40); ctx.line_to(540, FLOOR - 148); ctx.line_to(BX1 - COLW + 4, FLOOR - 40); ctx.line_to(BX1 - COLW + 4, FLOOR); ctx.close_path()
             ctx.set_source_rgba(.17, .18, .2, a); ctx.fill()
             # gates (glow bars with x2)
-            for k, gy in enumerate(GATES):
+            for k in range(len(GATES)):
+                gy = gate_y(k, t)
                 on = t >= GACT[k]; fl = max(0.0, 1 - (t - float(st[2 + k])) / .25) if on else 0.0
                 c = (.25, .95, .55) if on else (.35, .36, .4)
                 ga, gb = gate_span(k, t)
+                if GVA:   # vertical guide rails the bobbing gate rides on
+                    ctx.set_source_rgba(.4, .42, .46, .55 * a)
+                    for xx in (ga, gb): ctx.rectangle(xx - 3, GATES[k] - GVA - 22, 6, 2 * GVA + 44); ctx.fill()
                 if GHW:   # thin rail the sliding gate rides on
                     ctx.set_source_rgba(.4, .42, .46, .55 * a); ctx.rectangle(GX0, gy - 2, GX1 - GX0, 4); ctx.fill()
                 ctx.set_source_rgba(*c, (.10 + .25 * fl) * a); ctx.rectangle(ga, gy - 16, gb - ga, 32); ctx.fill()
