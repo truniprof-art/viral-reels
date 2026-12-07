@@ -9,7 +9,9 @@ W, H, FPS, T = 1080, 1920, 30, 30.0
 N = int(os.environ.get("N", "63"))
 EP = os.environ.get("EP", "")
 OUT = os.path.abspath(sys.argv[1])
-FONT = "Poppins"
+LANG = os.environ.get("LANG_UI", "en")            # "uk" = Ukrainian version (2026-12-07, Kolya: test on a fresh 0-follower account)
+HANDLE = os.environ.get("HANDLE", "@CRUSH.MULTIPLY" if LANG == "en" else "")
+FONT = "Poppins" if LANG == "en" else "Fira Sans"   # Poppins has no Cyrillic
 S = 55.0                     # px per metre in the dive scene
 SUBY = 800.0                 # screen y of the submarine
 
@@ -24,8 +26,29 @@ LOCKS = [(200, "THE SUNLIGHT ZONE ENDS", "the twilight zone begins"),
          (1000, "TOTAL DARKNESS", "no sunlight at all below here"),
          (3800, "THE TITANIC", "the wreck lies about 3,800 m down"),
          (10935, "THE BOTTOM OF THE OCEAN", "Challenger Deep, ~10,935 m")]
+if LANG == "uk":
+    FACTS = [(10, "ТИСК УЖЕ ПОДВОЇВСЯ", "2 атмосфери тиснуть на корпус"),
+             (20, "ЧЕРВОНЕ СВІТЛО ЗНИКЛО", "вода його поглинає — все стає синім"),
+             (40, "ТУТ ЗУПИНЯЮТЬСЯ ДАЙВЕРИ", "звична межа для аквалангістів"),
+             (100, "ВДВІЧІ ГЛИБШЕ ЗА МЕЖУ", "сюди пірнають лише технічні дайвери"),
+             (150, "ОСТАННЄ СИНЄ СВІТІННЯ", "сонячне світло майже згасло")]
+    LOCKS = [(200, "КІНЕЦЬ СОНЯЧНОЇ ЗОНИ", "починається зона сутінків"),
+             (332, "РЕКОРД ПІРНАННЯ З АКВАЛАНГОМ", "одна людина, 332 м"),
+             (1000, "ПОВНА ТЕМРЯВА", "сонячне світло сюди не доходить"),
+             (3800, "ТИТАНІК", "уламки лежать на глибині ~3 800 м"),
+             (10935, "ДНО ОКЕАНУ", "Безодня Челленджера, ~10 935 м")]
+TX = {"en": dict(followers="FOLLOWERS", depth="DEPTH", m="m", locked="STILL LOCKED", every="every follow = 1 metre deeper",
+                 surface="0 m · SURFACE", scale="not to scale", here="WE ARE HERE", now="RIGHT NOW", yours="YOUR FOLLOW = +1 m",
+                 btn="FOLLOW", nextl="NEXT LOCK", log="DIVE LOG · EP", t1="EVERY FOLLOWER", t2="= 1 METRE DEEPER", fl="followers",
+                 first=("FIRST METRE", "your follow starts the dive"), wait=("THE SUB IS STILL ON THE SURFACE", "first follower = first metre")),
+      "uk": dict(followers="ПІДПИСНИКІВ", depth="ГЛИБИНА", m="м", locked="ЩЕ ЗАКРИТО", every="кожна підписка = 1 метр глибше",
+                 surface="0 м · ПОВЕРХНЯ", scale="не в масштабі", here="МИ ТУТ", now="ПРЯМО ЗАРАЗ", yours="ТВОЯ ПІДПИСКА = +1 м",
+                 btn="ПІДПИШИСЬ", nextl="НАСТУПНИЙ ЗАМОК", log="ЖУРНАЛ ЗАНУРЕННЯ · №", t1="КОЖЕН ПІДПИСНИК", t2="= 1 МЕТР ГЛИБШЕ", fl="підписників",
+                 first=("ПЕРШИЙ МЕТР", "твоя підписка — і ми пірнаємо"), wait=("ЧОВЕН ЩЕ НА ПОВЕРХНІ", "перший підписник = перший метр"))}[LANG]
 facts = [f for f in FACTS if f[0] < N][-3:]
 locks = [l for l in LOCKS if l[0] > N]
+if N == 0:                                   # fresh account: nothing reached yet -> the first depths become locks too (honest)
+    locks = [(1,) + TX["first"]] + [f for f in FACTS if f[0] in (10, 20, 40)] + locks
 
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 def lerp(a, b, u): return a + (b - a) * u
@@ -33,7 +56,7 @@ def mix(c1, c2, u): return tuple(lerp(a, b, u) for a, b in zip(c1, c2))
 def hexc(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 # ---- timeline: dive keyframes with holds at each fact ----
-T_DIVE0, T_HERE = 2.8, 15.2
+T_DIVE0, T_HERE = 2.8, (15.2 if N else 5.6)
 keys = [(T_DIVE0, 0.0)]
 span = (T_HERE - 0.6 - T_DIVE0) / (len(facts) + 1)
 for i, (d, _, _) in enumerate(facts):
@@ -45,8 +68,8 @@ def depth(t):
     for (ta, da), (tb, db) in zip(keys, keys[1:]):
         if t <= tb: return lerp(da, db, sm((t - ta) / (tb - ta)))
     return float(N)
-T_OV0, T_OV1 = 15.8, 23.4    # overview of the locked depths
-LOCK_T = [T_OV0 + 1.3 + i * 1.15 for i in range(len(locks))]
+T_OV0, T_OV1 = (15.8, 23.4) if N else (6.6, 22.6)    # overview of the locked depths
+LOCK_T = [T_OV0 + 1.3 + i * (1.15 if N else 1.45) for i in range(len(locks))]
 
 # ---- water colour by depth ----
 WSTOPS = [(0, hexc("#5fd0db")), (12, hexc("#27a3c4")), (35, hexc("#14709f")), (80, hexc("#0c4777")),
@@ -224,14 +247,14 @@ def ruler(ctx, d, a=1.0):
 
 def hud(ctx, t, d, a=1.0):
     font(ctx, 46); nw = ctx.text_extents(f"{N}").x_advance
-    font(ctx, 22); lw = sum(ctx.text_extents(ch).x_advance + 1 for ch in "FOLLOWERS")
+    font(ctx, 22); lw = sum(ctx.text_extents(ch).x_advance + 1 for ch in TX["followers"])
     shadow_card(ctx, 60, 70, 140 + nw + lw, 92, 46, (1, 1, 1), .95 * a, .2)
     person(ctx, 118, 122, 44, hexc("#14709f"), a)
     text(ctx, f"{N}", 160, 135, 46, hexc("#14313f"), True, "l", a)
-    text(ctx, "FOLLOWERS", 176 + nw, 132, 22, hexc("#6b7b88"), True, "l", a, 1)
+    text(ctx, TX["followers"], 176 + nw, 132, 22, hexc("#6b7b88"), True, "l", a, 1)
     shadow_card(ctx, W - 420, 70, 360, 92, 46, hexc("#ff5a4f"), .97 * a, .2)
-    text(ctx, "DEPTH", W - 380, 128, 24, (1, 1, 1), True, "l", .9 * a, 2)
-    text(ctx, f"{d:0.0f} m", W - 92, 136, 48, (1, 1, 1), True, "r", a)
+    text(ctx, TX["depth"], W - 380, 128, 24, (1, 1, 1), True, "l", .9 * a, 2)
+    text(ctx, f"{d:0.0f} {TX['m']}", W - 92, 136, 48, (1, 1, 1), True, "r", a)
 
 def fact_card(ctx, t, t0, dm, l1, l2):
     u = t - t0
@@ -240,7 +263,7 @@ def fact_card(ctx, t, t0, dm, l1, l2):
     y = 1330 + dy
     shadow_card(ctx, 70, y, W - 140, 250, 34, (1, 1, 1), .96 * a)
     rrect(ctx, 110, y + 40, 190, 76, 38); ctx.set_source_rgba(*hexc("#ff5a4f"), a); ctx.fill()
-    text(ctx, f"{dm} m", 205, y + 93, 44, (1, 1, 1), True, "c", a)
+    text(ctx, f"{dm} {TX['m']}", 205, y + 93, 44, (1, 1, 1), True, "c", a)
     text(ctx, l1, W / 2, y + 170, 46 if len(l1) < 24 else 40, hexc("#14313f"), True, "c", a)
     text(ctx, l2, W / 2, y + 220, 32, hexc("#5a6b78"), False, "c", a)
 
@@ -265,7 +288,7 @@ def dive_scene(ctx, t, d, here=0.0):
     ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
 
 def gy(dm):                                    # rank-spaced gauge (not to scale, labelled on screen)
-    pts = [0, N] + [l[0] for l in locks]
+    pts = sorted(set([0, N] + [l[0] for l in locks]))
     if dm in pts: return 420 + pts.index(dm) * (1260 / (len(pts) - 1))
     return 420 + (len(pts) - 1) * (1260 / (len(pts) - 1))
 
@@ -273,24 +296,24 @@ def overview(ctx, t):
     g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, *hexc("#1b86b4")); g.add_color_stop_rgb(.35, *hexc("#0b3d6b")); g.add_color_stop_rgb(.7, *hexc("#04142b")); g.add_color_stop_rgb(1, *hexc("#01040a"))
     ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
     snow(ctx, t, 300 + t * 3, .8)
-    text(ctx, "STILL LOCKED", W / 2, 230, 74, (1, 1, 1), True, "c", 1, 3)
-    text(ctx, "every follow = 1 metre deeper", W / 2, 292, 36, hexc("#9fd6ea"), False, "c")
+    text(ctx, TX["locked"], W / 2, 230, 74, (1, 1, 1), True, "c", 1, 3)
+    text(ctx, TX["every"], W / 2, 292, 36, hexc("#9fd6ea"), False, "c")
     X = 170
     ctx.set_line_width(8); ctx.set_source_rgba(1, 1, 1, .9); ctx.move_to(X, gy(0)); ctx.line_to(X, gy(N)); ctx.stroke()
     ctx.set_dash([4, 14]); ctx.set_line_width(6); ctx.set_source_rgba(1, 1, 1, .35); ctx.move_to(X, gy(N)); ctx.line_to(X, gy(locks[-1][0]) if locks else gy(N)); ctx.stroke(); ctx.set_dash([])
-    text(ctx, "0 m · SURFACE", X + 40, gy(0) + 12, 32, (1, 1, 1), True, "l", .8)
-    text(ctx, "not to scale", W - 60, H - 120, 26, hexc("#6f8aa0"), False, "r", .8)
+    if N: text(ctx, TX["surface"], X + 40, gy(0) + 12, 32, (1, 1, 1), True, "l", .8)
+    text(ctx, TX["scale"], W - 60, H - 120, 26, hexc("#6f8aa0"), False, "r", .8)
     ctx.arc(X, gy(N), 22, 0, 2 * math.pi); ctx.set_source_rgba(*hexc("#ffc93c"), 1); ctx.fill()
     sub(ctx, X + 190, gy(N) - 8, t, 0, 1.0, .42, lamp=0)
     shadow_card(ctx, X + 330, gy(N) - 46, 470, 86, 43, hexc("#ffc93c"), 1, .25)
-    text(ctx, f"WE ARE HERE · {N} m", X + 565, gy(N) + 13, 36, hexc("#3b2a00"), True, "c")
+    text(ctx, f"{TX['here']} · {N} {TX['m']}", X + 565, gy(N) + 13, 36, hexc("#3b2a00"), True, "c")
     for i, (dm, l1, l2) in enumerate(locks):
         u = t - LOCK_T[i]
         if u < 0: continue
         a = sm(u / .35); dx = (1 - sm(u / .4)) * 60; y = gy(dm)
         ctx.arc(X, y, 30, 0, 2 * math.pi); ctx.set_source_rgba(*hexc("#ff5a4f"), a); ctx.fill()
         lock(ctx, X, y + 6, 30, (1, 1, 1), a)
-        text(ctx, f"{dm:,} m", X + 60 + dx, y - 4, 44, (1, 1, 1), True, "l", a)
+        text(ctx, f"{dm:,} {TX['m']}".replace(",", " " if LANG == "uk" else ","), X + 60 + dx, y - 4, 44, (1, 1, 1), True, "l", a)
         text(ctx, l1, X + 60 + dx, y + 40, 34, hexc("#ffd37a"), True, "l", a, 1)
         if u > .2: text(ctx, l2, X + 60 + dx, y + 80, 28, hexc("#a9c3d6"), False, "l", a * sm((u - .2) / .3))
 
@@ -298,22 +321,23 @@ def endcard(ctx, t, u):
     dive_scene(ctx, t, float(N))
     ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(*hexc("#04142b"), .55 * sm(u / .5)); ctx.fill()
     a1 = sm(u / .4)
-    text(ctx, "RIGHT NOW", W / 2, 330, 44, hexc("#9fd6ea"), True, "c", a1, 6)
-    text(ctx, f"{N} m", W / 2, 470, 150, (1, 1, 1), True, "c", a1)
+    text(ctx, TX["now"], W / 2, 330, 44, hexc("#9fd6ea"), True, "c", a1, 6)
+    text(ctx, f"{N} {TX['m']}", W / 2, 470, 150, (1, 1, 1), True, "c", a1)
     a2 = sm((u - 1.2) / .4)
-    text(ctx, "YOUR FOLLOW = +1 m", W / 2, 1210, 62, (1, 1, 1), True, "c", a2)
+    text(ctx, TX["yours"], W / 2, 1210, 62, (1, 1, 1), True, "c", a2)
     p = 1 + .05 * math.sin(max(0, u - 1.6) * 6) * sm((u - 1.6) / .3)
     ctx.save(); ctx.translate(W / 2, 1340); ctx.scale(p, p)
-    shadow_card(ctx, -230, -62, 460, 124, 62, hexc("#ff5a4f"), a2, .35)
-    person(ctx, -130, 2, 46, (1, 1, 1), a2)
-    text(ctx, "FOLLOW", 30, 20, 54, (1, 1, 1), True, "c", a2, 3)
+    bw = 230 if LANG == "en" else 290
+    shadow_card(ctx, -bw, -62, 2 * bw, 124, 62, hexc("#ff5a4f"), a2, .35)
+    person(ctx, -bw + 100, 2, 46, (1, 1, 1), a2)
+    text(ctx, TX["btn"], 30 if LANG == "en" else 45, 20, 54 if LANG == "en" else 50, (1, 1, 1), True, "c", a2, 3 if LANG == "en" else 2)
     ctx.restore()
     a3 = sm((u - 2.4) / .4)
     if locks:
         dm, l1, _ = locks[0]
-        text(ctx, f"NEXT LOCK: {dm} m · {l1}", W / 2, 1530, 38, hexc("#ffd37a"), True, "c", a3, 1)
-    text(ctx, "@CRUSH.MULTIPLY", W / 2, 1610, 40, (1, 1, 1), True, "c", a3, 4)
-    if EP: text(ctx, f"DIVE LOG · EP {EP}", W / 2, 1690, 26, hexc("#9fd6ea"), False, "c", a3, 3)
+        text(ctx, f"{TX['nextl']}: {dm} {TX['m']} · {l1}", W / 2, 1530, 38, hexc("#ffd37a"), True, "c", a3, 1)
+    if HANDLE: text(ctx, HANDLE, W / 2, 1610, 40, (1, 1, 1), True, "c", a3, 4)
+    if EP: text(ctx, f"{TX['log']} {EP}" if LANG == "uk" else f"{TX['log']} {EP}", W / 2, 1690, 26, hexc("#9fd6ea"), False, "c", a3, 3)
 
 def frame(t):
     sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(sf)
@@ -322,14 +346,15 @@ def frame(t):
         hud(ctx, t, d)
         if t < T_DIVE0 + .3:                                    # title over the sky
             a = 1 - sm((t - T_DIVE0 + .2) / .5)
-            text(ctx, "EVERY FOLLOWER", W / 2, 360, 84, hexc("#3b1f12"), True, "c", a, 2)
-            text(ctx, "= 1 METRE DEEPER", W / 2, 470, 84, hexc("#ff5a4f"), True, "c", a, 2)
+            text(ctx, TX["t1"], W / 2, 360, 84, hexc("#3b1f12"), True, "c", a, 2)
+            text(ctx, TX["t2"], W / 2, 470, 84, hexc("#ff5a4f"), True, "c", a, 2)
         for i, (dm, l1, l2) in enumerate(facts): fact_card(ctx, t, FACT_T[i], dm, l1, l2)
+        if N == 0: fact_card(ctx, t, 3.3, 0, *TX["wait"])
         if t > T_HERE - .5:                                     # arrival badge
             u = t - (T_HERE - .5); a = sm(u / .3)
             shadow_card(ctx, W / 2 - 300, 1360, 600, 150, 40, hexc("#ffc93c"), a, .3)
-            text(ctx, "WE ARE HERE", W / 2, 1418, 38, hexc("#3b2a00"), True, "c", a, 4)
-            text(ctx, f"{N} m · {N} followers", W / 2, 1478, 46, hexc("#3b2a00"), True, "c", a)
+            text(ctx, TX["here"], W / 2, 1418, 38, hexc("#3b2a00"), True, "c", a, 4)
+            text(ctx, f"{N} {TX['m']} · {N} {TX['fl']}", W / 2, 1478, 46, hexc("#3b2a00"), True, "c", a)
         if t > T_OV0 - .5:
             ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(0, 0, 0, sm((t - T_OV0 + .5) / .5)); ctx.fill()
     elif t < T_OV1:
@@ -379,6 +404,14 @@ def audio(path):
     w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
 
 def lines():
+    if LANG == "uk" and N == 0:
+        lt = dict(zip([l[0] for l in locks], LOCK_T))
+        return [{"t": 0.15, "text": "Кожен підписник опускає наш підводний човен на один метр глибше."},
+                {"t": 3.4, "text": "А поки нас нуль. Тож ми ще на поверхні."},
+                {"t": round(T_OV0 + .4, 2), "text": "Ось що чекає внизу. Перший метр — це твоя підписка."},
+                {"t": round(lt[40] + .1, 2), "text": "На сорока метрах зупиняються дайвери."},
+                {"t": round(lt[3800] - .3, 2), "text": "Титанік. І саме дно океану."},
+                {"t": round(T_OV1 + 1.2, 2), "text": "Підпишись — і ми пірнаємо. Поїхали!"}]
     L = [{"t": 0.15, "text": "Every follower takes our submarine one metre deeper."}]
     words = {10: "Ten metres. The pressure has already doubled.", 20: "Twenty. The red light is gone.",
              40: "Forty. Most divers stop here.", 100: "A hundred metres.", 150: "One fifty. The last blue glow."}
