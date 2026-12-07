@@ -10,9 +10,13 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS, T = 1080, 1920, 30, 36.0
+K = 1.0          # visual timeline stretch (set from the real voice length); visuals run on tv = t / K
+FINAL = 31.8     # final card start, visual time
+TEMPO = 1.12     # Callum on v3 speaks slowly
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "/tmp/world.mp4"
 FOL = int(os.environ.get("FOLLOWERS", "0")); AGE = FOL * 10; EP = os.environ.get("EP", "1")
-VOICE = os.environ.get("VOICE_ID", "TX3LPaxmHKxFdv7VOQHJ")      # 'Liam' premade (young adult male)
+VOICE = os.environ.get("VOICE_ID", "N2lVS1w4EtoT3dr4eOWO")      # 'Callum' premade (Kolya picked #6, 2026-12-07)
+VMODEL = os.environ.get("VOICE_MODEL", "eleven_v3")             # v3 = audio tags for intonation
 FONT = "Fira Sans"
 TEX_W, TEX_H = 6144, 3072
 CACHE = "/tmp/world_tex.npy"
@@ -88,11 +92,11 @@ G = .16
 
 # ------------------------------------------------------------------ text
 LINES = [(0.15, "А що, якби ми створили цілий світ… разом?"),
-         (3.3, "Він щойно народився. І кожен твій підписник додає йому десять років життя."),
+         (3.3, "Він щойно народився. А кожен твій підписник — плюс десять років його життя."),
          (8.6, "Зараз тут нічого немає. Ну… майже нічого."),
-         (12.4, "Розпечена магма, вулкани, метеорити. Жодного океану, жодної рослини, жодної живої істоти."),
+         (12.4, "Магма, вулкани, метеорити… Ні океану, ні рослин, ні життя."),
          (19.2, "Підписників у нього поки нуль. Тож йому рівно нуль років."),
-         (23.6, "Але все це ще попереду. І тільки від тебе залежить, як швидко він дорослішатиме."),
+         (23.6, "Але все це ще попереду. І ти вирішуєш, як швидко він ростиме."),
          (28.7, "Один підписник — десять років. Ну що, дамо йому шанс?")]
 
 def font(ctx, size, bold=True):
@@ -150,6 +154,7 @@ YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 TEX = BG = None
 
 def render(t):
+    tr = t; t = t / K
     global TEX, BG
     if TEX is None: TEX = build_tex(); BG = build_bg()
     R, cx, cy = cam(t)
@@ -198,7 +203,7 @@ def render(t):
     rgb = (np.clip(img, 0, 1) ** (1 / 1.15) * 255).astype(np.uint8)
     buf = np.empty((H, W, 4), np.uint8); buf[..., 0] = rgb[..., 2]; buf[..., 1] = rgb[..., 1]; buf[..., 2] = rgb[..., 0]; buf[..., 3] = 255
     sf = cairo.ImageSurface.create_for_data(memoryview(buf), cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(sf)
-    overlay(ctx, t, R, cx, cy, M)
+    overlay(ctx, t, R, cx, cy, M, tr)
     sf.flush()
     return buf[..., [2, 1, 0]].copy()
 
@@ -206,7 +211,7 @@ def proj(M, p, R, cx, cy):
     v = p @ M                                                 # planet -> view (M orthonormal)
     return cx + R * v[..., 0], cy + R * v[..., 1], v[..., 2]
 
-def overlay(ctx, t, R, cx, cy, M):
+def overlay(ctx, t, R, cx, cy, M, tr):
     ctx.set_operator(cairo.OPERATOR_ADD)
     # shockwave
     if t < 2.4:
@@ -253,9 +258,9 @@ def overlay(ctx, t, R, cx, cy, M):
             rad = R * (.06 + .25 * u); g = cairo.RadialGradient(X, Y, 0, X, Y, rad)
             g.add_color_stop_rgba(0, 1, 1, .9, 1 - u); g.add_color_stop_rgba(1, 1, .5, .1, 0); ctx.set_source(g); ctx.arc(X, Y, rad, 0, 2 * math.pi); ctx.fill()
     ctx.set_operator(cairo.OPERATOR_OVER)
-    texts(ctx, t)
+    texts(ctx, t, tr)
 
-def texts(ctx, t):
+def texts(ctx, t, tr):
     # hook (frame 0 readable)
     a = 1 - smf((t - 2.9) / .35)
     if a > 0:
@@ -283,28 +288,36 @@ def texts(ctx, t):
         txt(ctx, "= +10 РОКІВ", 0, 120, 104, (1, .78, .3), a, track=2)
         ctx.restore()
     # final
-    a = smf((t - 31.8) / .4)
+    a = smf((t - FINAL) / .4)
     if a > 0:
         txt(ctx, "ПІДПИСУЙСЯ.", 540, 1150, 96, (1, 1, 1), a, track=3)
         txt(ctx, "ДАМО ЦЬОМУ СВІТУ ЖИТИ", 540, 1240, 60, (1, .78, .3), a, track=2)
-        a2 = smf((t - 32.4) / .4); p = 1 + .05 * math.sin(max(0, t - 32.8) * 6) * smf((t - 32.8) / .3)
+        a2 = smf((t - FINAL - .6) / .4); p = 1 + .05 * math.sin(max(0, t - FINAL - 1) * 6) * smf((t - FINAL - 1) / .3)
         ctx.save(); ctx.translate(540, 1370); ctx.scale(p, p)
         pill(ctx, -250, -58, 500, 116, (1, .36, .2), a2); txt(ctx, "ПІДПИСАТИСЯ", 0, 18, 50, (1, 1, 1), a2, track=2, shadow=False)
         ctx.restore()
-        a3 = smf((t - 33.0) / .4)
+        a3 = smf((t - FINAL - 1.2) / .4)
         txt(ctx, f"ЕПІЗОД {EP} · ВІК СВІТУ: {AGE} {yrs(AGE)}", 540, 1500, 32, (.85, .9, 1), a3, False, 2)
         txt(ctx, "наступний епізод — з реальною кількістю підписників", 540, 1548, 30, (.75, .8, .9), a3, False)
     # subtitles
     for i, (t0, s) in enumerate(LINES):
         t1 = t0 + DUR[i] + .15
-        if t0 - .05 <= t < t1 and t < 31.9:
-            al = smf((t - t0 + .05) / .12) * (1 - smf((t - t1 + .15) / .15))
+        if t0 - .05 <= tr < t1:
+            al = smf((tr - t0 + .05) / .12) * (1 - smf((tr - t1 + .15) / .15))
             ls = wrap(ctx, s, 44, 860); y0 = 1440 - 30 * (len(ls) - 1)
             font(ctx, 44, False); bw = max(ctx.text_extents(l).x_advance for l in ls) + 60
             if True:
                 ctx.set_source_rgba(0, 0, 0, .55 * al); ctx.rectangle(540 - bw / 2, y0 - 50, bw, 60 * len(ls) + 24); ctx.fill()
             for j, l in enumerate(ls): txt(ctx, l, 540, y0 + j * 60, 44, (1, 1, 1), al, False, shadow=False)
 
+# what the voice actually reads (v3 audio tags steer the intonation; subtitles use LINES without tags)
+TAGGED = ["[curious] А що, якби ми створили цілий світ... [short pause] разом?",
+          "[excited] Він щойно народився! [warmly] А кожен твій підписник — плюс десять років його життя.",
+          "[softly] Зараз тут нічого немає. [chuckles] Ну... майже нічого.",
+          "[impressed] Магма, вулкани, метеорити... [matter-of-fact] Ні океану, ні рослин, ні життя.",
+          "[playfully] Підписників у нього поки — нуль. Тож йому рівно... [short pause] нуль років.",
+          "[mysteriously] Але все це ще попереду. [sincere] І ти вирішуєш, як швидко він ростиме.",
+          "[excited] Один підписник — десять років. [warmly] Ну що... дамо йому шанс?"]
 DUR = [2.5] * len(LINES)
 
 # ------------------------------------------------------------------ audio (own synth)
@@ -322,28 +335,28 @@ def audio(path):
         t0 = i * 6.0; L = int(7.5 * sr); x = np.arange(L) / sr; env = np.minimum(1, x / 2.0) * np.clip((7.5 - x) / 2.5, 0, 1)
         s = sum(np.sin(2 * np.pi * f * x) + .3 * np.sin(2 * np.pi * f * 2.003 * x) for f in chords[i % 4]) * env * .045
         add(t0, s, -.2); add(t0 + .02, s, .2)
-    for i, t0 in enumerate(np.arange(24.0, 34.0, .5)):                 # soft bells of 'wonder' near the end
+    for i, t0 in enumerate(np.arange(24.0 * K, 34.0 * K, .5)):                 # soft bells of 'wonder' near the end
         f = [659.3, 523.3, 440, 523.3][i % 4]; L = int(1.5 * sr); x = np.arange(L) / sr
         add(t0, np.sin(2 * np.pi * f * x) * np.exp(-x * 3) * .05, .3 * math.sin(i))
     # rumble (louder close up)
     br = np.cumsum(r.normal(0, 1, n)).astype(np.float32); br -= lp(br, 3000); br /= np.abs(br).max()
-    close = np.array([cam(x)[0] for x in tt[::441]], np.float32); close = np.repeat(np.clip((close - 300) / 1400, 0, 1), 441)[:n]
+    close = np.array([cam(x / K)[0] for x in tt[::441]], np.float32); close = np.repeat(np.clip((close - 300) / 1400, 0, 1), 441)[:n]
     out[:, 0] += br * (.18 + .5 * close); out[:, 1] += np.roll(br, 500) * (.18 + .5 * close)
     # crackle
     for k in range(900):
         t0 = r.uniform(0, T - .1); x = r.normal(0, 1, int(.004 * sr)) * np.exp(-np.arange(int(.004 * sr)) / 40)
-        cc = float(cam(t0)[0] - 300) / 1400; add(t0, x, r.uniform(-.8, .8), .06 + .25 * max(0, min(1, cc)))
+        cc = float(cam(t0 / K)[0] - 300) / 1400; add(t0, x, r.uniform(-.8, .8), .06 + .25 * max(0, min(1, cc)))
     def boom(t0, vol=1.0, dur=2.2):
         L = int(dur * sr); x = np.arange(L) / sr
         s = np.sin(2 * np.pi * np.cumsum(32 + 70 * np.exp(-x * 7)) / sr) * np.exp(-x * 2.2) + lp(r.normal(0, 1, L), 6) * np.exp(-x * 5) * .5
         add(t0, s.astype(np.float32), 0, vol)
     boom(0.0, 1.4, 3.0)
-    for th, *_ in METEORS: boom(th, .55, 1.6)
-    for te, *_ in ERUPT[:34]: boom(te, .18, 1.0)
+    for th, *_ in METEORS: boom(th * K, .55, 1.6)
+    for te, *_ in ERUPT[:34]: boom(te * K, .18, 1.0)
     def whoosh(t0, d=1.2, vol=.35):
         L = int(d * sr); x = np.arange(L) / sr; s = lp(r.normal(0, 1, L), 4) * np.sin(np.pi * x / d) ** 2
         add(t0, s.astype(np.float32), 0, vol)
-    for t0 in (8.4, 12.8, 21.4, 28.9, 30.4): whoosh(t0)
+    for t0 in (8.4, 12.8, 21.4, 28.9, 30.4): whoosh(t0 * K)
     out *= (np.clip((T - tt) / 1.2, 0, 1))[:, None]
     out /= np.abs(out).max() / .8
     w = wave.open(path, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
@@ -357,10 +370,14 @@ def chunk(args):
 
 def voice_durations(vo_dir):
     import voice_mix
+    voice_mix.MODEL = VMODEL
     os.makedirs(vo_dir, exist_ok=True); d = []
     for i, (_, s) in enumerate(LINES):
-        raw = f"{vo_dir}/l{i}.mp3"
-        if not os.path.exists(raw): voice_mix.tts_eleven(s, raw, VOICE, 0.35)
+        raw, src = f"{vo_dir}/l{i}.mp3", f"{vo_dir}/r{i}.mp3"
+        if not os.path.exists(src): voice_mix.tts_eleven(TAGGED[i], src, VOICE, 0.0 if VMODEL == "eleven_v3" else 0.35)
+        if not os.path.exists(raw):                           # keep the acted pauses but cap each at 0.3 s
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                            f"silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-40dB:stop_silence=0.3,atempo={TEMPO}", "-b:a", "192k", raw], check=True)
         tr = f"{vo_dir}/m{i}.wav"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af",
                         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", tr], check=True)
@@ -374,9 +391,17 @@ if __name__ == "__main__":
         for s in snap.split(","): Image.fromarray(render(float(s))).save(f"{OUT}_{s}.png")
         sys.exit()
     build_tex()
-    os.environ["VOICE_MODEL"] = "eleven_multilingual_v2"; os.environ["VOICE_ID"] = VOICE
+    os.environ["VOICE_ID"] = VOICE
     vo = OUT + "_vo"
     DUR[:] = voice_durations(vo); print("voice durations", [round(x, 2) for x in DUR])
+    for i in range(1, len(LINES)):                            # never let a line start before the previous one ends
+        st = max(LINES[i][0], LINES[i - 1][0] + DUR[i - 1] + .25)
+        if st != LINES[i][0]: print("shift line", i, LINES[i][0], "->", round(st, 2))
+        LINES[i] = (round(st, 2), LINES[i][1])
+    end = LINES[-1][0] + DUR[-1]
+    T = max(36.0, round(end + 4.6, 1)); K = T / 36.0; FINAL = (end + .3) / K
+    print("voice ends", round(end, 2), "-> video", T, "s, K", round(K, 3))
+    if os.environ.get("VOICE_ONLY"): sys.exit()
     for i in range(len(LINES) - 1):
         room = LINES[i + 1][0] - LINES[i][0]
         if DUR[i] > room * 1.12: print("WARN line", i, "too long", DUR[i], room)
@@ -387,6 +412,6 @@ if __name__ == "__main__":
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", OUT + "_list.txt", "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", silent], check=True)
     lines = [{"t": t0, "text": s} for t0, s in LINES]; lj = OUT + "_lines.json"; json.dump(lines, open(lj, "w"), ensure_ascii=False)
     import voice_mix
-    voice_mix.VOICE = VOICE; voice_mix.MODEL = "eleven_multilingual_v2"; os.environ["VOICE_STAB"] = "0.35"
+    voice_mix.VOICE = VOICE; voice_mix.MODEL = VMODEL
     voice_mix.main(lj, silent, OUT)
     print("ok", OUT)
