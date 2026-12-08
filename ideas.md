@@ -38,7 +38,7 @@ New mechanisms:
 - [ ] RISING WATER LINE: a ×2 line that climbs as the tank fills — shapes split only when they float up to it (buoyancy look, flat 2D).
 Structural hit variations:
 - [ ] blender TWIN TANKS: two small jars side by side sharing one counter (left 3 blades, right 5) — total counter.
-- [ ] tumbler LOW LASER + 5 short fins (mirror of high3).
+- [done 2026-12-08 15:47 Ep116 tumbler low5] tumbler LOW LASER + 5 short fins (mirror of high3).
 - [done 2026-12-06 19:47: portal dual Ep103] portal DOUBLE OUT: two OUT portals left/right, IN portal at the funnel bottom.
 Concept track (after 12-08, per D43(b)/D45):
 - [ ] THE RECORD (scout #1, growth): on-screen 'RECORD: N' plaque from real logs, bar fills toward it, honest NEW RECORD / FAILED BY X card, 'NEXT ATTEMPT IN 3H' — no dated promise.
@@ -330,3 +330,6 @@ EXPERIMENTS:
 - 12-10 15:47: THE 20-SECOND CUT (T_ZERO 20) vs a 30 s twin of the same kind (creative-director spec).
 - Count-reveal sting + seamless loop seam (sound) once D50 lands.
 - [done 2026-12-07: blender rev4, Ep110] Blender variation: the blade keeps REVERSING direction every 6 s (REV env) — own idea for the 15:47 holdout experiment.
+
+## 2026-12-08 15:47 — D53 pitch (sent to Kolya; build at next 15:47 if no veto)
+- [ ] WILL ANY ESCAPE? — ref: 'Will the Ball Escape?' trend (knowyourmeme.com/memes/will-the-ball-escape-ball-bouncing-brainrot). Borrowed: binary yes/no bet readable at frame 0. Ours: one ball in a slowly rotating ring with ONE gap; every wall hit = x2; the gap narrows over time; frame 0 already shows the ring + gap + 'WILL ANY ESCAPE?'; honest result (YES at t / NO). SEND: 'send to the friend who always bets wrong'.
