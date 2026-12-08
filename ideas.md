@@ -342,7 +342,7 @@ NEW MECHANISMS:
 - 'Elevator shaft': a lift cage carries a load up through a ×2 laser and dumps it.
 HIT VARIATIONS:
 - wheel big4 + LY2 second laser low (big twin).
-- tumbler low2 with 3 fins and the laser below centre (low3).
+- [done 2026-12-09 01:47 Ep120 tumbler deep3] tumbler low2 with 3 fins and the laser below centre (low3).
 - press roof mirrored (press right, roof left) with a second smaller roof.
 EXPERIMENTS:
 - 12-10 15:47: THE 20-SECOND CUT (T_ZERO 20) vs a 30 s twin of the same kind (creative-director spec).
