@@ -4,7 +4,7 @@ NEW MECHANISMS
 - SPIRAL DRAIN (own): balls ride a slowly rotating spiral groove toward a central ×2 ring; the spiral reverses at 15 s so the pile unwinds. New look: radial, top-down.
 - ELEVATOR ×2 (own): a vertical bucket conveyor lifts shapes; a shape tipped out at the top through a ×2 gate falls back into the hopper. Visible loop, slow start by bucket spacing.
 HIT VARIATIONS (structural, never repaint)
-- press TWIN-RAMP STAGGER: hopper ramps at different heights + one short centre wedge above the slab that splits the falling stream.
+- [done 12-08 Ep118 as press STAGGER, ramps only; centre wedge not built] press TWIN-RAMP STAGGER: hopper ramps at different heights + one short centre wedge above the slab that splits the falling stream.
 - [done 2026-12-07 12:47 Ep109 wheel mirror4 — MIRROR env; laser lowered to 1090 on WR 350] wheel pad4hi MIRROR: the proven 59.7k/10.4k geometry with the laser BELOW the hub and the wheel turning the other way (W sign flip) — test whether the geometry, not the seed, carries reach.
 - gates SEESAW: 3 gates on a tilting beam that pivots every 6 s, so the lit gate shifts sides.
 CONCEPT / FOLLOW-REASON
