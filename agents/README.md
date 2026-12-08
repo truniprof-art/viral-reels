@@ -33,7 +33,8 @@ Kolya (2026-11-24): every night, find THE problem and make radical decisions. Th
 - `experimenter.md` — makes decisions measurable: noise vs signal, test design, stop rules (hired 2026-11-24).
 - `sharer.md` — RETIRED 2026-11-26 (absorbed by growth/data-skeptic/showrunner), see retired/.
 - `showrunner.md` — league/series continuity, promise ledger, wildcards from comments, reply drafts (hired 2026-11-26).
-- `growth.md` — turns viewers into followers (hooks to subscribe, series, CTAs, comment replies; honest clickbait only).
+- `growth.md` — RETIRED 2026-12-08 (no follows/1k gain after warning; overlap), see retired/
+- `profile-converter.md` — profile visit → follow: sole bio drafter, pins, grid promise (hired 2026-12-08).
 - `money.md` — monetization guard: runs only on MONDAY nights; tracks thresholds and flags decisions that would block future income. Not a driver.
 - `recruiter.md` — decides which advisers the council needs: scores them, hires new ones, rewrites or retires weak ones.
 - `geo.md` — RETIRED 2026-11-25 (overlap with experimenter; re-hire at ≥100 followers), see retired/.

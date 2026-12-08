@@ -1,3 +1,21 @@
+TONIGHT'S BANK (2026-12-08 night council; top = next):
+CONCEPT / FOLLOW-REASON
+- [ ] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
+- [ ] FOLLOWER START (follow-auditor + scout): hit template starts with N = real follower count read at render time; '65 of you built this'. Kolya's 1-follower=1-year reference; needs a direct link before pitching.
+- [ ] ERODE / one-rule transformation (scout trend scan): 'every hit knocks a corner off — is it a wheel yet?' (114k; Sim Curious channel 5.9M views/30 d, outlierkit.com/channel/simcurious4k).
+- [ ] CAROL OF THE BELLS MACHINE (sound): each ×2 split plays the next note of Leontovych's melody (PD, own synth), notes from 0.0 s. Needs a direct viral reference before pitching.
+NEW MECHANISMS
+- [ ] OBJECT POLYGON TANK engine support (base.py: arbitrary polygon walls) — prerequisite for D54.
+- [ ] ELEVATOR ×2 / SPIRAL DRAIN (older bank).
+HIT VARIATIONS
+- [done 12-08 Ep119 gates orbit2] gates ORBIT: gates slide + bob (oval loops).
+- [ ] tumbler OBJECT DRUM: tumbler inside a gift-box outline (D54 crossover).
+- [ ] wheel pad4hi in a wider tank with two lasers at different heights.
+- [ ] blender TWIN TANKS (older bank).
+EXPERIMENTS
+- [ ] D55 window follower attribution (every run logs followers before posting).
+- [ ] end-card sound: own-synth chord under the follow line (sound: end card is the quietest moment, −35 LUFS) on odd vs even hit slots.
+
 TONIGHT'S BANK (2026-12-05 night council; top = next):
 NEW MECHANISMS
 - COLOUR SORTER (scout): ~400 mixed balls fall through a pegboard, colour-tuned deflectors steer them into 8 bins → perfect rainbow at 0:00; each landing plays its bin's pitch (own synth) → full chord at the end. D46 slot candidate #2 (after Bounce Melody v2). Own look, no counter.

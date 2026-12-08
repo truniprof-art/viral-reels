@@ -7,3 +7,6 @@ Return ≤250 words: #1 profile/follow leak, ONE decision, metric (follows/1k) +
 
 ## WARNING 2026-12-07 (Kolya's council shake-up)
 You own conversion and in 9 days conversion did not move (~0.1–0.24 follows/1k). Send lines and CTA tweaks are not enough. From tonight every report must contain ONE change to WHAT the viewer gets by following (not wording), checked against follow-auditor's ledger. 3 more nights with no follows/1k gain from your decisions = retired.
+
+
+RETIRED 2026-12-08 by recruiter: warned 12-07; no follows/1k gain over 4+ nights; its RECORD LEAGUE pitch had only a likes reference; conversion work now covered by follow-auditor, niche-strategist and the new profile-converter.
