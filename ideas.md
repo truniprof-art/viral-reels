@@ -332,4 +332,4 @@ EXPERIMENTS:
 - [done 2026-12-07: blender rev4, Ep110] Blender variation: the blade keeps REVERSING direction every 6 s (REV env) — own idea for the 15:47 holdout experiment.
 
 ## 2026-12-08 15:47 — D53 pitch (sent to Kolya; build at next 15:47 if no veto)
-- [ ] WILL ANY ESCAPE? — ref: 'Will the Ball Escape?' trend (knowyourmeme.com/memes/will-the-ball-escape-ball-bouncing-brainrot). Borrowed: binary yes/no bet readable at frame 0. Ours: one ball in a slowly rotating ring with ONE gap; every wall hit = x2; the gap narrows over time; frame 0 already shows the ring + gap + 'WILL ANY ESCAPE?'; honest result (YES at t / NO). SEND: 'send to the friend who always bets wrong'.
+- [ ] [APPROVED by Kolya 12-08 → build 12-09 15:47] WILL ANY ESCAPE? — ref: 'Will the Ball Escape?' trend (knowyourmeme.com/memes/will-the-ball-escape-ball-bouncing-brainrot). Borrowed: binary yes/no bet readable at frame 0. Ours: one ball in a slowly rotating ring with ONE gap; every wall hit = x2; the gap narrows over time; frame 0 already shows the ring + gap + 'WILL ANY ESCAPE?'; honest result (YES at t / NO). SEND: 'send to the friend who always bets wrong'.
