@@ -25,8 +25,9 @@ GHW, GAMP, GPER = ([float(x) for x in _gs.split(",")] if _gs else [0.0, 0.0, 1.0
 # vertical bob (2026-12-07 'bob2'): GVERT="amp,period" -> each gate line moves up/down y = gy + amp*sin(2*pi*t/period + k*pi)
 _gv = os.environ.get("GVERT", "")
 GVA, GVP = ([float(x) for x in _gv.split(",")] if _gv else [0.0, 1.0])
+GVPH = float(os.environ.get("GVPH", "0"))   # 2026-12-08 'orbit2': phase shift of the bob vs the slide (pi/2 -> oval loop); 0 keeps bob2
 def gate_y(k, t):
-    return GATES[k] + (GVA * math.sin(2 * math.pi * t / GVP + k * math.pi) if GVA else 0.0)
+    return GATES[k] + (GVA * math.sin(2 * math.pi * t / GVP + k * math.pi + GVPH) if GVA else 0.0)
 def gate_span(k, t):
     if not GHW: return GX0, GX1
     c = 540 + GAMP * math.sin(2 * math.pi * t / GPER + k * math.pi)
