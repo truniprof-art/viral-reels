@@ -1,3 +1,14 @@
+# COUNCIL DISSOLVED 2026-12-09 (Kolya, live: "why do we need an ideas agent and all the agents at all, if day after day you return to the start that brings no followers")
+Fact behind it: 8–10 advisers a night for two weeks produced decisions that kept falling back to the counter template; follows/1k never moved off ~0.1–0.24.
+From 12-09 there is NO nightly council and NO recruiter. All advisers (incl. money.md and recruiter.md — owner order overrides the old 'never retired' rule) are in retired/.
+What stays:
+- `scout.md` — the ONLY standing adviser: each night it must return 3+ REAL reels/shorts from the last 30 days (direct video link + views) whose format we have not tried, with the borrowed mechanism in one line. No link = not counted.
+- Pre-post gate (D52): an independent agent judges frames 0.5/1.5/3 s before any new format is posted (ad hoc, no role file).
+The Director (main session) alone reads the numbers each night, keeps/kills experiments by follows/1k, and picks the next ones.
+
+---
+(old procedure below, kept for history only — do not run it)
+
 # Night council (23:00 Kyiv run)
 
 ## Who is in charge (Kolya, 2026-11-24)
