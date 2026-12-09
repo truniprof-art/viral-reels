@@ -1,4 +1,9 @@
 TONIGHT'S BANK (2026-12-08 night council; top = next):
+
+## Added 12-10 night council (format-inventor) — top
+- THE ENDLESS RUN: one marble run that never resets, +1 section each episode (new section shown slow, real landing or real drop). Ref: Marble Run ONE youtube.com/shorts/lvJ6CM8Ly1w 4.97M (vidIQ). Follow reason: '+1 section every episode'.
+- (in experiments.md as running/next: exp_dodge, exp_cross)
+
 CONCEPT / FOLLOW-REASON
 - [stopped 12-09 D56 after Ep123 tree — Kolya: same thing every day] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
 - [ ] FOLLOWER START (follow-auditor + scout): hit template starts with N = real follower count read at render time; '65 of you built this'. Kolya's 1-follower=1-year reference; needs a direct link before pitching.
