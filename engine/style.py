@@ -133,7 +133,9 @@ def endcard(ctx, t, T_END, text, dur=1.5):
         text(ctx, "comment the second you lost it", W, 1230, 34, ink(.75 * a), cairo.FONT_WEIGHT_NORMAL, 1)
         text(ctx, "NEW CHALLENGE EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     else:
-        text(ctx, "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+        text(ctx, os.environ.get("ENDQ") or "Did you guess it?", W, 1170, 52, ink(.95 * a), cairo.FONT_WEIGHT_BOLD, 0)
+        if os.environ.get("ENDSUB"):   # D54 object tank: request line under the question (one true line, no date)
+            text(ctx, os.environ["ENDSUB"], W, 1230, 34, ink(.8 * a), cairo.FONT_WEIGHT_NORMAL, 1)
         # D44 (12-04 night): challenges closed by D41 -> the old 'A NEW CHALLENGE EVERY DAY' line was no longer true
         text(ctx, "NEW SIMULATION EVERY FEW HOURS", W, 1300, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)
     text(ctx, "FOLLOW @CRUSH.MULTIPLY", W, 1360, 36, (1, .72, .25, a), cairo.FONT_WEIGHT_BOLD, 6)

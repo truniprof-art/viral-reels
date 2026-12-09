@@ -126,5 +126,18 @@
   "name": "tumbler",
   "min_final": 500,
   "env": {}
+ },
+ "tree": {
+  "file": "tree.py",
+  "name": "tree",
+  "min_final": 600,
+  "env": {
+   "BOWLR": "188",
+   "W0": "0.33",
+   "MAXN": "730",
+   "BANNER": "A CHRISTMAS TREE.",
+   "ENDQ": "Which shape should be next?",
+   "ENDSUB": "Comment one \u2014 the most-liked gets built next"
+  }
  }
 }

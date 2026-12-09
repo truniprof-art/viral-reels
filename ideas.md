@@ -1,11 +1,11 @@
 TONIGHT'S BANK (2026-12-08 night council; top = next):
 CONCEPT / FOLLOW-REASON
-- [ ] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
+- [done 12-09 Ep123 tree] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
 - [ ] FOLLOWER START (follow-auditor + scout): hit template starts with N = real follower count read at render time; '65 of you built this'. Kolya's 1-follower=1-year reference; needs a direct link before pitching.
 - [ ] ERODE / one-rule transformation (scout trend scan): 'every hit knocks a corner off — is it a wheel yet?' (114k; Sim Curious channel 5.9M views/30 d, outlierkit.com/channel/simcurious4k).
 - [ ] CAROL OF THE BELLS MACHINE (sound): each ×2 split plays the next note of Leontovych's melody (PD, own synth), notes from 0.0 s. Needs a direct viral reference before pitching.
 NEW MECHANISMS
-- [ ] OBJECT POLYGON TANK engine support (base.py: arbitrary polygon walls) — prerequisite for D54.
+- [done 12-09: engine/tree.py POLY + inside_m/fix_xy — reuse for other outlines via TIERS/new POLY] OBJECT POLYGON TANK engine support (base.py: arbitrary polygon walls) — prerequisite for D54.
 - [ ] ELEVATOR ×2 / SPIRAL DRAIN (older bank).
 HIT VARIATIONS
 - [done 12-08 Ep119 gates orbit2] gates ORBIT: gates slide + bob (oval loops).
