@@ -1,3 +1,9 @@
+# COUNCIL RE-HIRED 2026-12-09 (Kolya, later the same day: "the night council must exist — but hire NORMAL agents")
+New council, run every night at 23:xx exactly as in "How it runs" below: trend-hunter.md, format-inventor.md, stranger.md, follow-analyst.md, series-and-profile.md (+ money.md on Mondays; recruiter.md LAST, rewritten scoring: evidence quality + adopted decisions that moved follows/1k; ≤6 advisers). Every adviser file carries the shared ground rules (counter template retired D57, evidence-only, D58 experiment rules).
+EXPERIMENT RULES (Kolya 2026-12-09, D58): every experiment gets at least 3 reels. Any reel with skip >40% = the reel is clearly bad -> the experiment is CLOSED at once. The most important number is follows from the reel (its follower window). Follows come in -> SCALE (more slots). No follows -> analyse where people swipe away (skip rate, avg watch vs length, which second loses them) and fix that in the next reel. Views are there but no follows yet -> keep going up to 10 reels total; at 10 reels with no follows -> CLOSE. After 3 reels with neither views nor follows -> CLOSE.
+
+---
+(earlier the same day, superseded:)
 # COUNCIL DISSOLVED 2026-12-09 (Kolya, live: "why do we need an ideas agent and all the agents at all, if day after day you return to the start that brings no followers")
 Fact behind it: 8–10 advisers a night for two weeks produced decisions that kept falling back to the counter template; follows/1k never moved off ~0.1–0.24.
 From 12-09 there is NO nightly council and NO recruiter. All advisers (incl. money.md and recruiter.md — owner order overrides the old 'never retired' rule) are in retired/.
