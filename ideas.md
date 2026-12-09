@@ -1,6 +1,6 @@
 TONIGHT'S BANK (2026-12-08 night council; top = next):
 CONCEPT / FOLLOW-REASON
-- [done 12-09 Ep123 tree] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
+- [stopped 12-09 D56 after Ep123 tree — Kolya: same thing every day] D54 OBJECT TANK + REQUEST LINE (niche-strategist + scout): hit engine inside a nameable-object polygon (🎄 first, then most-liked comment). Ref youtube.com/shorts/KXsEcN_UjZA 182k, cS31Gtl8VVw 540k.
 - [ ] FOLLOWER START (follow-auditor + scout): hit template starts with N = real follower count read at render time; '65 of you built this'. Kolya's 1-follower=1-year reference; needs a direct link before pitching.
 - [ ] ERODE / one-rule transformation (scout trend scan): 'every hit knocks a corner off — is it a wheel yet?' (114k; Sim Curious channel 5.9M views/30 d, outlierkit.com/channel/simcurious4k).
 - [ ] CAROL OF THE BELLS MACHINE (sound): each ×2 split plays the next note of Leontovych's melody (PD, own synth), notes from 0.0 s. Needs a direct viral reference before pitching.
