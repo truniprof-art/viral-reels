@@ -12,9 +12,10 @@ from mesmer import *
 
 OUT = os.path.abspath(sys.argv[1]); EP = os.environ.get("EP", "")
 NR = int(os.environ.get("NR", "8")); NEXT = os.environ.get("NEXT", "12")
-C = np.array([540.0, 1060.0]); R_IN, R_OUT = 120.0, 470.0
+C = np.array([540.0, 1060.0]); R_IN, R_OUT = float(os.environ.get("RIN", "120")), float(os.environ.get("ROUT", "470"))
+FINAL = os.environ.get("FINAL", "") == "1"
 RAD = [R_IN + (R_OUT - R_IN) * k / (NR - 1) for k in range(NR)]
-BR = 22.0; G = 2600.0; DT = 1 / 1200; END = 33.0; TMAX = 29.5
+BR = float(os.environ.get("BR", "22")); G = 2600.0; DT = 1 / 1200; END = 33.0; TMAX = 29.5
 GAP = math.radians(float(os.environ.get("GAPDEG", "38")))
 
 
@@ -162,7 +163,8 @@ for f, (t, p, k) in enumerate(TRAJ[: int(END * FPS)]):
         text(ctx, "RINGS LEFT", 540, 1772, 30, (1, 1, 1, .55), False, 8)
     if 12.5 < t < 15.5 and t < TESC - 1.5:
         a = min(1, (t - 12.5) / .3, (15.5 - t) / .3)
-        text(ctx, f"NEXT ESCAPE: {NEXT} RINGS — FOLLOW", 540, 430, 34, (1, .76, .2, .9 * a), True, 3)
+        plate = "FOLLOW FOR A NEW PHYSICS EXPERIMENT EVERY FEW HOURS" if FINAL else f"NEXT ESCAPE: {NEXT} RINGS — FOLLOW"
+        text(ctx, plate, 540, 430, 30 if FINAL else 34, (1, .76, .2, .9 * a), True, 3)
     if TESC <= t < TESC + .6:
         ctx.set_source_rgba(1, 1, 1, .45 * (1 - (t - TESC) / .6)); ctx.paint()
     if TESC + .2 <= t < TESC + 1.8:
@@ -173,9 +175,14 @@ for f, (t, p, k) in enumerate(TRAJ[: int(END * FPS)]):
         if EP: text(ctx, f"EPISODE {EP}", 540, 640, 34, (1, 1, 1, .6 * a), False, 8)
         text(ctx, f"ESCAPED {NR}/{NR}", 540, 800, 92, (1, 1, 1, a), True, 2)
         text(ctx, f"{len(HITS)} bounces · {TESC:.1f} s", 540, 880, 40, (1, 1, 1, .8 * a))
-        text(ctx, f"NEXT: {NEXT} RINGS. CAN IT GET OUT?", 540, 1060, 46, (1, .76, .2, a), True, 2)
-        text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1140, 52, (1, .76, .2, a), True, 3)
-        text(ctx, "to see the next escape", 540, 1200, 34, (1, 1, 1, .75 * a))
+        if FINAL:
+            text(ctx, "the 12-ring escape we promised", 540, 1060, 40, (1, 1, 1, .8 * a))
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1140, 52, (1, .76, .2, a), True, 3)
+            text(ctx, "a new physics experiment every few hours", 540, 1200, 34, (1, 1, 1, .75 * a))
+        else:
+            text(ctx, f"NEXT: {NEXT} RINGS. CAN IT GET OUT?", 540, 1060, 46, (1, .76, .2, a), True, 2)
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1140, 52, (1, .76, .2, a), True, 3)
+            text(ctx, "to see the next escape", 540, 1200, 34, (1, 1, 1, .75 * a))
     vid.push()
 vid.close()
 mux(VID, WAV, OUT, END)
