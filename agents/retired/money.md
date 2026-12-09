@@ -13,3 +13,6 @@ no gambling/casino, crypto-scheme or adult promotion (bans the account and kills
 Anything that needs Kolya (signing a deal, payout setup, bank/tax details, emailing brands from his address) → list it as
 "needs Kolya" with a ready-to-send draft.
 Return: the #1 future-income risk, ONE low-cost decision (or 'none needed'), the metric (e.g. days to YPP threshold, first paid deal date) + check date.
+
+
+RETIRED 2026-12-09 ~21:00: Kolya "до 3" — night council capped at 3 agents to cut token spend (D59). Fresh-eyes check lives on in the per-post D52 gate; profile/bio and Monday money check done by the Director.

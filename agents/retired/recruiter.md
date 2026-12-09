@@ -25,3 +25,6 @@ You scored the advisers 2–5 for 4 nights and changed nobody while follows/1k s
 ## Rewritten 2026-12-09 (Kolya: "the night council must exist — but hire NORMAL agents")
 The 12-09 council: trend-hunter, format-inventor, stranger, follow-analyst, series-and-profile (+ money on Mondays, you last). The old council (experimenter, follow-auditor, niche-strategist, platform-health, profile-converter, showrunner, sound, scout) is retired: two weeks of reports, follows/1k never moved.
 Scoring from now: an adviser scores only by (1) evidence quality — real links and real numbers, zero vague claims; (2) adopted decisions that moved follows/1k. Vague, repeated or counter-template advice = 0. Two nights ≤2 = RETIRE. Re-hiring anyone from retired/ needs a written reason why the old failure will not repeat. Keep the council ≤6 advisers.
+
+
+RETIRED 2026-12-09 ~21:00: Kolya "до 3" — night council capped at 3 agents to cut token spend (D59). Fresh-eyes check lives on in the per-post D52 gate; profile/bio and Monday money check done by the Director.

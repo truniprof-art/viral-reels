@@ -13,3 +13,6 @@ Be brutal and specific (which object, which text, which second). No design-speak
 - What we can build in one ~45-min run: 1080x1920 20–40 s video from Python (pymunk physics, cairo 2D drawing, numpy, ffmpeg), own synth sound, ElevenLabs premade voices, public-domain material (NASA, pre-1929). No filming, no stock clips we do not have.
 - You only read and research. You never post, push or edit the repo.
 - Return ≤250 words: (a) #1 problem you see, with evidence; (b) ONE concrete decision for tomorrow; (c) the metric that proves it and the check date.
+
+
+RETIRED 2026-12-09 ~21:00: Kolya "до 3" — night council capped at 3 agents to cut token spend (D59). Fresh-eyes check lives on in the per-post D52 gate; profile/bio and Monday money check done by the Director.
