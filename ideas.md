@@ -1,6 +1,12 @@
 TONIGHT'S BANK (2026-12-08 night council; top = next):
 
-## Added 12-10 night council (format-inventor) — top
+## Added 12-11 night council (trend-hunter + format-inventor) — top
+- exp_wall SHAPE vs WALL (adopted D64, 12:47 12-11) — PR1MEEBOY youtube.com/shorts/YuNUJX2gbMs 9.78M (Playboard 12-09).
+- exp_stairs DUMMY DISMOUNT (pitched D64) — Ragdoll Super 595.8M channel views (vidIQ).
+- exp_rooms THREE SURPRISE ROOMS: a cart/ball rides through 3 closed doors, each opens to an unknown physics room (low gravity, bumpers, magnet); 'room 4 next' — Ocean Drift youtube.com/shorts/j9lW63fvkeM 12.4M (Playboard 12-07). 2D side view.
+- (rejected) YOU STEER IT comment-voted path — 0 viewer comments in 3 days; revisit when comments >5/reel.
+
+## Added 12-10 night council (format-inventor)
 - THE ENDLESS RUN: one marble run that never resets, +1 section each episode (new section shown slow, real landing or real drop). Ref: Marble Run ONE youtube.com/shorts/lvJ6CM8Ly1w 4.97M (vidIQ). Follow reason: '+1 section every episode'.
 - (in experiments.md as running/next: exp_dodge, exp_cross)
 

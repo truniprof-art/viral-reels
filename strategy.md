@@ -81,3 +81,6 @@ Why (data 23–25.11): first showings of new mechs avg ~9.9k views (median 5.5k,
 
 ## KPI check 2026-12-01 (day 6/90)
 IG followers 52 (need ~110/day; actual +2…+5/day, ~0.4 follows/1k). FB Page 14 follows (0.84/1k today). YT: LEVEL 1 ~4.8 subs/1k vs satisfying ~0.5–1 (stale cache). Change for the week: D35 challenge account (3-day test to 12-04) + D36 clean signals (no share bait, audio master, first split ≤0.6 s). Day-15 formal checkpoint: 12-11.
+
+## DAY 15 CHECKPOINT 2026-12-11 (day 15/90)
+IG 68 followers (+~1.5/day over 48 h vs ~133/day needed now). follows/1k: duels 0.16, retired counters 0.31, escape 0 — every format under the 0.45 bar set on 11-30 → niche reboot confirmed (D64): PHYSICS CHALLENGE LADDERS ('can it make it?': car vs gap, shape vs wall, + duels until #10), ≥4 experiments/day (D62), true bio needed from Kolya. Next checkpoint day 30 (12-26): if no format reaches ≥1 follow/1k, reboot again (new niche outside physics).
