@@ -27,24 +27,36 @@ TRIES = [
     ("UPGRADE: SMALL ROCKET", 330, 62, 560, 1100, 40),
     ("UPGRADE: BIG ROCKET", 330, 62, 560, 3000, 40),
 ]
+if os.environ.get("TRIES2"):  # reel 2 ladder (90 cm, wheels down)
+    TRIES = [
+        ("STOCK CAR", 190, 30, 520, 0, 46),
+        ("UPGRADE: BIG ROCKET", 330, 62, 560, 3000, 40),
+        ("UPGRADE: HEAVY BELLY", 330, 62, 560, 3000, 40, 40.0, 1.6),
+        ("UPGRADE: GIANT WHEELS", 420, 80, 560, 3000, 40, 0.0, 1.6),
+        ("UPGRADE: TURBO MOTOR", 420, 80, 1000, 3000, 40, 0.0, 1.6),
+        ("UPGRADE: TWIN ROCKETS", 420, 80, 1000, 4200, 40, 0.0, 1.6),
+    ]
 if os.environ.get("TRIES"):
     TRIES = [TRIES[int(i)] for i in os.environ["TRIES"].split(",")]
 BOOST = float(os.environ.get("BOOST", "3000"))
 COLS = [(.95, .3, .25), (.98, .62, .15), (.25, .7, .98), (.55, .9, .3)]
 
 
-def run(name, L, R, V, boost, HH, tmax=6.5):
+WD = bool(os.environ.get("WHEELSDOWN"))  # reel 2+: a cross only counts if it ends wheels down
+
+
+def run(name, L, R, V, boost, HH, cog=0.0, mmul=1.0, tmax=6.5):
     sp = pymunk.Space(); sp.gravity = (0, G); sp.iterations = 30
     sb = sp.static_body
-    segs = [((-400, YT), (XL, YT)), ((XL, YT), (XL, YF)), ((XR, YF), (XR, YT)), ((XR, YT), (1600, YT)),
+    segs = [((-400, YT), (XL, YT)), ((XL, YT), (XL, YF)), ((XR, YF), (XR, YT)), ((XR, YT), (2600, YT)),
             ((XL, YF), (XR, YF))]
     for a, b in segs:
         s = pymunk.Segment(sb, a, b, 2); s.friction = 1.1; s.elasticity = .1; sp.add(s)
     x0 = XL - 75 - L / 2
-    m = .02 * L * HH / 10
+    m = .02 * L * HH / 10 * mmul
     ch = pymunk.Body(m, pymunk.moment_for_box(m, (L, HH))); ch.position = (x0, YT - R - HH / 2 - 6)
     cs = pymunk.Poly.create_box(ch, (L, HH), 6); cs.friction = .6; cs.filter = pymunk.ShapeFilter(group=1)
-    sp.add(ch, cs)
+    sp.add(ch, cs); ch.center_of_gravity = (0, cog)
     wheels = []
     for dx in (-L / 2 + R * .9, L / 2 - R * .9):
         mw = .5 * (R / 30) ** 2
@@ -72,7 +84,7 @@ def run(name, L, R, V, boost, HH, tmax=6.5):
             if ch.position.y > YT + 120:
                 state = "fail"; tend = t + 1.1; events.append((t, "fall"))
             elif min(w.position.x for w in wheels) - R > XR + 20:
-                state = "win"; tend = t + .9; events.append((t, "cross"))
+                state = "win"; tend = t + (1.6 if WD else .9); events.append((t, "cross"))
             elif abs(ch.velocity.x) < 25 and XL - 40 < ch.position.x < XR + 40:
                 still += 1
                 if still > 24: state = "stuck"; tend = t + .6; events.append((t, "stuck"))
@@ -83,7 +95,8 @@ def run(name, L, R, V, boost, HH, tmax=6.5):
                 hit_floor = True; events.append((t, "crash"))
         if tend and t >= tend: break
     res = {"run": "fail", "fail": "fail", "stuck": "stuck", "win": "win"}[state]
-    return dict(name=name, L=L, R=R, HH=HH, boost=boost, frames=fr, events=events, res=res)
+    if WD and res == "win" and math.cos(ch.angle) < 0: res = "flip"
+    return dict(name=name, L=L, R=R, HH=HH, boost=boost, cog=cog, frames=fr, events=events, res=res)
 
 
 RUNS = []
@@ -128,7 +141,11 @@ for kind, a, b, i in SEG:
             for k, m in enumerate([60, 56, 53]): syn.mallet(T + .12 * k, m, .5, 0, .6)
         if ev == "stuck":
             for k, m in enumerate([58, 58]): syn.mallet(T + .15 * k, m, .55, 0, .4)
-        if ev == "cross":
+        if ev == "cross" and r["res"] == "flip":
+            syn.kick(T, .7); syn.mallet(T, 67, .4, 0, .4)
+            Tf = a + fr[-1][0] - .7
+            for k, m in enumerate([62, 58, 55]): syn.mallet(Tf + .12 * k, m, .55, 0, .6)
+        elif ev == "cross":
             syn.kick(T, .9)
             for m, vv in [(48, .8), (60, .6), (64, .5), (67, .5), (72, .45), (76, .3)]: syn.bell(T + .02, m, vv, 0, 2.5)
 syn.pad(0, [43, 50, 55], TRES, .03)
@@ -238,7 +255,9 @@ for f in range(NF):
         ctx.save(); cam(ctx); draw_car(ctx, r, fr[1], fr[2], fr[3], t); ctx.restore()
         done = [ev for te, ev in r["events"] if a + te <= t and ev in ("fall", "stuck", "cross")]
         res_now = ("win" if done[0] == "cross" else "fail") if done else None
-        try_strip(ctx, i, res_now)
+        FLIPNOW = r["res"] == "flip" and t - a > r["frames"][-1][0] - .7
+        if FLIPNOW: res_now = "fail"
+        try_strip(ctx, i, res_now if (res_now != "win" or r["res"] == "win") else None)
         # try label
         text(ctx, f"TRY {i + 1}", 540, 425, 40, (1, 1, 1, .6), True, 6)
         text(ctx, r["name"], 540, 480, 46, (*r["col"], 1), True, 2)
@@ -248,6 +267,10 @@ for f in range(NF):
             lab = {"fall": "FAIL!", "stuck": "STUCK!", "cross": "IT CROSSED!"}[done[0]]
             if done[0] == "cross" and UPSIDE and t - a > r["frames"][-1][0] - .45: lab = "...UPSIDE DOWN?"
             c = (.4, 1, .5) if done[0] == "cross" else (1, .35, .3)
+            if done[0] == "cross" and r["res"] == "flip":
+                lab = "CROSSED..." ; c = (1, 1, 1)
+                if FLIPNOW: lab = "UPSIDE DOWN!"; c = (1, .35, .3); dd = t - a - (r["frames"][-1][0] - .7)
+            elif done[0] == "cross" and WD: lab = "WHEELS DOWN!"
             s = 1 + .3 * max(0, 1 - dd / .15)
             text(ctx, lab, 540, 780, int(110 * s), (*c, min(1, dd / .08)), True, 4)
     else:
@@ -259,18 +282,23 @@ for f in range(NF):
         text(ctx, f"TRY {i + 1}", 540, 860, 52, (1, 1, 1, al), True, 6)
         text(ctx, r["name"], 540, 950, 56, (*r["col"], al), True, 2)
     # headline always
-    text(ctx, f"CAN IT CROSS A {GAPCM} CM GAP?", 540, 250, 64, (1, 1, 1, 1), True, 2)
-    text(ctx, "every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
+    if WD:
+        text(ctx, f"{GAPCM} CM GAP — WHEELS DOWN?", 540, 250, 64, (1, 1, 1, 1), True, 2)
+        text(ctx, "upside down = fail · every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
+    else:
+        text(ctx, f"CAN IT CROSS A {GAPCM} CM GAP?", 540, 250, 64, (1, 1, 1, 1), True, 2)
+        text(ctx, "every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
     if t >= TRES + .9:
         al = min(1, (t - TRES - .9) / .4)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .97 * al); ctx.paint()
-        if EP: text(ctx, f"EPISODE {EP}", 540, 620, 34, (1, 1, 1, .6 * al), False, 8)
+        if EP: text(ctx, f"EPISODE {EP}", 540, 560 if WD else 620, 34, (1, 1, 1, .6 * al), False, 8)
         if WON:
-            text(ctx, f"{GAPCM} CM: CROSSED", 540, 780, 88, (1, 1, 1, al), True, 2)
+            text(ctx, f"{GAPCM} CM: CROSSED", 540, 780 - (90 if WD else 0), 88, (1, 1, 1, al), True, 2)
+            if WD: text(ctx, "WHEELS DOWN", 540, 780, 88, (.4, 1, .5, al), True, 2)
             text(ctx, f"on try {len(RUNS)} · {RUNS[-1]['name'].replace('UPGRADE: ', '').lower()}" + (" · landed upside down" if UPSIDE else ""), 540, 860, 38, (1, 1, 1, .8 * al))
         else:
             text(ctx, f"{GAPCM} CM: NOT YET", 540, 780, 88, (1, 1, 1, al), True, 2)
-            text(ctx, f"{len(RUNS)} tries, {len(RUNS)} fails", 540, 860, 40, (1, 1, 1, .8 * al))
+            text(ctx, f"{len(RUNS)} tries, {len(RUNS)} fails" + (f" ({sum(r['res'] == 'flip' for r in RUNS)} upside down)" if WD else ""), 540, 860, 40, (1, 1, 1, .8 * al))
         text(ctx, f"NEXT: A {NEXT} CM GAP" + (", WHEELS DOWN" if UPSIDE else ""), 540, 1040, 56, (1, .76, .2, al), True, 2)
         text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1130, 52, (1, .76, .2, al), True, 3)
         text(ctx, "to see if it makes it", 540, 1190, 34, (1, 1, 1, .75 * al))
