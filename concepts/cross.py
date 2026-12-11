@@ -36,6 +36,16 @@ if os.environ.get("TRIES2"):  # reel 2 ladder (90 cm, wheels down)
         ("UPGRADE: TURBO MOTOR", 420, 80, 1000, 3000, 40, 0.0, 1.6),
         ("UPGRADE: TWIN ROCKETS", 420, 80, 1000, 4200, 40, 0.0, 1.6),
     ]
+if os.environ.get("TRIES3"):  # reel 3 ladder (120 cm, wheels down): starts with the car that won 90 cm
+    TRIES = [
+        ("LAST WINNER: TURBO MOTOR", 420, 80, 1000, 3000, 40, 0.0, 1.6),
+        ("UPGRADE: TWIN ROCKETS", 420, 80, 1000, 4200, 40, 0.0, 1.6),
+        ("UPGRADE: LONG BODY", 560, 80, 1000, 4200, 40, 0.0, 1.6),
+        ("UPGRADE: HEAVY BELLY", 560, 80, 1000, 4200, 40, 40.0, 2.2),
+        ("UPGRADE: MEGA MOTOR", 560, 80, 1500, 4200, 40, 40.0, 2.2),
+        ("UPGRADE: MONSTER WHEELS", 560, 110, 1500, 4200, 40, 40.0, 2.2),
+        ("UPGRADE: TRIPLE ROCKETS", 560, 110, 1500, 6000, 40, 40.0, 2.2),
+    ]
 if os.environ.get("TRIES"):
     TRIES = [TRIES[int(i)] for i in os.environ["TRIES"].split(",")]
 BOOST = float(os.environ.get("BOOST", "3000"))
