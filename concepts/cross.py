@@ -46,6 +46,14 @@ if os.environ.get("TRIES3"):  # reel 3 ladder (120 cm, wheels down): starts with
         ("UPGRADE: MONSTER WHEELS", 560, 110, 1500, 4200, 40, 40.0, 2.2),
         ("UPGRADE: TRIPLE ROCKETS", 560, 110, 1500, 6000, 40, 40.0, 2.2),
     ]
+if os.environ.get("TRIES4"):  # FINAL reel (150 cm, wheels down, max 4 tries, D66): starts with the 120 cm winner
+    TRIES = [
+        ("LAST WINNER: TRIPLE ROCKETS", 560, 110, 1500, 6000, 40, 40.0, 2.2),
+        ("UPGRADE: MEGA ROCKETS", 560, 110, 1500, 8500, 40, 40.0, 2.2),
+        ("UPGRADE: STRETCH BODY", 720, 110, 1500, 8500, 40, 40.0, 2.2),
+        ("UPGRADE: JET MOTOR", 720, 110, 2100, 8500, 40, 40.0, 2.2),
+    ]
+FINAL = bool(os.environ.get("FINAL"))  # last reel of the series: no next-gap promise, short end card
 if os.environ.get("TRIES"):
     TRIES = [TRIES[int(i)] for i in os.environ["TRIES"].split(",")]
 BOOST = float(os.environ.get("BOOST", "3000"))
@@ -124,7 +132,7 @@ for i, r in enumerate(RUNS):
     d = r["frames"][-1][0]; SEG.append(("run", t0, t0 + d, i)); t0 += d
 TRES = t0; WON = RUNS[-1]["res"] == "win"
 UPSIDE = WON and math.cos(RUNS[-1]["frames"][-1][1][2]) < 0
-END = TRES + 4.2
+END = TRES + (3.4 if FINAL else 4.2)
 
 # ---- sound
 syn = Synth(END + 1)
@@ -294,7 +302,7 @@ for f in range(NF):
     # headline always
     if WD:
         text(ctx, f"{GAPCM} CM GAP — WHEELS DOWN?", 540, 250, 64, (1, 1, 1, 1), True, 2)
-        text(ctx, "upside down = fail · every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
+        if not FINAL: text(ctx, "upside down = fail · every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
     else:
         text(ctx, f"CAN IT CROSS A {GAPCM} CM GAP?", 540, 250, 64, (1, 1, 1, 1), True, 2)
         text(ctx, "every fail = one upgrade", 540, 315, 36, (1, .76, .2, .9))
@@ -307,11 +315,16 @@ for f in range(NF):
             if WD: text(ctx, "WHEELS DOWN", 540, 780, 88, (.4, 1, .5, al), True, 2)
             text(ctx, f"on try {len(RUNS)} · {RUNS[-1]['name'].replace('UPGRADE: ', '').lower()}" + (" · landed upside down" if UPSIDE else ""), 540, 860, 38, (1, 1, 1, .8 * al))
         else:
-            text(ctx, f"{GAPCM} CM: NOT YET", 540, 780, 88, (1, 1, 1, al), True, 2)
+            text(ctx, f"{GAPCM} CM: " + ("THE GAP WON" if FINAL else "NOT YET"), 540, 780, 88, (1, 1, 1, al), True, 2)
             text(ctx, f"{len(RUNS)} tries, {len(RUNS)} fails" + (f" ({sum(r['res'] == 'flip' for r in RUNS)} upside down)" if WD else ""), 540, 860, 40, (1, 1, 1, .8 * al))
-        text(ctx, f"NEXT: A {NEXT} CM GAP" + (", WHEELS DOWN" if UPSIDE else ""), 540, 1040, 56, (1, .76, .2, al), True, 2)
-        text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1130, 52, (1, .76, .2, al), True, 3)
-        text(ctx, "to see if it makes it", 540, 1190, 34, (1, 1, 1, .75 * al))
+        if FINAL:
+            text(ctx, "LAST GAP — SERIES CLOSED", 540, 1040, 56, (1, .76, .2, al), True, 2)
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1130, 52, (1, .76, .2, al), True, 3)
+            text(ctx, "a new physics experiment every few hours", 540, 1190, 34, (1, 1, 1, .75 * al))
+        else:
+            text(ctx, f"NEXT: A {NEXT} CM GAP" + (", WHEELS DOWN" if UPSIDE else ""), 540, 1040, 56, (1, .76, .2, al), True, 2)
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1130, 52, (1, .76, .2, al), True, 3)
+            text(ctx, "to see if it makes it", 540, 1190, 34, (1, 1, 1, .75 * al))
     vid.push()
 vid.close()
 mux(VID, WAV, OUT, END)
