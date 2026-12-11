@@ -1,6 +1,16 @@
 TONIGHT'S BANK (2026-12-08 night council; top = next):
 
-## Added 12-11 night council (trend-hunter + format-inventor) — top
+## Added 12-11 night council (D66) — top
+- [planned 12-12 12:47] exp_run THE ENDLESS RUN — Marble Run ONE youtube.com/shorts/lvJ6CM8Ly1w 4.97M (vidIQ).
+- [planned 12-12 15:47] exp_erode ONE-RULE EROSION — Sim Curious 5.9M views/30 d (outlierkit).
+- LAND IT IN THE POOL (format-inventor): dummy launched by an anvil on a seesaw at frame 0, aim at a pool that moves +2 m each reel; reuse stairs2 ragdoll. NEEDS a verified viral reference (Happy Wheels genre, no numbers yet).
+- WHICH ONE SURVIVES (format-inventor): egg / jelly / glass ball dropped side by side at 1, 3, 10 m; breakable joints with impulse limits fixed before render; winner stays on. NEEDS reference with numbers (How Ridiculous drop videos).
+- WHICH CRATE BREAKS IT (format-inventor): sagging plank bridge, numbered crates land one by one until collapse; stronger material each reel. NEEDS reference (balsa bridge load tests).
+- (rejected D66) viewer-request reply chain (Virlo: bento-cake reply chain 13.4M / 20.9M, no handle) — revisit at ≥3 viewer comments/reel.
+- (rejected D66) candy match-3 grid to the beat (Virlo Nov 2026, @wqj_163 3.9M) — weak follow reason.
+- (to check) FactoHQ, Tubefilter weekly chart 12-06 #38, 382.5M weekly views — format unknown.
+
+## Added 12-11 day council (trend-hunter + format-inventor)
 - exp_wall SHAPE vs WALL (adopted D64, 12:47 12-11) — PR1MEEBOY youtube.com/shorts/YuNUJX2gbMs 9.78M (Playboard 12-09).
 - exp_stairs DUMMY DISMOUNT (pitched D64) — Ragdoll Super 595.8M channel views (vidIQ).
 - exp_rooms THREE SURPRISE ROOMS: a cart/ball rides through 3 closed doors, each opens to an unknown physics room (low gravity, bumpers, magnet); 'room 4 next' — Ocean Drift youtube.com/shorts/j9lW63fvkeM 12.4M (Playboard 12-07). 2D side view.
