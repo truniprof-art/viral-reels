@@ -201,7 +201,7 @@ for f in range(int(END * FPS)):
         if WIN: text(ctx, f"{D:g} m POOL: LANDED ON TRY {len(TRIES)}", 540, 760, 70, (.5, .8, 1, a), True, 2)
         else: text(ctx, f"{D:g} m POOL: MISSED {len(TRIES)}×", 540, 760, 76, (1, .35, .3, a), True, 2)
         text(ctx, " → ".join(f"{int(x['mass'])} kg" for x in TRIES) + " · plain physics", 540, 840, 36, (1, 1, 1, .8 * a))
-        text(ctx, f"NEXT: THE POOL MOVES TO {NEXT} m", 540, 960, 56, (1, .76, .2, a), True, 2)
+        text(ctx, os.environ.get("NEXTLINE", f"NEXT: THE POOL MOVES TO {NEXT} m"), 540, 960, 56, (1, .76, .2, a), True, 2)
         text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1060, 52, (1, .76, .2, a), True, 3)
         text(ctx, "to see if the dummy makes it", 540, 1120, 34, (1, 1, 1, .75 * a))
     vid.push()

@@ -814,3 +814,8 @@ Follow @crush.multiply — next run is 60 stairs, and the 4,526 record is still 
 Follow @crush.multiply — next time the pool moves to 8 m.
 
 #physics #ragdoll #simulation #crashtest #satisfying"
+2026-12-12 23:55,exp_pool,18120881213147345,pool.py,yellow,ragdoll_seesaw_v2,"Episode 146 — the pool moved from 6 m to 8 m. Same dummy, same seesaw, anvils 200 → 300 → 420 → 560 kg (ladder fixed before the run). Plain physics: 4 tries, 4 misses — heavier anvils threw him higher, not further. What would you change: the drop or the seesaw?
+
+Follow @crush.multiply — next time: 8 m again, anvil dropped from higher.
+
+#physics #ragdoll #simulation #crashtest #satisfying"
