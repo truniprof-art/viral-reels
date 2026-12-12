@@ -187,7 +187,7 @@ for f in range(int(END * FPS)):
     ctx.restore()
     # ONE text line (D66): try + live distance vs pool
     dist = max(0.0, tp[0] / M)
-    text(ctx, f"TRY {i + 1} · {dist:4.1f} m / POOL AT {D:g} m", 540, 230, 64, (*YEL, 1), True, 2)
+    text(ctx, os.environ.get("HUDPRE", "") + f"TRY {i + 1} · {dist:4.1f} m / POOL AT {D:g} m", 540, 230, 64, (*YEL, 1), True, 2)
     if r["wet"] and t >= r["wet"][0]:
         a = min(1, (t - r["wet"][0]) / .1); text(ctx, "SPLASH!", 540, 700, 150, (.5, .8, 1, a), True, 4)
     elif r["landed"] and t >= r["landed"][0]:
@@ -198,12 +198,13 @@ for f in range(int(END * FPS)):
         a = min(1, (to - OEND - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .97 * a); ctx.paint()
         if EP: text(ctx, f"EPISODE {EP}", 540, 600, 34, (1, 1, 1, .6 * a), False, 8)
+        if os.environ.get("FINAL"): text(ctx, "LAST POOL — SERIES CLOSED", 540, 680, 44, (1, 1, 1, .8 * a), True, 2)
         if WIN: text(ctx, f"{D:g} m POOL: LANDED ON TRY {len(TRIES)}", 540, 760, 70, (.5, .8, 1, a), True, 2)
         else: text(ctx, f"{D:g} m POOL: MISSED {len(TRIES)}×", 540, 760, 76, (1, .35, .3, a), True, 2)
         text(ctx, " → ".join(f"{int(x['mass'])} kg" for x in TRIES) + " · plain physics", 540, 840, 36, (1, 1, 1, .8 * a))
         text(ctx, os.environ.get("NEXTLINE", f"NEXT: THE POOL MOVES TO {NEXT} m"), 540, 960, 56, (1, .76, .2, a), True, 2)
         text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1060, 52, (1, .76, .2, a), True, 3)
-        text(ctx, "to see if the dummy makes it", 540, 1120, 34, (1, 1, 1, .75 * a))
+        text(ctx, os.environ.get("SUBLINE", "to see if the dummy makes it"), 540, 1120, 34, (1, 1, 1, .75 * a))
     vid.push()
 vid.close()
 mux(VID, WAV, OUT, END)
