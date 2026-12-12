@@ -799,3 +799,8 @@ Next: 40 stairs vs 4,526. Follow @crush.multiply to see if the record falls agai
 Follow @crush.multiply — a new physics experiment every few hours.
 
 #physics #simulation #car #gapjump #satisfying"
+2026-12-12 09:57,exp_stairs,18017792813764102,stairs3.py,yellow,ragdoll_stairs_v4,"Episode 143 — 40 stairs, same crash-test dummy, record to beat: 4,526. Steepest stairs yet, every impact scored (head hits count triple), plain physics with the seed rule fixed before the run. It took a +785 head hit at the bottom — the biggest single hit so far — but finished at 3,136. Record stays. More stairs isn't always more damage: why do you think it scored less?
+
+Follow @crush.multiply — next run is 50 stairs, and the 4,526 record is still standing.
+
+#physics #ragdoll #simulation #crashtest #satisfying"
