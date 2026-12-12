@@ -1,3 +1,7 @@
+## TOP (council 12-12, D67) — next to build
+- exp_jam WILL IT JAM? shredder ladder — ref Brick Experiment Channel youtube.com/shorts/5VtysAnxZmM 125.2M (vidIQ). 12-13 12:47.
+- exp_river CARS vs RIVER pick-one — ref BeamNG KING youtube.com/shorts/T6Vb-bupNIo 1.69M (vidIQ). 12-13 15:47.
+
 TONIGHT'S BANK (2026-12-08 night council; top = next):
 
 ## Added 12-11 night council (D66) — top
