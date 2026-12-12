@@ -87,7 +87,9 @@ for m in ANV:
     r = run_try(m); TRIES.append(r)
     print("anvil", m, "wet", r["wet"], "landed", r["landed"], "end_m", round(r["end"] / M, 2), "dur", round(r["FR"][-1][0], 2), flush=True)
     if r["wet"]: break
-if os.environ.get("DRY"): sys.exit()
+if os.environ.get("DRY"):
+    for r in TRIES: print("apex", min(fr[1]["torso"][0][1] for fr in r["FR"]), "anvil0", r["FR"][0][3][0])
+    sys.exit()
 
 # timeline: each try plays its frames; a 0.35 s 'TRY n' title is drawn over the first frames (no gap)
 SEG = []; o = 0.0
@@ -111,7 +113,7 @@ syn.bell(OEND + .2, 69, .5); syn.bell(OEND + .5, 76, .5)
 WAV = OUT[:-4] + "_a.wav"; syn.write(WAV, .2)
 VID = OUT[:-4] + "_v.mp4"; vid = Video(VID)
 YEL, BLK, WAT = (1, .82, .15), (.08, .08, .1), (.2, .55, .95)
-Z = float(os.environ.get("Z", "1.3")); CAM = [None]
+ZW = float(os.environ.get("ZW", "1.0")); ZT = float(os.environ.get("ZT", "2.0")); CAM = [None]
 drops = []                                   # splash particles (render only)
 
 
@@ -139,8 +141,11 @@ for f in range(int(END * FPS)):
     if i != cur: cur = i; CAM[0] = None; drops = []
     fi = min(len(r["FR"]) - 1, int(t * FPS)); _, fr, (pp, pa), (ap, aa) = r["FR"][fi]
     tp = fr["torso"][0]
-    tgt = ((tp[0] + (PX0 + PX1) / 2) / 2, min(GY - 120, tp[1]))
-    CAM[0] = tgt if CAM[0] is None else (CAM[0][0] + (tgt[0] - CAM[0][0]) * .25, CAM[0][1] + (tgt[1] - CAM[0][1]) * .25)
+    # v2 camera (gate fix): tight on the anvil impact for the first ~0.45 s of each try, then a static wide shot
+    # that keeps the dummy, the seesaw AND the pool in frame the whole time (no tracking, no empty sky)
+    WIDE = ((PX1 - 260) / 2 + 0, GY - 200, ZW); TIGHT = (10, GY - 200, ZT)
+    hold = .45 if i == 0 else .25; k = 0 if t < hold else min(1, (t - hold) / .45); k = k * k * (3 - 2 * k)
+    CAM[0] = tuple(TIGHT[j] + (WIDE[j] - TIGHT[j]) * k for j in range(3))
     if r["wet"] and abs(t - r["wet"][0]) < 1 / FPS / 1.9 + 1e-6 and not drops:
         rr = np.random.default_rng(i + 11)
         drops = [(r["wet"][0], r["wet"][1] + rr.uniform(-60, 60), rr.uniform(-500, 500), rr.uniform(-1300, -500), rr.uniform(6, 16)) for _ in range(60)]
@@ -149,8 +154,8 @@ for f in range(int(END * FPS)):
         if 0 <= t - ev < .2: shake = max(shake, 16 * (1 - (t - ev) / .2))
     ctx = vid.ctx()
     sky = ctx  # background
-    ctx.set_source_rgb(.09, .1, .15); ctx.paint()
-    ctx.save(); ctx.translate(540 + shake * math.sin(t * 90), 1150 + shake * math.cos(t * 70)); ctx.scale(Z, Z); ctx.translate(-CAM[0][0], -CAM[0][1])
+    g = cairo.LinearGradient(0, 0, 0, 1920); g.add_color_stop_rgb(0, .16, .22, .38); g.add_color_stop_rgb(.6, .32, .42, .6); ctx.set_source(g); ctx.paint()
+    ctx.save(); ctx.translate(540 + shake * math.sin(t * 90), 1100 + shake * math.cos(t * 70)); ctx.scale(CAM[0][2], CAM[0][2]); ctx.translate(-CAM[0][0], -CAM[0][1])
     # ground
     ctx.set_source_rgb(.22, .26, .2); ctx.rectangle(-2000, GY, PX0 + 2000, 3000); ctx.fill()
     ctx.rectangle(PX1, GY, 6000, 3000); ctx.fill()
