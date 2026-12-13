@@ -33,8 +33,15 @@ if os.environ.get("VEH") == "2":   # reel 3 (12-13 21:47): 5 new vehicles, param
             ("BUS", (.95, .85, .3), 4.0, 104, 230, 1.40, 2.6, 1.4),
             ("TRACTOR", (.35, .8, .45), 3.2, 96, 140, 1.70, 1.1, 1.3),
             ("MONSTER", (.85, .5, .95), 3.0, 110, 160, 2.20, 1.6, 1.8)]
+if os.environ.get("VEH") == "3":   # reel 4 (12-13 23:47): the survivors of reels 1-3 (same params as before) vs 2x faster river
+    A = dict((c[0], c) for c in CARS)
+    B = {"4x4": ("4x4", (.85, .5, .95), 2.8, 98, 156, 1.55, 1.25, 1.7), "SEDAN": ("SEDAN", (.3, .6, .95), 1.5, 84, 150, 0.75, 1.0, 1.25),
+         "MONSTER": ("MONSTER", (.95, .5, .2), 3.0, 110, 160, 2.20, 1.6, 1.8), "PICKUP": ("PICKUP", (.35, .8, .45), 2.2, 92, 170, 1.15, 1.3, 1.5)}
+    CARS = [B["4x4"], B["SEDAN"], B["MONSTER"], B["PICKUP"]]
 ORDER = list(np.random.default_rng(SEED).permutation(len(CARS)))
-LANES = [110, 290, 470, 650, 830]
+LANES = [110, 290, 470, 650, 830] if len(CARS) == 5 else [150, 375, 600, 825]
+NC = len(CARS)
+HEAD = os.environ.get("HEAD", "WHICH CAR MAKES IT ACROSS?")
 NEXT = os.environ.get("NEXTLINE", "NEXT: SAME 5 CARS vs A FASTER RIVER")
 
 
@@ -197,13 +204,13 @@ for f in range(int(END * FPS)):
     ctx.restore()
     ctx.set_source_rgba(0, 0, 0, .45); ctx.rectangle(0, 0, 1080, TOP - 20); ctx.fill()
     alive = sum(1 for (_, _, s) in st if s != "SWEPT AWAY"); ok = sum(1 for (_, _, s) in st if s == "MADE IT")
-    text(ctx, "WHICH CAR MAKES IT ACROSS?", 540, 190, 70, (1, .85, .2, 1), True, 2)
-    text(ctx, f"SAFE {ok} · LOST {5 - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
+    text(ctx, HEAD, 540, 190, 70, (1, .85, .2, 1), True, 2)
+    text(ctx, f"SAFE {ok} · LOST {NC - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
     if to >= SIM + .1:
         a = min(1, (to - SIM - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .96 * a); ctx.paint()
         if EP: text(ctx, f"EPISODE {EP}", 540, 600, 34, (1, 1, 1, .6 * a), False, 8)
-        text(ctx, f"{len(made)} OF 5 MADE IT", 540, 720, 92, ((.4, 1, .5) if made else (1, .35, .3)) + (a,), True, 3)
+        text(ctx, f"{len(made)} OF {NC} MADE IT", 540, 720, 92, ((.4, 1, .5) if made else (1, .35, .3)) + (a,), True, 3)
         text(ctx, ("SAFE: " + ", ".join(c["name"] for c in made)) if made else "THE RIVER WON", 540, 810, 44, (1, 1, 1, .85 * a), True)
         text(ctx, "one run · plain physics", 540, 870, 32, (1, 1, 1, .6 * a))
         text(ctx, NEXT, 540, 990, 50, (1, .76, .2, a), True, 2)
