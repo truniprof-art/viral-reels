@@ -1,3 +1,9 @@
+## TOP (council 12-13, D69) — next to build
+1. exp_bridge WHICH ONE BREAKS THE BRIDGE? — vehicle mid-bridge at frame 0, breakable plank joints, heavier-vehicle ladder fixed before render; ref BeamNG Nation 'Trucks vs Bridges' 67.7M (knowyourmeme, via format-inventor; link unknown). 12-14 12:47.
+2. river TRUCK V1→V2→V3 (inside exp_river): one vehicle, one visible upgrade per version (wider wheels / ballast / snorkel), plain run vs the 600 river, 'V2 next'; ref Oddly Engineered Animations 'Flat Truck vs Raised Truck Against a Tornado' 1,157,279 views 12-03 + 'TIV 2 or Dominator' 1,955,833 (vidIQ channel page, via trend-hunter). 12-14 15:47.
+3. CARS vs THIN ICE (river family): frozen crossing, tiles break past a load×time limit fixed before render — heavy winners of the river sink here; ref BeamNG KING river series (youtube.com/shorts/T6Vb-bupNIo 1.69M).
+4. WILL SHE CAPSIZE? cargo ship vs a growing wave, wave +N m per reel; ref Floating Sandbox shipwreck creators (TikTok @an_angry_flyy 167k followers per inkl — no per-video views, weak).
+
 ## TOP (council 12-12, D67) — next to build
 - exp_jam WILL IT JAM? shredder ladder — ref Brick Experiment Channel youtube.com/shorts/5VtysAnxZmM 125.2M (vidIQ). 12-13 12:47.
 - exp_river CARS vs RIVER pick-one — ref BeamNG KING youtube.com/shorts/T6Vb-bupNIo 1.69M (vidIQ). 12-13 15:47.
