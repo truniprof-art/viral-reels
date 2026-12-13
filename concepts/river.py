@@ -38,6 +38,12 @@ if os.environ.get("VEH") == "3":   # reel 4 (12-13 23:47): the survivors of reel
     B = {"4x4": ("4x4", (.85, .5, .95), 2.8, 98, 156, 1.55, 1.25, 1.7), "SEDAN": ("SEDAN", (.3, .6, .95), 1.5, 84, 150, 0.75, 1.0, 1.25),
          "MONSTER": ("MONSTER", (.95, .5, .2), 3.0, 110, 160, 2.20, 1.6, 1.8), "PICKUP": ("PICKUP", (.35, .8, .45), 2.2, 92, 170, 1.15, 1.3, 1.5)}
     CARS = [B["4x4"], B["SEDAN"], B["MONSTER"], B["PICKUP"]]
+if os.environ.get("VEH") == "4":   # reel 5 (12-14 01:47): 5 heavy machines vs the 2x river (U=600), params fixed before the run
+    CARS = [("DUMP TRUCK", (.95, .75, .2), 6.0, 112, 220, 2.00, 2.2, 1.6),
+            ("BULLDOZER", (.95, .55, .15), 7.0, 120, 170, 1.60, 1.5, 1.3),
+            ("EXCAVATOR", (.9, .9, .3), 6.5, 116, 190, 1.80, 2.0, 1.1),
+            ("CRANE", (.85, .3, .3), 8.0, 110, 250, 1.90, 2.8, 1.4),
+            ("ROLLER", (.4, .7, .95), 5.0, 110, 160, 1.20, 1.2, 1.0)]
 ORDER = list(np.random.default_rng(SEED).permutation(len(CARS)))
 LANES = [110, 290, 470, 650, 830] if len(CARS) == 5 else [150, 375, 600, 825]
 NC = len(CARS)
@@ -202,6 +208,10 @@ for f in range(int(END * FPS)):
         ctx.set_source_rgba(.6, .1, .1, .85); ctx.rectangle(40, 1775, 1000, 110); ctx.fill()
         text(ctx, "OVER THE FALLS: " + ", ".join(lost), 540, 1847, 46, (1, 1, 1, 1), True, 2)
     ctx.restore()
+    if FR[-1][0] - 2.0 <= to < SIM + .1:                                 # D69(2): the NEXT promise is on screen during the last ~2 s of the action
+        a = min(1, (to - FR[-1][0] + 2.0) / .2)
+        ctx.set_source_rgba(.1, .08, 0, .8 * a); ctx.rectangle(40, 1650, 1000, 100); ctx.fill()
+        text(ctx, NEXT, 540, 1717, 44, (1, .8, .2, a), True, 2)
     ctx.set_source_rgba(0, 0, 0, .45); ctx.rectangle(0, 0, 1080, TOP - 20); ctx.fill()
     alive = sum(1 for (_, _, s) in st if s != "SWEPT AWAY"); ok = sum(1 for (_, _, s) in st if s == "MADE IT")
     text(ctx, HEAD, 540, 190, 70, (1, .85, .2, 1), True, 2)
