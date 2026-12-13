@@ -137,7 +137,7 @@ def draw_car(ctx, c, pos, ang, alpha=1.0, scale=1.0):
     ctx.set_source_rgba(.75, .9, 1, .85 * alpha); ctx.rectangle(-w / 2 + 10, -l / 2 + 14, w - 20, l * .18); ctx.fill()
     ctx.restore()
     sx, sy = scr(*pos)
-    text(ctx, c["name"], sx, sy + 12, 34 * scale, (1, 1, 1, alpha), True, 1)
+    text(ctx, c["name"], sx, sy + 14, 44 * scale, (1, 1, 1, alpha), True, 1)
 
 
 def bg(ctx, t):
