@@ -54,6 +54,7 @@ if os.environ.get("VEH") == "6":   # reel 7 FINAL (12-14 09:47): the two survivo
     CARS = [("HEAVY", (.95, .55, .15), 5.5, 92, 170, 1.15, 1.3, 1.5),
             ("ALL 3", (.85, .5, .95), 5.5, 92, 170, 2.20, 1.3, 2.6)]
 ORDER = list(range(len(CARS))) if os.environ.get("FIXORDER") else list(np.random.default_rng(SEED).permutation(len(CARS)))
+if os.environ.get("ROT"): _r = int(os.environ["ROT"]) % len(ORDER); ORDER = ORDER[-_r:] + ORDER[:-_r] if _r else ORDER   # viewer request: shift every machine one lane per run
 LANES = [110, 290, 470, 650, 830] if len(CARS) == 5 else [150, 375, 600, 825]
 NC = len(CARS)
 GHOST = float(os.environ.get("GHOST", "0"))     # >0: all vehicles start at this x, simulated independently (drawn as overlapping ghosts)
@@ -127,6 +128,7 @@ if os.environ.get("DRY"):
     sys.exit()
 
 SIM = FR[-1][0] + 0.6; END = SIM + 2.6
+if os.environ.get("NOCARD"): SIM = FR[-1][0] + 0.5; END = SIM + 0.1   # montage piece: no end card
 RP = 2 * FR[-1][0] + 0.4 if os.environ.get("REPLAY") else 0.0   # same run again at 0.5x (not a new run)
 made = [c for c in cars if c["state"] == "MADE IT"]
 
@@ -234,7 +236,7 @@ for (to, rep) in TL:
         ctx.set_source_rgba(.6, .1, .1, .85); ctx.rectangle(40, 1775, 1000, 110); ctx.fill()
         text(ctx, "OVER THE FALLS: " + ", ".join(lost), 540, 1847, 46, (1, 1, 1, 1), True, 2)
     ctx.restore()
-    if not os.environ.get("FINAL") and FR[-1][0] - 2.0 <= to < SIM + .1:                                 # D69(2): the NEXT promise is on screen during the last ~2 s of the action
+    if not os.environ.get("FINAL") and not os.environ.get("NOCARD") and FR[-1][0] - 2.0 <= to < SIM + .1:                                 # D69(2): the NEXT promise is on screen during the last ~2 s of the action
         a = min(1, (to - FR[-1][0] + 2.0) / .2)
         ctx.set_source_rgba(.1, .08, 0, .8 * a); ctx.rectangle(40, 1650, 1000, 100); ctx.fill()
         text(ctx, NEXT, 540, 1717, 44, (1, .8, .2, a), True, 2)
@@ -244,7 +246,10 @@ for (to, rep) in TL:
     text(ctx, HEAD, 540, 190, 70, (1, .85, .2, 1), True, 2)
     if GHOST and to < 1.2: text(ctx, os.environ.get("SUB", "SAME TRUCK · ONE UPGRADE EACH · SAME START"), 540, 280, 40, (1, 1, 1, .9), True, 2)
     else: text(ctx, f"SAFE {ok} · LOST {NC - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
-    if to >= SIM + .1:
+    if os.environ.get("LANENUM"):
+        for i, lx in enumerate(LANES[:NC]):
+            sx, sy = scr(lx, YB + 70); text(ctx, f"{i + 1}", 22, sy + 14, 40, (1, 1, .6, 1), True, 0)
+    if to >= SIM + .1 and not os.environ.get("NOCARD"):
         a = min(1, (to - SIM - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .96 * a); ctx.paint()
         if EP: text(ctx, f"EPISODE {EP}", 540, 600, 34, (1, 1, 1, .6 * a), False, 8)
