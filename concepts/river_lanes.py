@@ -7,7 +7,9 @@ import os, sys, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mesmer import *
 OUT = os.path.abspath(sys.argv[1]); D = os.path.dirname(OUT) + "/lanes"; EP = os.environ.get("EP", "")
-SPEED = 1.5
+SPEED = 1.5      # run 1 (the hook) at 1.5x
+SPEED2 = 2.0     # runs 2-5 at 2x, first TRIM s cut so every run cuts in with the machines already in the water (D52 gate fix 12-14 12:47)
+TRIM = 0.5
 LANE = [("LANE 1", 5), ("LANE 2", 4), ("LANE 3", 0), ("LANE 4", 0), ("LANE 5", 0)]
 MACH = "ROLLER 2 · DUMP TRUCK 2 · BULLDOZER 2 · EXCAVATOR 2 · CRANE 1"
 CD = 5.0
@@ -37,7 +39,8 @@ vid.close(); mux(D + "/card_v.mp4", D + "/card.wav", D + "/card.mp4", CD)
 ins = []; fl = []
 for i in range(5):
     ins += ["-i", f"{D}/run{i}.mp4"]
-    fl.append(f"[{i}:v]setpts=PTS/{SPEED},fps=30[v{i}];[{i}:a]atempo={SPEED}[a{i}]")
+    sp, tr = (SPEED, 0) if i == 0 else (SPEED2, TRIM)
+    fl.append(f"[{i}:v]trim=start={tr},setpts=(PTS-STARTPTS)/{sp},fps=30[v{i}];[{i}:a]atrim=start={tr},asetpts=PTS-STARTPTS,atempo={sp}[a{i}]")
 ins += ["-i", D + "/card.mp4"]; fl.append("[5:v]fps=30[v5];[5:a]anull[a5]")
 cat = "".join(f"[v{i}][a{i}]" for i in range(6)) + "concat=n=6:v=1:a=1[v][a]"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", ";".join(fl) + ";" + cat, "-map", "[v]", "-map", "[a]",

@@ -249,6 +249,8 @@ for (to, rep) in TL:
     if os.environ.get("LANENUM"):
         for i, lx in enumerate(LANES[:NC]):
             sx, sy = scr(lx, YB + 70); text(ctx, f"{i + 1}", 22, sy + 14, 40, (1, 1, .6, 1), True, 0)
+            for k, rr in enumerate([r for r in os.environ.get("PREV", "").split(",") if r]):   # viewer-reply tally: earlier runs' result for this lane (1 = safe)
+                ctx.set_source_rgba(*(((.3, .9, .45) if rr[i] == "1" else (.9, .3, .3)) + (.95,))); ctx.rectangle(50 + k * 30, sy - 12, 24, 24); ctx.fill()
     if to >= SIM + .1 and not os.environ.get("NOCARD"):
         a = min(1, (to - SIM - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .96 * a); ctx.paint()
