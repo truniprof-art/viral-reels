@@ -1,3 +1,11 @@
+## TOP (council 12-14, D72; Monday trend scan) — next to build
+1. [planned 12-15 12:47] exp_fit WILL IT CLOSE THE HOLE? — SatisfyingShortly youtube.com/shorts/31My9d2kwWw 5,468,555 views (11-29) + youtube.com/shorts/XOFCHq5K1Bo 4,054,472 (12-01), channel +20,230 subs/28 d (vidIQ, via trend-hunter). Hole ~70% filled at frame 0, flush-or-jam plain sim, new hole each reel.
+2. [planned 12-15 15:47] exp_tornado SAME WEIGHT, WHICH SHAPE HOLDS? — Oddly Engineered Animations youtube.com/shorts/9rS9AepRW3U 1,969,487 + youtube.com/shorts/g5wUztS54kA 1,213,966 (vidIQ 12-14). All 2 t, shape/ride height only; winner upgraded next reel.
+3. LAST DUMMY ON THE TRUCK — flatbed over speed bumps, 5 colour-coded ragdoll dummies, last one aboard wins, champion takes the worst seat next; BeamNG KING 'Cars vs 100 Consecutive Speed Bumps #15' youtube.com/shorts/TDU9d8KSZz4 282,606 (vidIQ). Reuse stairs ragdoll.
+4. SCRATCH-OFF REVEAL — bouncing ball scratches a silver cover off a hidden public-domain picture (NASA/pre-1929), 'guess the picture'; @satisfyingphysicssimulation youtube.com/shorts/G6_6Ylgi7Nw 10,133 views (weak single video; channel 8.81M views, +2.7k subs/28 d, vidIQ 12-09).
+5. 100 BUMPS — WHICH PART GOES FIRST? one car, 5 labelled parts with joint-damage bars; BeamNG KING 'Cars vs Street Gutter #17' youtube.com/shorts/DYrzG-CVxiA 285,363 (vidIQ). Overlaps with 3 visually — build only one of 3/5.
+6. stairs fix from trend scan: every stair hit plays the next note (own synth) — SatisfyingShortly marble stairs 591,650 / 506,728 (vidIQ).
+
 ## TOP (council 12-13, D69) — next to build
 1. exp_bridge WHICH ONE BREAKS THE BRIDGE? — vehicle mid-bridge at frame 0, breakable plank joints, heavier-vehicle ladder fixed before render; ref BeamNG Nation 'Trucks vs Bridges' 67.7M (knowyourmeme, via format-inventor; link unknown). 12-14 12:47.
 2. river TRUCK V1→V2→V3 (inside exp_river): one vehicle, one visible upgrade per version (wider wheels / ballast / snorkel), plain run vs the 600 river, 'V2 next'; ref Oddly Engineered Animations 'Flat Truck vs Raised Truck Against a Tornado' 1,157,279 views 12-03 + 'TIV 2 or Dominator' 1,955,833 (vidIQ channel page, via trend-hunter). 12-14 15:47.
