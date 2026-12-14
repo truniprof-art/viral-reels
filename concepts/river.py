@@ -44,9 +44,16 @@ if os.environ.get("VEH") == "4":   # reel 5 (12-14 01:47): 5 heavy machines vs t
             ("EXCAVATOR", (.9, .9, .3), 6.5, 116, 190, 1.80, 2.0, 1.1),
             ("CRANE", (.85, .3, .3), 8.0, 110, 250, 1.90, 2.8, 1.4),
             ("ROLLER", (.4, .7, .95), 5.0, 110, 160, 1.20, 1.2, 1.0)]
-ORDER = list(np.random.default_rng(SEED).permutation(len(CARS)))
+if os.environ.get("VEH") == "5":   # reel 6 (12-14 03:47): TRUCK BUILD — the reel-4 PICKUP (lost at U=600) + one upgrade per lane, params fixed before the run
+    CARS = [("STOCK", (.6, .6, .65), 2.2, 92, 170, 1.15, 1.3, 1.5),
+            ("HEAVY", (.95, .55, .15), 5.5, 92, 170, 1.15, 1.3, 1.5),
+            ("LIFTED", (.35, .8, .45), 2.2, 92, 170, 2.20, 1.3, 1.5),
+            ("TURBO", (.95, .3, .3), 2.2, 92, 170, 1.15, 1.3, 2.6),
+            ("ALL 3", (.85, .5, .95), 5.5, 92, 170, 2.20, 1.3, 2.6)]
+ORDER = list(range(len(CARS))) if os.environ.get("FIXORDER") else list(np.random.default_rng(SEED).permutation(len(CARS)))
 LANES = [110, 290, 470, 650, 830] if len(CARS) == 5 else [150, 375, 600, 825]
 NC = len(CARS)
+GHOST = float(os.environ.get("GHOST", "0"))     # >0: all vehicles start at this x, simulated independently (drawn as overlapping ghosts)
 HEAD = os.environ.get("HEAD", "WHICH CAR MAKES IT ACROSS?")
 NEXT = os.environ.get("NEXTLINE", "NEXT: SAME 5 CARS vs A FASTER RIVER")
 
@@ -58,13 +65,16 @@ def depth(y):
 
 def simulate():
     sp = pymunk.Space(); sp.gravity = (0, 0); sp.iterations = 25
+    SPS = [sp]
     for (x, y, r) in ROCKS:
         s = pymunk.Circle(sp.static_body, r, (x, y)); s.elasticity = .3; s.friction = .6; sp.add(s)
     cars = []
     for lane, ci in enumerate(ORDER):
         name, col, m, w, l, h, side, pw = CARS[ci]
         b = pymunk.Body(m, pymunk.moment_for_box(m, (w, l)) * 1.0)
-        b.position = (LANES[lane], YB + float(os.environ.get("START", "30"))); b.angle = 0.0      # body y-axis = length; forward = -y
+        if GHOST:                                                       # fair test: every truck alone in its own space, same start point
+            if lane: sp = pymunk.Space(); sp.gravity = (0, 0); sp.iterations = 25; SPS.append(sp)
+        b.position = (GHOST or LANES[lane], YB + float(os.environ.get("START", "30"))); b.angle = 0.0      # body y-axis = length; forward = -y
         s = pymunk.Poly.create_box(b, (w, l), 6); s.elasticity = .25; s.friction = .5; sp.add(b, s)
         b.velocity = (0, -260)
         cars.append(dict(b=b, name=name, col=col, m=m, w=w, l=l, h=h, side=side, pw=pw, state=None, t=None))
@@ -98,7 +108,8 @@ def simulate():
                 b.torque += (-ang * 9e4 * c["m"] - b.angular_velocity * 2.4e4 * c["m"]) * grip
                 if y < YT - 10: c["state"] = "MADE IT"; c["t"] = t; b.velocity = (0, 0); b.angular_velocity = 0; b.body_type = pymunk.Body.KINEMATIC
                 elif x > XF: c["state"] = "SWEPT AWAY"; c["t"] = t; c["fx"] = (x, y, b.angle)
-            sp.step(DT); t += DT
+            for sp_ in SPS: sp_.step(DT)
+            t += DT
         FR.append((t, [(tuple(c["b"].position), c["b"].angle, c["state"]) for c in cars]))
         if all(c["state"] for c in cars) and t > 0.5: break
     return cars, FR, hits
@@ -144,8 +155,9 @@ STREAK = [(srng.uniform(-200, 1080), srng.uniform(YT + 20, YB - 20), srng.unifor
 FOAM = [(srng.uniform(0, 1), srng.uniform(YT, YB), srng.uniform(8, 22)) for _ in range(90)]
 
 
-def draw_car(ctx, c, pos, ang, alpha=1.0, scale=1.0):
+def draw_car(ctx, c, pos, ang, alpha=1.0, scale=1.0, k=0):
     w, l = c["w"], c["l"]
+    if GHOST: alpha *= .8
     ctx.save(); ctx.transform(MAT); ctx.translate(*pos); ctx.rotate(ang); ctx.scale(scale, scale)
     ctx.set_source_rgba(0, 0, 0, .35 * alpha); ctx.rectangle(-w / 2 + 6, -l / 2 + 8, w, l); ctx.fill()
     for sx in (-1, 1):
@@ -156,7 +168,8 @@ def draw_car(ctx, c, pos, ang, alpha=1.0, scale=1.0):
     ctx.set_source_rgba(.75, .9, 1, .85 * alpha); ctx.rectangle(-w / 2 + 10, -l / 2 + 14, w - 20, l * .18); ctx.fill()
     ctx.restore()
     sx, sy = scr(*pos)
-    text(ctx, c["name"], sx, sy + 14, 44 * scale, (1, 1, 1, alpha), True, 1)
+    if GHOST: GL.append((c["name"], sx, sy + 14 + (k - 2) * 52, 44 * scale, tuple(min(1, v * 1.25) for v in c["col"]) + (alpha,)))
+    else: text(ctx, c["name"], sx, sy + 14, 44 * scale, (1, 1, 1, alpha), True, 1)
 
 
 def bg(ctx, t):
@@ -191,16 +204,17 @@ for f in range(int(END * FPS)):
     ctx = vid.ctx()
     ctx.save(); ctx.translate(shake * math.sin(to * 90), shake * math.cos(to * 70))
     bg(ctx, to)
-    labels = []
-    for c, (pos, ang, state) in zip(cars, st):
+    labels = []; GL = []
+    for k, (c, (pos, ang, state)) in enumerate(zip(cars, st)):
         if state == "SWEPT AWAY" and c["t"] is not None and to >= c["t"]:
             d = min(1, (to - c["t"]) / .6)
-            x, y, a = c["fx"]; draw_car(ctx, c, (x + 60 * d + 40 * d * d, y), a + 2 * d, 1 - d, 1 - .5 * d)
+            x, y, a = c["fx"]; draw_car(ctx, c, (x + 60 * d + 40 * d * d, y), a + 2 * d, 1 - d, 1 - .5 * d, k)
         else:
-            draw_car(ctx, c, pos, ang)
+            draw_car(ctx, c, pos, ang, k=k)
         if state and c["t"] is not None and to >= c["t"]:
             a = min(1, (to - c["t"]) / .12)
-            if state == "MADE IT": sx, sy = scr(*pos); labels.append(("SAFE", sx, sy - 90, (.4, 1, .5, a)))
+            if state == "MADE IT": sx, sy = scr(*pos); labels.append(("SAFE", sx, sy - 90 - (k * 60 if GHOST else 0), (.4, 1, .5, a)))
+    for (nm, x, y, sz, col) in GL: text(ctx, nm, max(80, min(1000, x)), y, sz, col, True, 3)
     for (s, x, y, col) in labels: text(ctx, s, max(90, min(990, x)), y, 54, col, True, 3)
     lost = [c["name"] for c in sorted(cars, key=lambda c: c["t"] or 99) if c["state"] == "SWEPT AWAY" and to >= c["t"]]
     if lost:
@@ -215,7 +229,8 @@ for f in range(int(END * FPS)):
     ctx.set_source_rgba(0, 0, 0, .45); ctx.rectangle(0, 0, 1080, TOP - 20); ctx.fill()
     alive = sum(1 for (_, _, s) in st if s != "SWEPT AWAY"); ok = sum(1 for (_, _, s) in st if s == "MADE IT")
     text(ctx, HEAD, 540, 190, 70, (1, .85, .2, 1), True, 2)
-    text(ctx, f"SAFE {ok} · LOST {NC - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
+    if GHOST and to < 1.2: text(ctx, "SAME TRUCK · ONE UPGRADE EACH · SAME START", 540, 280, 40, (1, 1, 1, .9), True, 2)
+    else: text(ctx, f"SAFE {ok} · LOST {NC - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
     if to >= SIM + .1:
         a = min(1, (to - SIM - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .96 * a); ctx.paint()
