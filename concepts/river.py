@@ -50,6 +50,9 @@ if os.environ.get("VEH") == "5":   # reel 6 (12-14 03:47): TRUCK BUILD — the r
             ("LIFTED", (.35, .8, .45), 2.2, 92, 170, 2.20, 1.3, 1.5),
             ("TURBO", (.95, .3, .3), 2.2, 92, 170, 1.15, 1.3, 2.6),
             ("ALL 3", (.85, .5, .95), 5.5, 92, 170, 2.20, 1.3, 2.6)]
+if os.environ.get("VEH") == "6":   # reel 7 FINAL (12-14 09:47): the two survivors of reel 6, same params, vs a 1.5x faster river (U=900)
+    CARS = [("HEAVY", (.95, .55, .15), 5.5, 92, 170, 1.15, 1.3, 1.5),
+            ("ALL 3", (.85, .5, .95), 5.5, 92, 170, 2.20, 1.3, 2.6)]
 ORDER = list(range(len(CARS))) if os.environ.get("FIXORDER") else list(np.random.default_rng(SEED).permutation(len(CARS)))
 LANES = [110, 290, 470, 650, 830] if len(CARS) == 5 else [150, 375, 600, 825]
 NC = len(CARS)
@@ -124,10 +127,11 @@ if os.environ.get("DRY"):
     sys.exit()
 
 SIM = FR[-1][0] + 0.6; END = SIM + 2.6
+RP = 2 * FR[-1][0] + 0.4 if os.environ.get("REPLAY") else 0.0   # same run again at 0.5x (not a new run)
 made = [c for c in cars if c["state"] == "MADE IT"]
 
 # ---------- sound ----------
-syn = Synth(END + 1); syn.pad(0, [38, 45, 50, 57], END, .05)
+syn = Synth(END + RP + 1); syn.pad(0, [38, 45, 50, 57], END, .05)
 nrng = np.random.default_rng(5)
 n = int(SIM * SR); tt = np.arange(n) / SR
 river = np.convolve(nrng.uniform(-1, 1, n), np.ones(18) / 18, "same") * (.35 + .1 * np.sin(tt * 3.1))
@@ -140,7 +144,12 @@ for h in HITS:
 for c in cars:
     if c["state"] == "MADE IT": syn.bell(c["t"], 76, .45); syn.bell(c["t"] + .12, 83, .4)
     elif c["state"] == "SWEPT AWAY": syn.mallet(c["t"], 40, .5); syn.pluck(c["t"] + .05, 52, .4); syn.pluck(c["t"] + .2, 47, .4)
-syn.bell(SIM + .3, 69, .5); syn.bell(SIM + .6, 76, .5)
+if RP:
+    for h in HITS: syn.kick(SIM + .1 + 2 * h, .4)
+    for c in cars:
+        if c["state"] == "SWEPT AWAY": syn.mallet(SIM + .1 + 2 * c["t"], 40, .4)
+        elif c["state"] == "MADE IT": syn.bell(SIM + .1 + 2 * c["t"], 76, .35)
+syn.bell(SIM + RP + .3, 69, .5); syn.bell(SIM + RP + .6, 76, .5)
 WAV = OUT[:-4] + "_a.wav"; syn.write(WAV, .2)
 
 # ---------- picture ----------
@@ -168,7 +177,7 @@ def draw_car(ctx, c, pos, ang, alpha=1.0, scale=1.0, k=0):
     ctx.set_source_rgba(.75, .9, 1, .85 * alpha); ctx.rectangle(-w / 2 + 10, -l / 2 + 14, w - 20, l * .18); ctx.fill()
     ctx.restore()
     sx, sy = scr(*pos)
-    if GHOST: GL.append((c["name"], sx, sy + 14 + (k - 2) * 52, 44 * scale, tuple(min(1, v * 1.25) for v in c["col"]) + (alpha,)))
+    if GHOST: GL.append((c["name"], sx, sy + 14 + ((k - .5) * 110 if NC == 2 else (k - 2) * 52), 44 * scale, tuple(min(1, v * 1.25) for v in c["col"]) + (alpha,)))
     else: text(ctx, c["name"], sx, sy + 14, 44 * scale, (1, 1, 1, alpha), True, 1)
 
 
@@ -195,8 +204,11 @@ def bg(ctx, t):
     text(ctx, "FAR BANK = SAFE", 0, 14, 40, (1, 1, 1, .9), True, 3); ctx.restore()
 
 
-for f in range(int(END * FPS)):
-    to = f / FPS; ts = min(to, FR[-1][0])
+TL = [(f / FPS, False) for f in range(int((SIM + .1) * FPS))]
+if RP: TL += [(f / FPS / 2, True) for f in range(int(RP * FPS))]
+TL += [(f / FPS, False) for f in range(int((SIM + .1) * FPS), int(END * FPS))]
+for (to, rep) in TL:
+    ts = min(to, FR[-1][0])
     fi = min(len(FR) - 1, int(ts * FPS)); _, st = FR[fi]
     shake = 0
     for h in HITS:
@@ -222,14 +234,15 @@ for f in range(int(END * FPS)):
         ctx.set_source_rgba(.6, .1, .1, .85); ctx.rectangle(40, 1775, 1000, 110); ctx.fill()
         text(ctx, "OVER THE FALLS: " + ", ".join(lost), 540, 1847, 46, (1, 1, 1, 1), True, 2)
     ctx.restore()
-    if FR[-1][0] - 2.0 <= to < SIM + .1:                                 # D69(2): the NEXT promise is on screen during the last ~2 s of the action
+    if not os.environ.get("FINAL") and FR[-1][0] - 2.0 <= to < SIM + .1:                                 # D69(2): the NEXT promise is on screen during the last ~2 s of the action
         a = min(1, (to - FR[-1][0] + 2.0) / .2)
         ctx.set_source_rgba(.1, .08, 0, .8 * a); ctx.rectangle(40, 1650, 1000, 100); ctx.fill()
         text(ctx, NEXT, 540, 1717, 44, (1, .8, .2, a), True, 2)
     ctx.set_source_rgba(0, 0, 0, .45); ctx.rectangle(0, 0, 1080, TOP - 20); ctx.fill()
+    if rep: text(ctx, "REPLAY · 0.5× · SAME RUN", 540, 1600, 48, (1, 1, 1, .95), True, 3)
     alive = sum(1 for (_, _, s) in st if s != "SWEPT AWAY"); ok = sum(1 for (_, _, s) in st if s == "MADE IT")
     text(ctx, HEAD, 540, 190, 70, (1, .85, .2, 1), True, 2)
-    if GHOST and to < 1.2: text(ctx, "SAME TRUCK · ONE UPGRADE EACH · SAME START", 540, 280, 40, (1, 1, 1, .9), True, 2)
+    if GHOST and to < 1.2: text(ctx, os.environ.get("SUB", "SAME TRUCK · ONE UPGRADE EACH · SAME START"), 540, 280, 40, (1, 1, 1, .9), True, 2)
     else: text(ctx, f"SAFE {ok} · LOST {NC - alive} · IN THE RIVER {alive - ok}", 540, 280, 42, (1, 1, 1, .9), True, 2)
     if to >= SIM + .1:
         a = min(1, (to - SIM - .1) / .3)
@@ -238,11 +251,12 @@ for f in range(int(END * FPS)):
         text(ctx, f"{len(made)} OF {NC} MADE IT", 540, 720, 92, ((.4, 1, .5) if made else (1, .35, .3)) + (a,), True, 3)
         text(ctx, ("SAFE: " + ", ".join(c["name"] for c in made)) if made else "THE RIVER WON", 540, 810, 44, (1, 1, 1, .85 * a), True)
         text(ctx, "one run · plain physics", 540, 870, 32, (1, 1, 1, .6 * a))
-        text(ctx, NEXT, 540, 990, 50, (1, .76, .2, a), True, 2)
+        if os.environ.get("FINAL"): text(ctx, "LAST RIVER EPISODE — SERIES CLOSED", 540, 990, 46, (1, .76, .2, a), True, 2)
+        else: text(ctx, NEXT, 540, 990, 50, (1, .76, .2, a), True, 2)
         text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1090, 54, (1, .76, .2, a), True, 3)
         text(ctx, "a new physics experiment every few hours", 540, 1150, 34, (1, 1, 1, .75 * a))
     vid.push()
 vid.close()
-mux(VID, WAV, OUT, END)
+mux(VID, WAV, OUT, END + RP)
 os.remove(VID); os.remove(WAV)
-print("ok", OUT, "dur", round(END, 2), "made", [c["name"] for c in made])
+print("ok", OUT, "dur", round(END + RP, 2), "made", [c["name"] for c in made])
