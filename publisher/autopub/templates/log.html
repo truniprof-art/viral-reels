@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Журнал</h1><div class="card tbl-wrap"><table>
+{% for e in events %}<tr><td class="mut" style="white-space:nowrap">{{ local(e.ts) }}</td><td><span class="pill {{ {'error':'s-failed','warn':'s-retry'}.get(e.level,'s-waiting') }}">{{ e.level }}</span></td>
+<td>{% if e.video_id %}<a href="/video/{{ e.video_id }}">#{{ e.video_id }}</a> {% endif %}{{ PL.get(e.platform,'') }} {{ e.message }}</td></tr>
+{% else %}<tr><td class="mut">Порожньо.</td></tr>{% endfor %}</table></div>
+{% endblock %}

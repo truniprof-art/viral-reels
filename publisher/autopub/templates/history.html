@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import chip with context %}{% block body %}
+<h1>Історія публікацій</h1><div class="card"><table>
+<tr><th>Час</th><th>Відео</th><th>Платформи</th></tr>
+{% for v in rows %}<tr><td style="white-space:nowrap">{{ local(v.scheduled_at) }}</td><td><a href="/video/{{ v.id }}">{{ v.name }}</a></td>
+<td><div class="chips">{% for p in PLATFORMS %}{% set j = jobs[v.id].get(p) %}{% if j %}{% if j.state=='published' and j.remote_url %}<a href="{{ j.remote_url }}" target="_blank" rel="noopener">{{ chip(j) }}</a>{% else %}{{ chip(j) }}{% endif %}{% if j.state in ('failed','needs_attention','skipped') %}<form class="i" method="post" action="/job/{{ j.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s" title="Повторити">↻</button></form>{% endif %}{% endif %}{% endfor %}</div></td></tr>
+{% else %}<tr><td colspan="3" class="mut">Ще немає відео. Вони з'являться тут автоматично.</td></tr>{% endfor %}
+</table><div class="legend">✓ опубліковано (натисни, щоб відкрити) · 🕓 заплановано · ⏫⏳ публікується · ↻ повтор · ✕ помилка · ! потребує дії · – пропущено</div></div>
+<div class="row">{% if page>1 %}<a class="btn s" href="?page={{ page-1 }}">← новіші</a>{% endif %}{% if rows|length==30 %}<a class="btn s" href="?page={{ page+1 }}">старіші →</a>{% endif %}</div>
+{% endblock %}

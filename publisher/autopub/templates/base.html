@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoPublisher</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#16181d;--mut:#6b7280;--line:#e5e7eb;--acc:#2563eb;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--warn:#a16207;--warnb:#fef9c3;--idle:#475569;--idleb:#e2e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--fg:#e8eaee;--mut:#9aa1ad;--line:#2a2f38;--acc:#60a5fa;--ok:#4ade80;--okb:#12321f;--bad:#f87171;--badb:#3a1616;--warn:#facc15;--warnb:#332b0b;--idle:#cbd5e1;--idleb:#263040}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 8px}
+nav a{padding:12px 10px;white-space:nowrap;color:var(--mut);font-weight:600}nav a.on{color:var(--fg);box-shadow:inset 0 -2px var(--acc)}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.kpi b{display:block;font-size:26px}.kpi span{color:var(--mut);font-size:13px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-published{background:var(--okb);color:var(--ok)}.s-failed,.s-needs_attention{background:var(--badb);color:var(--bad)}
+.s-retry,.s-uploading,.s-processing,.s-publishing{background:var(--warnb);color:var(--warn)}.s-waiting,.s-skipped{background:var(--idleb);color:var(--idle)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mut{color:var(--mut);font-size:13px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{color:var(--bad)}.btn.s{padding:4px 8px;font-size:13px}
+form.i{display:inline}table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}.flash{background:var(--warnb);color:var(--fg);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+label{display:block;font-weight:600;margin:10px 0 4px}.ban{background:var(--badb);color:var(--bad);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:10px;border-radius:8px;font-size:13px;margin:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal>a>div,.cal>div{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:62px;padding:4px;font-size:12px}
+.cal .o{opacity:.4}.cal .t{border-color:var(--acc)}.cal .h{background:none;border:none;min-height:0;text-align:center;color:var(--mut);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.w{background:var(--idle)}
+.tbl-wrap{overflow-x:auto}
+@media (max-width:600px){main{padding:12px}.hide-s{display:none}}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.legend{font-size:12px;color:var(--mut)}
+</style></head><body>
+{% if session.get('ok') %}<nav>
+<a href="/" class="{{'on' if request.path=='/' }}">Панель</a><a href="/history" class="{{'on' if request.path.startswith('/history') or request.path.startswith('/video') }}">Історія</a>
+<a href="/calendar" class="{{'on' if request.path.startswith('/calendar') }}">Календар</a><a href="/log" class="{{'on' if request.path=='/log' }}">Журнал</a>
+<a href="/settings" class="{{'on' if request.path=='/settings' }}">Налаштування</a>
+</nav>{% endif %}
+<main>
+{% if dry %}<div class="ban">DRY RUN: платформи імітуються, нічого не публікується</div>{% endif %}
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

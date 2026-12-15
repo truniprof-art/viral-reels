@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "macros.html" import chip with context %}{% block body %}
+<div class="row"><h1 class="sp">Панель</h1>
+<form class="i" method="post" action="/poll"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Перевірити нові відео</button></form>
+<form class="i" method="post" action="/pause"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="on" value="{{ '0' if paused else '1' }}">
+<button class="btn {{ 'p' if paused else 'd' }}">{{ '▶ Відновити' if paused else '⏸ Пауза' }}</button></form></div>
+{% if paused %}<div class="ban">Автоматизація на паузі: нові відео приймаються в чергу, але нічого не публікується.</div>{% endif %}
+<div class="grid">
+<div class="card kpi"><b>{{ queue_videos }}</b><span>відео в черзі</span></div>
+<div class="card kpi"><b>{{ total_pub }}</b><span>успішних публікацій</span></div>
+<div class="card kpi"><b style="color:{{ 'var(--bad)' if errors else 'inherit' }}">{{ errors }}</b><span>помилок (потребують дії)</span></div>
+<div class="card kpi"><b>{{ counts.get('retry',0) }}</b><span>чекають повтору</span></div>
+</div>
+<h2>Платформи</h2>
+<div class="grid">{% for x in plat %}<div class="card"><div class="row"><b class="sp">{{ PL[x.p] }}</b>
+<span class="pill {{ 's-published' if x.enabled else 's-skipped' }}">{{ 'увімкнено' if x.enabled else 'вимкнено' }}</span></div>
+<div class="mut" style="margin-top:6px">{{ x.status }}</div>
+<div style="margin-top:6px">сьогодні: <b>{{ x.today }}</b> / {{ x.cap }}{% if x.bad %} · <span style="color:var(--bad)">помилок: {{ x.bad }}</span>{% endif %}</div></div>{% endfor %}</div>
+<form method="post" action="/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Перевірити підключення</button>
+<span class="mut">остання перевірка черги: {{ local(last_poll) }}</span></form>
+{% if attention %}<h2>Потребують уваги</h2><div class="card tbl-wrap"><table>
+{% for j in attention %}<tr><td><a href="/video/{{ j.video_id }}">{{ j.name }}</a><div class="mut">{{ j.last_error }}</div></td><td>{{ PL[j.platform] }}</td>
+<td><span class="pill s-{{ j.state }}">{{ STATE[j.state] }}</span></td>
+<td><form class="i" method="post" action="/job/{{ j.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Повторити</button></form></td></tr>{% endfor %}
+</table></div>{% endif %}
+<h2>Розклад на сьогодні</h2><div class="card tbl-wrap"><table>
+{% for s in slots if s.v or not s.past %}<tr><td style="width:64px"><b>{{ s.t.strftime('%H:%M') }}</b></td>
+<td>{% if s.v %}<a href="/video/{{ s.v.id }}">{{ s.v.name }}</a>{% else %}<span class="mut">{{ 'минув' if s.past else 'вільний слот' }}</span>{% endif %}</td>
+<td><div class="chips">{% for j in s.jobs %}{{ chip(j) }}{% endfor %}</div></td></tr>
+{% else %}<tr><td class="mut">На сьогодні більше нічого.</td></tr>{% endfor %}</table>
+<div class="legend">✓ опубліковано · 🕓 заплановано · ⏫⏳ публікується · ↻ повтор · ✕ помилка · ! потребує дії · – пропущено</div></div>
+{% if upcoming %}<h2>Далі в черзі</h2><div class="card tbl-wrap"><table>
+{% for v in upcoming %}<tr><td>{{ local(v.scheduled_at) }}</td><td><a href="/video/{{ v.id }}">{{ v.name }}</a></td>
+<td><form class="i" method="post" action="/video/{{ v.id }}/now"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Опублікувати зараз</button></form></td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

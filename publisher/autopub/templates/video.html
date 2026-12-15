@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ v.name }}</h1>
+<div class="card"><div class="mut">заплановано: <b>{{ local(v.scheduled_at, '%d.%m.%Y %H:%M') }}</b> · джерело: {{ v.source }} · отримано {{ local(v.ingested_at) }}</div>
+{% if v.url %}<div class="mut">файл: <a href="{{ v.url }}" target="_blank" rel="noopener">{{ m.video.file }}</a></div>{% endif %}
+{% if jobs|selectattr('state','in',['waiting','retry'])|list %}<form method="post" action="/video/{{ v.id }}/now" style="margin-top:8px"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Опублікувати зараз</button></form>{% endif %}</div>
+{% for j in jobs %}<div class="card"><div class="row"><b class="sp">{{ PL[j.platform] }}</b><span class="pill s-{{ j.state }}">{{ STATE[j.state] }}</span></div>
+<div class="mut">спроб: {{ j.attempts }}{% if j.next_try_at and j.state in ('waiting','retry') %} · наступна: {{ local(j.next_try_at) }}{% endif %}{% if j.published_at %} · опубліковано {{ local(j.published_at) }}{% endif %}</div>
+{% if j.remote_url %}<div><a href="{{ j.remote_url }}" target="_blank" rel="noopener">{{ j.remote_url }}</a></div>{% elif j.remote_id %}<div class="mut">id {{ j.remote_id }}</div>{% endif %}
+{% if j.last_error %}<div class="mut" style="color:{{ 'var(--mut)' if j.state=='published' else 'var(--bad)' }}">{{ j.last_error }}</div>{% endif %}
+{% if j.state in ('failed','needs_attention','skipped') %}<form method="post" action="/job/{{ j.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Повторити</button></form>{% endif %}
+<details><summary class="mut">текст для {{ PL[j.platform] }}</summary>{% for k, t in texts[j.platform].items() %}<div class="mut">{{ k }}</div><pre>{{ t if t is string else t|join(', ') }}</pre>{% endfor %}</details>
+</div>{% endfor %}
+<h2>Журнал відео</h2><div class="card tbl-wrap"><table>{% for e in events %}<tr><td class="mut" style="white-space:nowrap">{{ local(e.ts) }}</td><td>{{ PL.get(e.platform,'') }}</td><td>{{ e.message }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

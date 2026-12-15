@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block body %}
+<h1>Налаштування</h1>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Слоти публікації (час за Києвом, через кому)</label><input type="text" name="slots" value="{{ s.slots }}">
+<div class="mut">Кожне нове відео займає найближчий вільний слот і публікується на всіх увімкнених платформах.</div>
+<label>Режим</label><select name="schedule_mode"><option value="slots" {{ 'selected' if s.schedule_mode=='slots' }}>за слотами</option><option value="asap" {{ 'selected' if s.schedule_mode=='asap' }}>одразу, щойно відео готове</option></select>
+{% for p in PLATFORMS %}<h2>{{ PL[p] }}</h2>
+<label style="font-weight:400"><input type="checkbox" name="enabled_{{ p }}" {{ 'checked' if s['enabled_'+p]=='1' }}> публікувати на {{ PL[p] }}</label>
+<div class="grid"><div><label>Макс. на день</label><input type="number" min="0" max="100" name="max_per_day_{{ p }}" value="{{ s['max_per_day_'+p] }}"></div>
+<div><label>Активні години (необов'язково)</label><input type="text" name="hours_{{ p }}" placeholder="07:30-23:00" value="{{ s['hours_'+p] }}"></div></div>
+<label>Рядок у кінці опису</label><input type="text" name="suffix_{{ p }}" value="{{ s['suffix_'+p] }}">
+{% if p=='youtube' %}<label>Доступ на YouTube</label><select name="yt_privacy">{% for o in ['public','unlisted','private'] %}<option {{ 'selected' if s.yt_privacy==o }}>{{ o }}</option>{% endfor %}</select>{% endif %}
+{% endfor %}
+<p><button class="btn p">Зберегти</button></p></form>
+
+<h2>Підключення Meta (Facebook + Instagram)</h2><div class="card">
+{% if conn.meta.has %}<div>✓ Сторінка <b>{{ conn.meta.page }}</b>, Instagram <b>{{ conn.meta.ig or '— не прив\'язаний' }}</b>. Токен користувача оновлюється сам (до {{ conn.meta.expires }}).</div>
+<div class="mut">дозволи: {{ conn.meta.scopes or 'невідомо' }}</div>{% else %}<div class="mut">Не підключено.</div>{% endif %}
+{% if not conn.meta.app %}<div class="ban">Спершу впиши META_APP_ID і META_APP_SECRET у publisher/.env і перезапусти.</div>{% endif %}
+<form method="post" action="/connect/meta"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Короткостроковий User Token з Graph API Explorer (інструкція в README, крок 2)</label><input type="password" name="token" autocomplete="off">
+<p><button class="btn p">{{ 'Перепідключити' if conn.meta.has else 'Підключити' }} Meta</button></p></form></div>
+
+<h2>Підключення YouTube</h2><div class="card">
+{% if conn.yt.has %}<div>✓ Канал <b>{{ conn.yt.channel or 'підключено' }}</b></div>{% else %}<div class="mut">Не підключено.</div>{% endif %}
+{% if not conn.yt.app %}<div class="ban">Спершу впиши YT_CLIENT_ID і YT_CLIENT_SECRET у publisher/.env і перезапусти.</div>{% endif %}
+<div class="mut">Redirect URI для Google Cloud: <code>{{ conn.yt.redirect }}</code></div>
+<form method="post" action="/connect/youtube"><input type="hidden" name="csrf" value="{{ csrf }}"><p><button class="btn p">{{ 'Перепідключити' if conn.yt.has else 'Підключити' }} YouTube</button></p></form></div>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn s">Вийти</button></form>
+{% endblock %}

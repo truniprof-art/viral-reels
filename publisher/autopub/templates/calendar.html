@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<div class="row"><a class="btn s" href="?m={{ prev }}">←</a><h1 class="sp" style="text-align:center">{{ first.strftime('%m.%Y') }}</h1><a class="btn s" href="?m={{ nxt }}">→</a></div>
+<div class="cal">{% for h in ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'] %}<div class="h">{{ h }}</div>{% endfor %}
+{% for w in weeks %}{% for d in w %}{% set items = days.get(d, []) %}
+<a href="?m={{ first.strftime('%Y-%m') }}&d={{ d.isoformat() }}" style="color:inherit"><div class="{{ 'o' if d.month!=first.month }} {{ 't' if d==today }}">
+<b>{{ d.day }}</b>{% if items %}<div>{{ items|length }} відео</div><div>{% for it in items %}<span class="dot {{ 'bad' if it.bad else ('ok' if it.ok==it.n else 'w') }}"></span>{% endfor %}</div>{% endif %}
+</div></a>{% endfor %}{% endfor %}</div>
+<h2>{{ sel_day.strftime('%d.%m.%Y') }}</h2><div class="card tbl-wrap"><table>
+{% for it in sel %}<tr><td>{{ it.t.strftime('%H:%M') }}</td><td><a href="/video/{{ it.v.id }}">{{ it.v.name }}</a></td><td style="white-space:nowrap">{{ it.ok }}/{{ it.n }} ✓{% if it.bad %} · <span style="color:var(--bad)">помилок {{ it.bad }}</span>{% endif %}</td></tr>
+{% else %}<tr><td class="mut">Немає відео на цей день (слотів у розкладі: {{ nslots }}).</td></tr>{% endfor %}</table></div>
+<p class="mut"><span class="dot ok"></span>усе опубліковано <span class="dot w"></span>заплановано/в процесі <span class="dot bad"></span>є помилка</p>
+{% endblock %}
