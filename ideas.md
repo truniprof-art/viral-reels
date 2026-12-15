@@ -1,3 +1,11 @@
+## TOP (council 12-15, D73) — next to build
+1. [planned 12-16 12:47] exp_glass GLASS BRIDGE 50/50 — Dolliedeath youtube.com/watch?v=CeAQWtTVg_E 3,456,071 views (vidIQ 12-15). Dummy mid-jump at frame 0, seed layout fixed before, foam pit, survivor first next reel. Mechanic only, no show look.
+2. [planned 12-16 15:47, gate] exp_cheat NORMAL WAY vs CHEAT WAY — YourEngineeringShorts 'Gen Z Welding Looks Almost Unfair 💀' youtube.com/shorts/iKHPZ6F1VYM 8.63M (11-24, vidIQ via trend-hunter). Same physics task by two methods side by side, both moving at frame 0, one plain run, result rule fixed before.
+3. exp_save SAVE HIM — DOMINOES vs BUCKET: domino chain racing a tipping slime bucket over a faceless dummy; plain run. Ref weak: 'Domino Effect vs police' youtube.com/watch?v=NxrUhtgdyUs 92,130 (vidIQ).
+4. exp_dave DAVE SAYS 'EASY': one named faceless dummy, numbered stunts (STUNT n/30), one cocky ElevenLabs line + deadpan reply written before the run, 'DAVE 0 – PHYSICS 1' scoreboard. Ref Water Ragdolls 'Shark Bridge #109' youtube.com/watch?v=7K77V6tUSFw 12.08M (but that channel +0 subs/28 d — slapstick views ≠ follows).
+5. exp_tiny SMALL VEHICLES IN A NORMAL WORLD (scale gag, reuse truck.py) — BeamngShorts 'Small Cars Are Everywhere 🤣' youtube.com/shorts/rZdUdIM7Itc 563K in 23 h (12-14, vidIQ).
+6. exp_tornado v3 (bright scene, every vehicle rocking/sliding from frame 0) — Oddly Engineered youtube.com/shorts/9rS9AepRW3U 1.97M; new gate budget allowed (v2 scored 5 vs 6).
+
 ## TOP (council 12-14, D72; Monday trend scan) — next to build
 1. [planned 12-15 12:47] exp_fit WILL IT CLOSE THE HOLE? — SatisfyingShortly youtube.com/shorts/31My9d2kwWw 5,468,555 views (11-29) + youtube.com/shorts/XOFCHq5K1Bo 4,054,472 (12-01), channel +20,230 subs/28 d (vidIQ, via trend-hunter). Hole ~70% filled at frame 0, flush-or-jam plain sim, new hole each reel.
 2. [planned 12-15 15:47] exp_tornado SAME WEIGHT, WHICH SHAPE HOLDS? — Oddly Engineered Animations youtube.com/shorts/9rS9AepRW3U 1,969,487 + youtube.com/shorts/g5wUztS54kA 1,213,966 (vidIQ 12-14). All 2 t, shape/ride height only; winner upgraded next reel.
