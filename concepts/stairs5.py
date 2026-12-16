@@ -20,7 +20,7 @@ from mesmer import *
 
 OUT = os.path.abspath(sys.argv[1]); EP = os.environ.get("EP", "")
 STEPS = int(os.environ.get("STEPS", "12")); NEXT = os.environ.get("NEXT", "20")
-SEED = int(os.environ.get("SEED", "1")); TMAX = float(os.environ.get("TMAX", "14"))
+FINAL = bool(os.environ.get("FINAL")); SEED = int(os.environ.get("SEED", "1")); TMAX = float(os.environ.get("TMAX", "14"))
 SW, SH = float(os.environ.get("SW", "120")), float(os.environ.get("SH", "120"))
 rng = np.random.default_rng(SEED)
 
@@ -186,7 +186,7 @@ for f in range(int(END * FPS)):
     if OEND - 2.0 <= to < OEND + .1:   # D69-2: the next promise is on screen while the action is still running
         a2 = min(1, (to - OEND + 2.0) / .25)
         ctx.set_source_rgba(.08, .08, .1, .8 * a2); ctx.rectangle(0, 1700, 1080, 110); ctx.fill()
-        text(ctx, f"NEXT: {NEXT} STAIRS · FOLLOW @CRUSH.MULTIPLY", 540, 1770, 40, (1, .76, .2, a2), True, 2)
+        text(ctx, "LAST STAIRS EPISODE · FOLLOW @CRUSH.MULTIPLY" if FINAL else f"NEXT: {NEXT} STAIRS · FOLLOW @CRUSH.MULTIPLY", 540, 1770, 40, (1, .76, .2, a2), True, 2)
     if to >= OEND + .1:
         a = min(1, (to - OEND - .1) / .3)
         ctx.set_source_rgba(BG[0], BG[1], BG[2], .97 * a); ctx.paint()
@@ -194,9 +194,14 @@ for f in range(int(END * FPS)):
         text(ctx, f"{STEPS} STAIRS: {TOTAL:,}", 540, 760, 92, (*YEL, a), True, 2)
         text(ctx, f"{len(POP)} hits · {HEADS} to the head · plain physics", 540, 840, 38, (1, 1, 1, .8 * a))
         text(ctx, ("NEW RECORD! old: " if TOTAL > REC else "record stays: ") + f"{REC:,}", 540, 900, 40, (1, .35, .3, a) if TOTAL > REC else (1, 1, 1, .8 * a), True, 2)
-        text(ctx, f"NEXT: {NEXT} STAIRS — NEW RECORD?", 540, 1000, 54, (1, .76, .2, a), True, 2)
-        text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1090, 52, (1, .76, .2, a), True, 3)
-        text(ctx, "to see the record fall", 540, 1150, 34, (1, 1, 1, .75 * a))
+        if FINAL:
+            text(ctx, "LAST STAIRS EPISODE — SERIES CLOSED", 540, 1000, 50, (1, .76, .2, a), True, 2)
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1090, 52, (1, .76, .2, a), True, 3)
+            text(ctx, "a new physics experiment every day", 540, 1150, 34, (1, 1, 1, .75 * a))
+        else:
+            text(ctx, f"NEXT: {NEXT} STAIRS — NEW RECORD?", 540, 1000, 54, (1, .76, .2, a), True, 2)
+            text(ctx, "FOLLOW @CRUSH.MULTIPLY", 540, 1090, 52, (1, .76, .2, a), True, 3)
+            text(ctx, "to see the record fall", 540, 1150, 34, (1, 1, 1, .75 * a))
     vid.push()
 vid.close()
 mux(VID, WAV, OUT, END)
