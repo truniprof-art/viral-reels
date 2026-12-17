@@ -1,3 +1,9 @@
+## TOP (council 12-17, D76) — next to build
+1. [planned 12-18 12:47, D52 gate] exp_run THE ENDLESS RUN — marble already mid-air over a gap at frame 0, +1 new section every episode (real landing or real drop, plain sim). Ref Marble Run ONE youtube.com/shorts/lvJ6CM8Ly1w 4.97M (vidIQ).
+2. [from cheat #7] TOWER V1→V2→V3 inside exp_cheat — the tower is the hero, one visible upgrade per reel (wider base / brace / heavier bottom row) vs the reigning wrecker. Ref Oddly Engineered Animations 'Tornado Truck V7 vs a 300 MPH Tornado' youtube.com/shorts/-0bmfVbsAoA 545,273; 'Your Tornado Truck vs the Real TIV 2' youtube.com/shorts/Xc5ZewS1Adw 631,469; 'We Built a Tornado Proof Corolla' youtube.com/shorts/6Obniu30qN0 475,101 (channel +11.4k subs/28 d, vidIQ 12-17).
+3. REQUEST TITLES ('You asked for X') once comments are readable — @satisfyingphysicssimulation youtube.com/shorts/KXsEcN_UjZA 240,001 / youtube.com/shorts/f2xxCd6YYVI 170,976 vs channel 7k–120k (vidIQ 12-17). Mechanic only, never the retired counter.
+4. exp_hunt ANGRY BALL (banked; needs a non-pile look — ragdoll pile failed the gate 4×). Ref youtube.com/watch?v=8Tx8YnKXgZM 7.17M.
+
 ## TOP (council 12-16, D75) — next to build
 1. [planned 12-17 15:47, D52 gate] exp_underdog PIP vs THE BEAST: one named faceless tiny kart (our own character 'PIP', no borrowed names) vs a monster truck filling half the frame, both already flooring it over truck.py-style bumps at frame 0; plain run, result rule fixed before; 'PIP takes on a bigger beast every episode'. Ref @beamngdog 'Andrey em uma Pit Bike vs Mamãe em um Caminhão Monstro' youtube.com/shorts/_Ig7GI0EkWE 17.93M (vidIQ 12-16; channel +80k subs/28 d on recurring weak-vs-big characters).
 2. [planned 12-17 12:47, D52 gate, last try] exp_rumble v3 (viewer request): ring fills the middle, dummies start upright and spread, frame 0 = first knockout. If NO ×2 again → CLOSED.
