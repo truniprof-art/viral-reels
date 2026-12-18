@@ -1,3 +1,10 @@
+## TOP (council 12-18, D77) — next to build
+1. [planned 12-19 12:47, D52 gate] exp_limit DOUBLE IT UNTIL PHYSICS SAYS STOP — object dropped from 2× higher each step to terminal velocity, live readout, new object each episode. Ref Neon Bounce HQ 'Cutting a Watermelon in Half Until the Planck Length' 15.39M (vidIQ 12-17).
+2. [cheat #8 09:47] TOWER V3 alone vs THE HEAVY CART, ghost 'V2 LASTED 4.2 s', goal 'BEAT 4.2 s?'.
+3. exp_save SAVE BOB — boulder vs faceless dummy behind a shield that upgrades every episode. Ref Oddly Engineered 'Can TIV 2's Steel Skirts Save Titus' youtube.com/shorts/E3TGqgQFNTQ 147,125 in 1 day (vidIQ 12-18). Risk: pile look.
+4. exp_press WHAT SURVIVES THE PRESS? — 3 jointed builds under a plate, survivor faces a heavier press. Ref Hydraulic Press Channel 'Crunchy Oreo Crush' youtube.com/watch?v=j1zvIGZFgnI 87,838 (weak).
+5. CAPTIONS: paradox-question first line for strangers (Zelva @zelvastudio 3.33M, vidIQ 12-09).
+
 ## TOP (council 12-17, D76) — next to build
 1. [planned 12-18 12:47, D52 gate] exp_run THE ENDLESS RUN — marble already mid-air over a gap at frame 0, +1 new section every episode (real landing or real drop, plain sim). Ref Marble Run ONE youtube.com/shorts/lvJ6CM8Ly1w 4.97M (vidIQ).
 2. [from cheat #7] TOWER V1→V2→V3 inside exp_cheat — the tower is the hero, one visible upgrade per reel (wider base / brace / heavier bottom row) vs the reigning wrecker. Ref Oddly Engineered Animations 'Tornado Truck V7 vs a 300 MPH Tornado' youtube.com/shorts/-0bmfVbsAoA 545,273; 'Your Tornado Truck vs the Real TIV 2' youtube.com/shorts/Xc5ZewS1Adw 631,469; 'We Built a Tornado Proof Corolla' youtube.com/shorts/6Obniu30qN0 475,101 (channel +11.4k subs/28 d, vidIQ 12-17).

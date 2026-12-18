@@ -1,0 +1,3 @@
+#1: a new viewer can't tell what a reel is about — insider captions. FB 1 new follower/7d.
+Decision: 12:47 gate-test exp_limit 'DOUBLE IT UNTIL PHYSICS SAYS STOP' (drop from 2× higher to terminal velocity, new object each episode); paradox captions. Metric FB follows/1k, check 12-21.
+Items (vidIQ): Neon Bounce HQ 'Cutting a Watermelon in Half Until the Planck Length' 15.39M (12-01), Strawberry 12.28M, Steak 6.17M, +10.6k subs/7d (12-17). Zelva @zelvastudio 'Why Millions Cheer A Real Killer' 3.33M (11-22), 'He Paid To Feed His Killers' 2.45M, 41.6k subs/19 videos, +6.9k/7d (12-09). Weak: @satisfyingphysicssimulation request titles <1M (banked). Only 2 new verified items.
