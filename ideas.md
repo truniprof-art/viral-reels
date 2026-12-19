@@ -431,3 +431,14 @@ EXPERIMENTS:
 - exp_bigger 'JUST MAKE IT BIGGER' (3D): a ball must knock a heavy crate off a ledge; each try only the ball grows 1.5x, up to absurd; SEND 'to the friend whose fix is always just make it bigger'. Ref: Brick Experiment Channel 'Just increase wheel diameter' youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ 12-02). ~240 frames.
 - exp_shake 'GUESS THE SHAKE LEVEL' (3D): brick house on a shaking table, our own 1–10 dial, guess where it falls; next = one reinforcement. Ref: youtube.com/watch?v=_R6E1_T16_g 2.93M (vidIQ). Risk: another upgrade ladder.
 - exp_fit in 3D (reach reel): SatisfyingShortly 'Four ash-wood tables slide into a pinwheel until the hole is gone' youtube.com/shorts/XOFCHq5K1Bo 4,479,948 (vidIQ 12-01) — views high, subs low (channel 25.8k) → reach only, not the follow engine.
+
+## Kolya 12-20 ~02:00: 'don't loop on a ball that breaks things — something more interesting, same 3D graphics; just ideas'
+(each needs a real viral ref link + views before reel #1, D58; all must keep action every ~1.5 s, no replay — D80)
+- GRAVITY FLIP ROOM: a room full of objects, gravity turns 90° every 2 s, everything tumbles; 'where does the gold cube end up?'
+- 3D GLASS MARBLE RACE: 4 coloured marbles in glass tubes, spirals, lifts, funnels, shortcuts; pick a colour at frame 0.
+- DOMINO CITY: a domino wave runs through a mini city, splits into 3 branches; 'which branch rings the bell first?'
+- CHAIN REACTION MACHINE #n: a Rube Goldberg machine, a new mechanism every ~1.5 s, ends with a final trigger; next episode = longer machine.
+- JELLY TEST: softbody jelly figures over stairs, spikes, a press; wobble = satisfying; 'which one makes it to the bottom whole?'
+- 3D GALTON BOARD: 500 coloured balls through pegs into bins, a live histogram grows; 'which bin wins?'
+- CRANE STACK: a crane stacks boxes ever higher, wind gusts grow; 'how high before it falls?'
+- HERO TRUCK V1→V2 vs rising wind (exp_hero, already planned).
