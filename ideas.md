@@ -1,3 +1,10 @@
+## TOP (LIVE 12-19, D78) — 3D ONLY (Blender bpy), every build gated vs a 3D ref
+1. [promise Ep178] TOWER vs HEAVIER WRECKER in 3D — cheat finale, then closed.
+2. exp_fit WILL IT CLOSE THE HOLE? in 3D — SatisfyingShortly youtube.com/shorts/31My9d2kwWw 5.47M.
+3. MARBLE CHIME RUN in 3D (every hit = a note) — SatisfyingShortly youtube.com/shorts/3UVS5s9z8M0 877k.
+4. exp_bridge WHICH ONE BREAKS THE BRIDGE? in 3D — BeamNG Nation 'Trucks vs Bridges' (link to fetch).
+5. exp_tornado SAME WEIGHT, WHICH SHAPE HOLDS? in 3D — Oddly Engineered youtube.com/shorts/9rS9AepRW3U 1.97M.
+
 ## TOP (council 12-18, D77) — next to build
 1. [planned 12-19 12:47, D52 gate] exp_limit DOUBLE IT UNTIL PHYSICS SAYS STOP — object dropped from 2× higher each step to terminal velocity, live readout, new object each episode. Ref Neon Bounce HQ 'Cutting a Watermelon in Half Until the Planck Length' 15.39M (vidIQ 12-17).
 2. [cheat #8 09:47] TOWER V3 alone vs THE HEAVY CART, ghost 'V2 LASTED 4.2 s', goal 'BEAT 4.2 s?'.
