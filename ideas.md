@@ -426,3 +426,8 @@ EXPERIMENTS:
 
 ## 2026-12-08 15:47 — D53 pitch (sent to Kolya; build at next 15:47 if no veto)
 - [ ] [APPROVED by Kolya 12-08 → build 12-09 15:47] WILL ANY ESCAPE? — ref: 'Will the Ball Escape?' trend (knowyourmeme.com/memes/will-the-ball-escape-ball-bouncing-brainrot). Borrowed: binary yes/no bet readable at frame 0. Ours: one ball in a slowly rotating ring with ONE gap; every wall hit = x2; the gap narrows over time; frame 0 already shows the ring + gap + 'WILL ANY ESCAPE?'; honest result (YES at t / NO). SEND: 'send to the friend who always bets wrong'.
+
+## Added 2026-12-20 (council 12-19, 3D only)
+- exp_bigger 'JUST MAKE IT BIGGER' (3D): a ball must knock a heavy crate off a ledge; each try only the ball grows 1.5x, up to absurd; SEND 'to the friend whose fix is always just make it bigger'. Ref: Brick Experiment Channel 'Just increase wheel diameter' youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ 12-02). ~240 frames.
+- exp_shake 'GUESS THE SHAKE LEVEL' (3D): brick house on a shaking table, our own 1–10 dial, guess where it falls; next = one reinforcement. Ref: youtube.com/watch?v=_R6E1_T16_g 2.93M (vidIQ). Risk: another upgrade ladder.
+- exp_fit in 3D (reach reel): SatisfyingShortly 'Four ash-wood tables slide into a pinwheel until the hole is gone' youtube.com/shorts/XOFCHq5K1Bo 4,479,948 (vidIQ 12-01) — views high, subs low (channel 25.8k) → reach only, not the follow engine.
