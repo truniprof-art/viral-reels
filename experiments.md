@@ -66,4 +66,5 @@ One row per experiment. Filled at 15:47 (idea, lever, hypothesis) and at 23:00 (
 
 ## Status update 2026-12-20 00:1x (D79, council 12-19)
 - CLOSED (D78/D79): exp_cheat (8 reels, follows unknown — blind), exp_limit (gate NO ×2, 2D), exp_run, exp_tornado (2D build), exp_glass, exp_duel, exp_truck (10). No 2D reel will be posted again.
+| exp_3d (Ep179) | first 3D reel: tower V3 vs 1.5 t wrecking ball (promise reel, closes exp_cheat) | — | — | posted 12-20 00:4x, gate YES 7/10 |
 | exp_hero | 3D: ONE named truck with a visible version (V1, V2 …) vs a rising wind force field in Blender; one plain rigid-body run; one upgrade fixed before each render; end card 'V2 next' | Oddly Engineered Animations 'Flat Truck vs Raised Truck Against a Tornado' youtube.com/shorts/g5wUztS54kA 1,399,470 views (vidIQ 12-19); channel +11.6k subs/28 d on 42.7k | a hero that gets upgraded every episode = reason to follow (see the next version); 3D look fixes the gate failures of the 2D tornado | planned 12-20 12:47 (#1, gate) |
