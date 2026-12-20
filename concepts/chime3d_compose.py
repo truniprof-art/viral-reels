@@ -38,10 +38,15 @@ for f in range(1, F1 + 1):
 
 n = 0
 def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.15)).enhance(1.35)).enhance(1.1)
+cupim = Image.open('/tmp/cup/f0001.png').convert('RGB').crop((50, 230, 346, 470)).resize((420, 340), Image.LANCZOS)
+INS = Image.new('RGB', (432, 352), (255, 205, 50)); INS.paste(cupim, (6, 6))
 SEQ = []; q = S0
 while q <= F1: SEQ.append(int(round(q))); q += SPD
 for f in SEQ + [F1] * 20:
     im = look(Image.open(SRC + 'f%04d.png' % f).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
+    if f < LAND:
+        im.paste(INS, (W - 432 - 40, 380)); d = ImageDraw.Draw(im)
+        fz = font(44); d.text((W - 432 - 40 + 20, 690), 'TARGET', font=fz, fill=(255, 205, 50), stroke_width=7, stroke_fill=(0, 0, 0))
     txt(d, 150, 'WILL IT LAND IN', 74)
     txt(d, 245, 'THE GOLD CUP?', 92, fill=(255, 205, 50))
     if f < LAND:
@@ -49,7 +54,7 @@ for f in SEQ + [F1] * 20:
     else:
         txt(d, 1500, 'MISSED!', 150, fill=(255, 80, 60), stroke=14)
         txt(d, 1680, 'stopped against the cup wall', 52, stroke=8)
-    txt(d, 1800, '6 chime plates · one plain physics run · 1.5x', 40, stroke=7)
+    txt(d, 1800, '6 chime plates · real physics · 1.5x', 40, stroke=7)
     im.save(WK + 'c%04d.png' % n); n += 1
 live_n = n
 last = Image.open(SRC + 'f%04d.png' % F1).convert('RGB').resize((W, H), Image.LANCZOS)

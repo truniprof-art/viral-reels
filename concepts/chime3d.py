@@ -140,6 +140,9 @@ for f in range(1, SIMF + 1):
     i = f - 1; mx, mz = smooth(0, i), smooth(2, i)
     tgt.location = (mx * .85, 0, mz - .15); tgt.keyframe_insert('location', frame=f)
     cam.location = (mx * .8 - .3, -2.8, mz + .55); cam.keyframe_insert('location', frame=f)
+if os.environ.get('CUPCAM'):   # still of the empty target cup for the opening inset (marble is at the top, not in view)
+    cam.animation_data_clear(); tgt.animation_data_clear()
+    tgt.location = (cupx, 0, .2); cam.location = (cupx + .9, -2.2, 1.3)
 bake()
 F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', SIMF)); STEP = int(os.environ.get('STEP', 1))
 for f in range(F0, F1 + 1, STEP):
