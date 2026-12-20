@@ -1,3 +1,9 @@
+## TOP (council 12-20, D83) — next to build (3D only, every slot posts)
+1. [12-21 09:47] Chime Run V4 FINAL (V1 + lip 30°), then exp_chime closed.
+2. [12-21 12:47] exp_tune NAME THE TUNE — Marble Music 4D youtube.com/watch?v=f07N-qqsgUg 294,920; youtube.com/watch?v=sRCDN7QCqec 1.4M; channel +38.5K subs/28 d. Public-domain melodies only.
+3. [12-21 15:47] exp_hole WILL IT CLOSE THE HOLE? 3D — SatisfyingShortly youtube.com/shorts/31My9d2kwWw 5.47M.
+4. TIV-style upgrade loop (one hero, version numbers) — Oddly Engineered 'TIV 1 vs TIV 2' youtube.com/watch?v=8Pdc84Fu9b4 258,754.
+
 ## TOP (LIVE 12-19, D78) — 3D ONLY (Blender bpy), every build gated vs a 3D ref
 1. [promise Ep178] TOWER vs HEAVIER WRECKER in 3D — cheat finale, then closed.
 2. exp_fit WILL IT CLOSE THE HOLE? in 3D — SatisfyingShortly youtube.com/shorts/31My9d2kwWw 5.47M.

@@ -11,7 +11,8 @@ os.makedirs(OUT, exist_ok=True)
 RX, RY = int(os.environ.get('RX', 432)), int(os.environ.get('RY', 768))
 SAMPLES = int(os.environ.get('SAMPLES', 8))
 FPS = 24; SIMF = int(os.environ.get('SIMF', 330))
-NL = 6; TILT = math.radians(18); D = 1.3; WX = 1.5; GAP = 0.5; T = 0.08; DEPTH = 0.7
+NL = 6; TILT = math.radians(float(os.environ.get('TILTDEG', 18)))  # V3 (exp_chime #3): TILTDEG=22 (lip back to 25), the ONE change vs V1, fixed before its single run
+D = 1.3; WX = 1.5; GAP = 0.5; T = 0.08; DEPTH = 0.7
 MR = 0.18; Z7 = 0.9; Z0 = Z7 + (NL - 1) * D
 LIP = math.radians(float(os.environ.get('LIPDEG', 25))); LIPL = 0.5; CUPD = 1.3; CUPR = 0.42; CUPH = 0.35  # V2 (exp_chime #2): LIPDEG=40, the ONE change, fixed before its single run
 
