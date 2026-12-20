@@ -13,7 +13,7 @@ SAMPLES = int(os.environ.get('SAMPLES', 8))
 FPS = 24; SIMF = int(os.environ.get('SIMF', 330))
 NL = 6; TILT = math.radians(18); D = 1.3; WX = 1.5; GAP = 0.5; T = 0.08; DEPTH = 0.7
 MR = 0.18; Z7 = 0.9; Z0 = Z7 + (NL - 1) * D
-LIP = math.radians(25); LIPL = 0.5; CUPD = 1.3; CUPR = 0.42; CUPH = 0.35
+LIP = math.radians(float(os.environ.get('LIPDEG', 25))); LIPL = 0.5; CUPD = 1.3; CUPR = 0.42; CUPH = 0.35  # V2 (exp_chime #2): LIPDEG=40, the ONE change, fixed before its single run
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -145,7 +145,8 @@ if os.environ.get('CUPCAM'):   # still of the empty target cup for the opening i
     tgt.location = (cupx, 0, .2); cam.location = (cupx + .9, -2.2, 1.3)
 bake()
 F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', SIMF)); STEP = int(os.environ.get('STEP', 1))
-for f in range(F0, F1 + 1, STEP):
+FL = [int(x) for x in os.environ['FLIST'].split(',')] if os.environ.get('FLIST') else range(F0, F1 + 1, STEP)
+for f in FL:
     sc.frame_set(f); sc.render.filepath = OUT + 'f%04d.png' % f
     bpy.ops.render.render(write_still=True)
 print('rendered')
