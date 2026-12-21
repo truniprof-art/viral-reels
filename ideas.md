@@ -1,3 +1,13 @@
+## TOP (council 12-21, D84) — next to build (3D, every slot posts)
+1. [12-22 01:47] exp_ear WRONG NOTE — PD melody on 3D bars, one bar detuned on purpose, answer card. Ref youtube.com/watch?v=f07N-qqsgUg 294,920 (weak).
+2. [12-22 03:47] exp_chairs MUSICAL CHAIRS 3D — 5 blocks / 4 holes on a tilted deck, 'PICK A COLOUR'. Ref SatisfyingShortly youtube.com/shorts/GvrSVQRS3f0 281,840 (vidIQ 12-21).
+3. [12-22 09:47 / 19:47] exp_tune #5–#6 — O Christmas Tree (trad.), Joy to the World (Mason 1839) — last before 12-25.
+4. PIP vs THE BEAST 3D downhill (two gravity-only carts, flip risk) — ref youtube.com/shorts/_Ig7GI0EkWE 17.93M (format-inventor, not verified).
+5. TIV-style upgrade loop (one hero, version numbers) — Oddly Engineered youtube.com/watch?v=8Pdc84Fu9b4 258,754.
+6. Non-Christmas PD tunes for exp_tune after 12-25 (Ode to Joy 1824, Für Elise 1810, Can-can 1858) — Marble Music 4D +38.5K subs/28 d.
+7. REQUEST TITLES 'You asked for X' once comments are readable — youtube.com/shorts/KXsEcN_UjZA 240,001.
+8. exp_limit DOUBLE IT UNTIL PHYSICS SAYS STOP in 3D — Neon Bounce HQ 15.39M (vidIQ 12-17).
+
 ## TOP (council 12-20, D83) — next to build (3D only, every slot posts)
 1. [12-21 09:47] Chime Run V4 FINAL (V1 + lip 30°), then exp_chime closed.
 2. [12-21 12:47] exp_tune NAME THE TUNE — Marble Music 4D youtube.com/watch?v=f07N-qqsgUg 294,920; youtube.com/watch?v=sRCDN7QCqec 1.4M; channel +38.5K subs/28 d. Public-domain melodies only.
