@@ -1,0 +1,137 @@
+# exp_tune — NAME THE TUNE (3D): a red marble hops down a staircase of glossy xylophone bars; every bar = the next
+# note of a PUBLIC-DOMAIN melody. This is an ANIMATION set to the melody (keyframed parabolic hops, g = 9.8),
+# not a physics test — the captions say so. Bar colour = pitch (same note = same colour), bar length = pitch.
+# usage: TUNE=jingle python3 tune3d.py OUTDIR   (env RX RY SAMPLES F0 F1 STEP)
+import bpy, math, sys, os, json, colorsys
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/tune/'
+os.makedirs(OUT, exist_ok=True)
+RX, RY = int(os.environ.get('RX', 396)), int(os.environ.get('RY', 704))
+SAMPLES = int(os.environ.get('SAMPLES', 8)); FPS = 24
+Q = float(os.environ.get('Q', 0.3))   # seconds per quarter note
+# melodies: (note name, quarters). Jingle Bells chorus — James Lord Pierpont, 1857 (public domain)
+TUNES = {
+ 'jingle': [('E4',1),('E4',1),('E4',2),('E4',1),('E4',1),('E4',2),('E4',1),('G4',1),('C4',1.5),('D4',.5),('E4',4),
+            ('F4',1),('F4',1),('F4',1.5),('F4',.5),('F4',1),('E4',1),('E4',1),('E4',.5),('E4',.5),
+            ('E4',1),('D4',1),('D4',1),('E4',1),('D4',2),('G4',2)],
+}
+TUNE = os.environ.get('TUNE', 'jingle'); MEL = TUNES[TUNE]
+SEMI = {'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
+def midi(n): return 12 * (int(n[-1]) + 1) + SEMI[n[0]] + (1 if '#' in n else 0)
+LEAD = 0.35   # marble already falling onto bar 1 at frame 0
+times = []; t = LEAD
+for n, q in MEL: times.append(t); t += q * Q
+END_T = t + 0.5
+json.dump(dict(times=times, notes=[midi(n) for n, _ in MEL], names=[n for n, _ in MEL], end=END_T, lead=LEAD),
+          open(OUT + 'tune.json', 'w'))
+NF = int(END_T * FPS) + 1
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+sc.cycles.max_bounces = 4
+sc.view_settings.view_transform = 'Standard'
+sc.view_settings.exposure = 0.1
+sc.render.resolution_x, sc.render.resolution_y = RX, RY
+sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, NF
+sc.render.image_settings.file_format = 'PNG'
+
+def mat(name, col, rough=.5, metal=0.0, coat=0.0, emit=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    try: b.inputs['Coat Weight'].default_value = coat
+    except Exception: pass
+    if emit is not None:
+        b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = .35
+    return m
+
+w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
+nt = w.node_tree; bg = nt.nodes['Background']
+grad = nt.nodes.new('ShaderNodeTexGradient'); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord')
+ramp = nt.nodes.new('ShaderNodeValToRGB')
+ramp.color_ramp.elements[0].color = (.05, .03, .14, 1); ramp.color_ramp.elements[1].color = (.30, .10, .45, 1)
+mp.inputs['Rotation'].default_value = (0, math.radians(90), 0)
+nt.links.new(tc.outputs['Window'], mp.inputs[0]); nt.links.new(mp.outputs[0], grad.inputs[0])
+nt.links.new(grad.outputs[0], ramp.inputs[0]); nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
+bpy.ops.object.light_add(type='SUN', rotation=(math.radians(55), 0, math.radians(-25)))
+bpy.context.object.data.energy = 3.0; bpy.context.object.data.angle = math.radians(4)
+bpy.ops.object.light_add(type='AREA', location=(0, -4, 6)); al = bpy.context.object; al.data.energy = 400; al.data.size = 6
+
+notes = [midi(n) for n, _ in MEL]; lo, hi = min(notes), max(notes)
+pm = {}
+for k in sorted(set(notes)):
+    hue = (k - lo) / max(1, hi - lo) * .78
+    pm[k] = colorsys.hsv_to_rgb(hue, .85, .95)
+wood = mat('wood', (.30, .15, .06), .5); red = mat('marble', (.9, .03, .02), .06, 0, 1)
+floor = mat('floor', (.05, .04, .08), .35)
+
+# bar positions: staircase along +x going down; spacing grows with the hop time
+G = 9.8; MR = .17; BT = .09; BW = .32
+xs, zs = [0.0], [0.0]
+for i in range(1, len(MEL)):
+    T = MEL[i - 1][1] * Q
+    xs.append(xs[-1] + .45 + .55 * T); zs.append(zs[-1] - .22)
+bars = []
+for i, (n, q) in enumerate(MEL):
+    k = notes[i]; L = .95 - (k - lo) / max(1, hi - lo) * .35
+    m = mat('b%d' % i, pm[k], .18, .6, .6, emit=True)
+    bpy.ops.mesh.primitive_cube_add(location=(xs[i], 0, zs[i]))
+    o = bpy.context.object; o.scale = (BW / 2, L / 2, BT / 2)
+    bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .025; o.modifiers[-1].segments = 3
+    o.data.materials.append(m)
+    # two little wooden rails under each bar
+    for yy in (-L * .32, L * .32):
+        bpy.ops.mesh.primitive_cube_add(location=(xs[i], yy, zs[i] - BT / 2 - .05), scale=(BW * .55, .035, .05))
+        bpy.context.object.data.materials.append(wood)
+    bars.append((o, m))
+# floor far below
+
+# marble path: hop i lands on bar i at times[i]; before bar 0 it falls in from above-left
+def pos_at(tt):
+    if tt <= times[0]:
+        T = times[0]; dt = times[0] - tt
+        return (xs[0] - .5 * dt / T * 1.0, zs[0] + BT / 2 + MR + .5 * G * dt * dt + .2 * dt)
+    for i in range(len(MEL)):
+        t0 = times[i]; t1 = times[i + 1] if i + 1 < len(MEL) else None
+        if t1 is None or tt < t1:
+            if t1 is None:   # last note: hop off forward and drop out of shot
+                dt = tt - t0; return (xs[i] + 1.2 * dt, zs[i] + BT / 2 + MR + 3.2 * dt - .5 * G * dt * dt)
+            T = t1 - t0; dt = tt - t0
+            dz = zs[i + 1] - zs[i]; vz = (dz + .5 * G * T * T) / T
+            return (xs[i] + (xs[i + 1] - xs[i]) * dt / T, zs[i] + BT / 2 + MR + vz * dt - .5 * G * dt * dt)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=MR, segments=48, ring_count=24); mb = bpy.context.object
+bpy.ops.object.shade_smooth(); mb.data.materials.append(red)
+for f in range(1, NF + 1):
+    tt = (f - 1) / FPS; x, z = pos_at(tt)
+    mb.location = (x, 0, z); mb.keyframe_insert('location', frame=f)
+    mb.rotation_euler = (0, tt * 9, 0); mb.keyframe_insert('rotation_euler', frame=f)
+    # squash on contact frames
+    near = min(abs(tt - ti) for ti in times)
+    s = 1 - .22 * max(0, 1 - near * FPS / 1.5)
+    mb.scale = (1 + (1 - s) * .6, 1 + (1 - s) * .6, s); mb.keyframe_insert('scale', frame=f)
+# bar hit: dip + glow
+for i, (o, m) in enumerate(bars):
+    fh = times[i] * FPS + 1; em = m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    for df, dz, e in ((-1, 0, .35), (0, -.07, 7), (2, .02, 3.5), (5, 0, 1.2), (12, 0, .35)):
+        f = int(round(fh + df))
+        o.location.z = zs[i] + dz; o.keyframe_insert('location', index=2, frame=f)
+        em.default_value = e; em.keyframe_insert('default_value', frame=f)
+
+# camera: follows the smoothed marble from front-left, slight downward look
+bpy.ops.object.empty_add(); tgt = bpy.context.object
+bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam; cam.data.lens = 30
+c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+P = [pos_at((f - 1) / FPS) for f in range(1, NF + 1)]
+for f in range(1, NF + 1):
+    a = [P[j] for j in range(max(0, f - 1 - 10), min(NF, f - 1 + 11))]
+    mx = sum(p[0] for p in a) / len(a); mz = sum(min(p[1], zs[min(len(zs) - 1, i0)] + 1.2) for i0, p in enumerate(a)) / len(a)
+    bz = sum(p[1] for p in a) / len(a)
+    tgt.location = (mx + .3, 0, bz - .2); tgt.keyframe_insert('location', frame=f)
+    cam.location = (mx - .5, -2.5, bz + 1.25); cam.keyframe_insert('location', frame=f)
+
+F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', NF)); STEP = int(os.environ.get('STEP', 1))
+for f in range(F0, F1 + 1, STEP):
+    sc.frame_set(f); sc.render.filepath = OUT + 'f%04d.png' % f
+    bpy.ops.render.render(write_still=True)
+print('rendered NF', NF)
