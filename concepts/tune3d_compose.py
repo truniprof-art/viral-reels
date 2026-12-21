@@ -15,6 +15,7 @@ W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
 def txt(d, y, s, size, fill=(255, 255, 255), stroke=10):
     f = font(size); w = d.textlength(s, font=f)
+    while w > W - 60 and size > 30: size -= 4; f = font(size); w = d.textlength(s, font=f)
     d.text(((W - w) / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0))
 def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.25)).enhance(1.08)
 n = 0
