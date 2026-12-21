@@ -1,6 +1,6 @@
 # Compose exp_hole reels from hole3d.py frames + sim.json: question from frame 0, block counter, per-block
 # verdict (FLUSH / STUCK +x cm) when it settles, own synth thuds at the real landing frames, honest end card.
-# usage: SRC=/tmp/hole/ NEXTL='NEXT: a new hole shape' python3 hole3d_compose.py OUT.mp4
+# usage: SRC=/tmp/hole/ NEXTL='NEXT: a new hole shape' SUBL='a new hole every round' python3 hole3d_compose.py OUT.mp4
 import os, sys, json, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 SRC = os.environ.get('SRC', '/tmp/hole/'); WK = SRC + 'comp/'; os.makedirs(WK, exist_ok=True)
@@ -61,7 +61,7 @@ else:
 txt(d, 880, 'Did you call it?', 64, stroke=9)
 txt(d, 1080, NEXTL, 64)
 txt(d, 1300, 'FOLLOW @CRUSH.MULTIPLY', 68, fill=(255, 215, 60))
-txt(d, 1400, 'a new hole every round', 54, stroke=7)
+txt(d, 1400, os.environ.get('SUBL', 'a new hole every round'), 54, stroke=7)
 for i in range(int(2.8 * FPS)): last.save(WK + 'c%04d.png' % n); n += 1
 TOT = n / FPS
 

@@ -73,6 +73,10 @@ if SHAPE == 'plus':   # Ep187: plus-shaped hole (5 cells, none pre-filled); the 
     PRE = []; EMPTY = [(1, 1), (1, 0), (0, 1), (2, 1), (1, 2)]
     for (i, j) in ((0, 0), (2, 0), (0, 2), (2, 2)):
         x, y = cell(i, j); box((x, y, -DEPTH / 2), SLOT, SLOT, DEPTH, wood)
+elif SHAPE == 'L':   # Ep189: L-shaped hole (5 cells along two edges, none pre-filled); the other 4 cells are solid deck
+    PRE = []; EMPTY = [(0, 2), (0, 1), (0, 0), (1, 0), (2, 0)]
+    for (i, j) in ((1, 1), (2, 1), (1, 2), (2, 2)):
+        x, y = cell(i, j); box((x, y, -DEPTH / 2), SLOT, SLOT, DEPTH, wood)
 else:
     PRE = [(0, 0), (2, 0), (1, 1), (0, 2)]
     EMPTY = [(1, 0), (0, 1), (2, 1), (1, 2), (2, 2)]
