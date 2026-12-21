@@ -2,7 +2,7 @@
 # A square hole in a wooden deck, 3x3 cells, 4 cells already filled. 5 coloured blocks drop one every 1.5 s
 # (aim = the empty cells; offsets/rotations from a fixed SEED, set BEFORE the run). Real Bullet physics.
 # Rule fixed before the run: CLOSED if, at the last frame, every block's top is <= deck top + 4 cm; else JAMMED.
-# usage: MODE=sim|render SEED=21 python3 hole3d.py OUTDIR   (env RX RY SAMPLES)
+# usage: MODE=sim|render SHAPE=square|plus SEED=21 python3 hole3d.py OUTDIR   (env RX RY SAMPLES)
 import bpy, math, sys, os, json, random
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/hole/'
 os.makedirs(OUT, exist_ok=True)
@@ -68,8 +68,14 @@ box((0, 0, -DEPTH - .05), HOLE + .2, HOLE + .2, .1, dark)
 bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -T - .001)); bpy.context.object.data.materials.append(mat('gr', (.2, .14, .08), .9))
 
 def cell(i, j): return ((i - 1) * SLOT, (j - 1) * SLOT)
-PRE = [(0, 0), (2, 0), (1, 1), (0, 2)]
-EMPTY = [(1, 0), (0, 1), (2, 1), (1, 2), (2, 2)]
+SHAPE = os.environ.get('SHAPE', 'square')
+if SHAPE == 'plus':   # Ep187: plus-shaped hole (5 cells, none pre-filled); the 4 corner cells are solid wooden deck
+    PRE = []; EMPTY = [(1, 1), (1, 0), (0, 1), (2, 1), (1, 2)]
+    for (i, j) in ((0, 0), (2, 0), (0, 2), (2, 2)):
+        x, y = cell(i, j); box((x, y, -DEPTH / 2), SLOT, SLOT, DEPTH, wood)
+else:
+    PRE = [(0, 0), (2, 0), (1, 1), (0, 2)]
+    EMPTY = [(1, 0), (0, 1), (2, 1), (1, 2), (2, 2)]
 for (i, j) in PRE:
     x, y = cell(i, j); box((x, y, -DEPTH + C / 2 + .001), C, C, C, pale, passive=False, bevel=.03)
 blocks = []; plan = []

@@ -13,7 +13,9 @@ FRAMES = sorted(int(f[1:5]) for f in os.listdir(SRC) if f.startswith('f') and f.
 LAND, SETTLE = [], []
 for k in range(NB):
     lf = next(f for f in range(REL[k], len(TOPS)) if TOPS[f][k] < .75 and TOPS[f - 1][k] - TOPS[f][k] < .01)
-    LAND.append(lf); SETTLE.append(min(len(TOPS) - 1, lf + 14))
+    # settle = first frame from which the block's top stays within 1 cm of its final value (was land+14: a slow slide showed STUCK)
+    st = next(f for f in range(lf, len(TOPS)) if all(abs(TOPS[g][k] - TOPS[-1][k]) < .01 for g in range(f, len(TOPS))))
+    LAND.append(lf); SETTLE.append(max(st, min(len(TOPS) - 1, lf + 8)))
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
