@@ -147,6 +147,66 @@ for f in range(1, NF + 1):
     tgt.location = (mx + .3, 0, bz - .2); tgt.keyframe_insert('location', frame=f)
     cam.location = (mx - .5, -2.5, bz + 1.25); cam.keyframe_insert('location', frame=f)
 
+# LOOK=pro: a real place instead of floating bars on a flat purple background — plaster wall, wooden brackets,
+# warm fairy lights out of focus, soft studio lights that follow the shot, depth of field, motion blur, AgX tone.
+if os.environ.get('LOOK') == 'pro':
+    import random as _r; R = _r.Random(5)
+    sc.view_settings.view_transform = 'AgX'
+    try: sc.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception: pass
+    sc.view_settings.exposure = .25
+    sc.cycles.max_bounces = 6; sc.cycles.use_adaptive_sampling = True
+    sc.cycles.sample_clamp_indirect = 4
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4
+    for l in list(nt.links): nt.links.remove(l)
+    bg.inputs[0].default_value = (.10, .13, .22, 1); bg.inputs[1].default_value = .5
+    for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
+    def area(loc, e, size, col):
+        bpy.ops.object.light_add(type='AREA', location=loc); a = bpy.context.object
+        a.data.energy = e; a.data.size = size; a.data.color = col; a.parent = tgt
+        c2 = a.constraints.new('TRACK_TO'); c2.target = tgt; c2.track_axis = 'TRACK_NEGATIVE_Z'; c2.up_axis = 'UP_Y'
+    area((-2.2, -1.6, 2.6), 130, 1.2, (1, .86, .68)); area((2.6, -1.2, 1.2), 45, 1.6, (.62, .78, 1))
+    WY = 1.15
+    wall = mat('wall', (.045, .10, .115), .8); wn = wall.node_tree
+    nz = wn.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 7; nz.inputs['Detail'].default_value = 8
+    bp = wn.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .05
+    tcw = wn.nodes.new('ShaderNodeTexCoord'); wn.links.new(tcw.outputs['Object'], nz.inputs['Vector'])
+    wn.links.new(nz.outputs[0], bp.inputs['Height']); wn.links.new(bp.outputs[0], wn.nodes['Principled BSDF'].inputs['Normal'])
+    bpy.ops.mesh.primitive_cube_add(location=(xs[-1] / 2, WY + .1, zs[-1] / 2)); o = bpy.context.object
+    o.scale = (xs[-1], .1, 12); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.data.materials.append(wall)
+    # wood grain
+    wd = wood.node_tree; wv = wd.nodes.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 6; wv.inputs['Detail'].default_value = 6
+    mpw = wd.nodes.new('ShaderNodeMapping'); mpw.inputs['Scale'].default_value = (9, .8, 9); tcx = wd.nodes.new('ShaderNodeTexCoord')
+    rw = wd.nodes.new('ShaderNodeValToRGB'); rw.color_ramp.elements[0].position = .35; rw.color_ramp.elements[1].position = .65
+    rw.color_ramp.elements[0].color = (.16, .065, .02, 1); rw.color_ramp.elements[1].color = (.42, .21, .08, 1)
+    wd.links.new(tcx.outputs['Object'], mpw.inputs[0]); wd.links.new(mpw.outputs[0], wv.inputs['Vector'])
+    wd.links.new(wv.outputs[0], rw.inputs[0]); wd.links.new(rw.outputs[0], wd.nodes['Principled BSDF'].inputs['Base Color'])
+    for i in range(len(xs)):   # every bar sits on a wooden bracket fixed to the wall
+        bpy.ops.mesh.primitive_cube_add(location=(xs[i], (WY - .42) / 2, zs[i] - .20)); o = bpy.context.object
+        o.scale = (.05, (WY + .42) / 2, .055); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .012; o.modifiers[-1].segments = 3
+        o.data.materials.append(wood)
+    for _, m in bars:   # painted-metal bars, no constant self-glow (glow only when hit)
+        b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .24; b.inputs['Metallic'].default_value = .35
+        ac = m.node_tree.animation_data.action
+        fcs = [fc for la in ac.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves] if hasattr(ac, 'layers') else ac.fcurves
+        for fc in fcs:
+            for kp in fc.keyframe_points: kp.co[1] = max(0, (kp.co[1] - .35) * .22)
+            fc.update()
+    lm = []
+    for cc in ((1, .62, .22), (1, .30, .16), (1, .80, .45)):
+        q_ = mat('fl', cc); b = q_.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*cc, 1); b.inputs['Emission Strength'].default_value = 22; lm.append(q_)
+    slope = zs[-1] / xs[-1]
+    for row in (1.5, .55, -1.0, -2.0):   # fairy-light strings following the staircase on the wall
+        x = -3.0
+        while x < xs[-1] + 4:
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.028, segments=12, ring_count=8,
+                location=(x, WY - .06, slope * x + row + .16 * math.sin(x * 2.1 + row * 3)))
+            bpy.context.object.data.materials.append(lm[R.randrange(3)]); x += .34
+    cam.data.dof.use_dof = True; cam.data.dof.focus_object = mb; cam.data.dof.aperture_fstop = .9
+    red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.75, .012, .012, 1)
+
 F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', NF)); STEP = int(os.environ.get('STEP', 1))
 for f in range(F0, F1 + 1, STEP):
     sc.frame_set(f); sc.render.filepath = OUT + 'f%04d.png' % f
