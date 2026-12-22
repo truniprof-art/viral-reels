@@ -84,3 +84,4 @@ One row per experiment. Filled at 15:47 (idea, lever, hypothesis) and at 23:00 (
 - 2026-12-22 15:47 exp_chairs #2 = Ep195 (IG 18125023628586345): BOARD=2 (5 diamond pegs), SEED 32, first LOOK=pro chairs reel → OUT: orange + green (landed on red/blue) + yellow (wedged between pegs). Numbers unreadable. Next: #3 at 23:47 (new board).
 
 - 2026-12-22 09:47 exp_tune #5 = Ep193 (IG 18081591785771768): O Christmas Tree (German folk, PD), 31 notes, 11.7 s. Numbers unreadable. Next: #6 at 19:47 (final before 12-25 re-decision).
+- 2026-12-22 19:47 exp_tune #6 = Ep196 (IG 18151731727577708): Joy to the World (Mason 1839, PD), 22 notes, LOOK=pro, 9.4 s. Numbers unreadable. exp_tune 6/6 — re-decide by 12-25 (D84).

@@ -32,6 +32,10 @@ TUNES = {
  # Twinkle Twinkle Little Star — French melody 'Ah! vous dirai-je, maman' (1761, public domain), four phrases
  'twinkle': [('C4',1),('C4',1),('G4',1),('G4',1),('A4',1),('A4',1),('G4',2),('F4',1),('F4',1),('E4',1),('E4',1),('D4',1),('D4',1),('C4',2),
              ('G4',1),('G4',1),('F4',1),('F4',1),('E4',1),('E4',1),('D4',2),('G4',1),('G4',1),('F4',1),('F4',1),('E4',1),('E4',1),('D4',2)],
+ # Joy to the World — music attributed to G. F. Handel, arranged by Lowell Mason, 1839 (public domain), first three lines
+ 'joy': [('D5',1),('C#5',.75),('B4',.25),('A4',1.5),('G4',.5),('F#4',1),('E4',1),('D4',1.5),
+         ('A4',.5),('B4',1.5),('B4',.5),('C#5',1.5),('C#5',.5),('D5',2.5),
+         ('D5',.5),('D5',.5),('C#5',.5),('B4',.5),('A4',.5),('A4',.75),('G4',.25),('F#4',1)],
 }
 TUNE = os.environ.get('TUNE', 'jingle'); MEL = TUNES[TUNE]
 SEMI = {'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
