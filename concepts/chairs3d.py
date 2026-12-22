@@ -72,6 +72,11 @@ for u in HU:   # pits
 box(-WD / 2 - .08, (BOTV + TOPV) / 2, .25, .16, TOPV - BOTV, .5, rail)
 box(WD / 2 + .08, (BOTV + TOPV) / 2, .25, .16, TOPV - BOTV, .5, rail)
 box(0, BOTV - .08, .25, WD + .32, .16, .5, rail)
+BOARD = int(os.environ.get('BOARD', 1))
+if BOARD == 2:   # round 2 board: 5 diamond pegs (45-degree square posts) in the lane, fixed before the run
+    rail_m = rail
+    for (pu, pv) in [(-1.2, 1.0), (0, 1.0), (1.2, 1.0), (-.6, -.6), (.6, -.6)]:
+        box(pu, pv, .2, .34, .34, .4, rail_m, bevel=.02, rz=math.radians(45))
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -3.2)); bpy.context.object.data.materials.append(mat('gr', (.55, .30, .40), .9))
 
 blocks = []; plan = []
@@ -84,6 +89,44 @@ for k, u0 in enumerate([-1.8, -.9, 0, .9, 1.8]):
 bpy.ops.object.camera_add(location=(0, -7.6, 4.4)); cam = bpy.context.object; sc.camera = cam; cam.data.lens = 34
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt); tgt.location = world(0, -.3, 0)
 c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+
+if os.environ.get('LOOK') == 'pro':   # D85 recipe ported from tune3d.py: AgX, wood grain, soft area lights, backdrop, warm lights, DOF, motion blur
+    import random as _r; R = _r.Random(7)
+    sc.view_settings.view_transform = 'AgX'
+    try: sc.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception: pass
+    sc.view_settings.exposure = -.6; sc.cycles.max_bounces = 6; sc.cycles.use_adaptive_sampling = True
+    sc.cycles.sample_clamp_indirect = 4; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4
+    w.node_tree.nodes['Background'].inputs[0].default_value = (.08, .10, .17, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .45
+    for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: o.data.energy = 1.6
+    def area(loc, e, size, col):
+        bpy.ops.object.light_add(type='AREA', location=loc); a = bpy.context.object
+        a.data.energy = e; a.data.size = size; a.data.color = col
+        c2 = a.constraints.new('TRACK_TO'); c2.target = tgt; c2.track_axis = 'TRACK_NEGATIVE_Z'; c2.up_axis = 'UP_Y'
+    area((-4.5, -4.0, 6.5), 900, 3.0, (1, .86, .68)); area((5.0, -2.0, 3.5), 300, 3.0, (.62, .78, 1)); area((0, 6, 6), 600, 4, (1, .7, .5))
+    wd = wood.node_tree; wv = wd.nodes.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 6; wv.inputs['Detail'].default_value = 6
+    mpw = wd.nodes.new('ShaderNodeMapping'); mpw.inputs['Scale'].default_value = (.8, 9, 9); tcx = wd.nodes.new('ShaderNodeTexCoord')
+    rr = wd.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position = .35; rr.color_ramp.elements[1].position = .65
+    rr.color_ramp.elements[0].color = (.16, .065, .02, 1); rr.color_ramp.elements[1].color = (.45, .23, .09, 1)
+    wd.links.new(tcx.outputs['Generated'], mpw.inputs[0]); wd.links.new(mpw.outputs[0], wv.inputs['Vector'])
+    wd.links.new(wv.outputs[0], rr.inputs[0]); wd.links.new(rr.outputs[0], wd.nodes['Principled BSDF'].inputs['Base Color'])
+    gm = [m for m in bpy.data.materials if m.name.startswith('gr')]
+    for m in gm: m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.05, .06, .09, 1)
+    lm = []
+    for cc in ((1, .62, .22), (1, .30, .16), (1, .80, .45)):
+        q_ = mat('fl', cc); b = q_.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*cc, 1); b.inputs['Emission Strength'].default_value = 20; lm.append(q_)
+    for su in (-WD / 2 - .08, WD / 2 + .08):   # warm bulbs along the top of both side rails
+        vv = BOTV
+        while vv < TOPV:
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.045, segments=12, ring_count=8, location=world(su, vv, .53))
+            bpy.context.object.data.materials.append(lm[R.randrange(3)]); vv += .42
+    for m in bm:   # deeper candy colours under AgX
+        b = m.node_tree.nodes['Principled BSDF']; c0 = b.inputs['Base Color'].default_value
+        b.inputs['Base Color'].default_value = (c0[0] ** 2.2, c0[1] ** 2.2, c0[2] ** 2.2, 1)
+    dark.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.008, .006, .005, 1)
+    rail.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.35, .36, .42, 1)
+    cam.data.dof.use_dof = True; cam.data.dof.focus_object = tgt; cam.data.dof.aperture_fstop = 2.2
 
 bpy.ops.ptcache.bake_all(bake=True)
 if MODE == 'sim':

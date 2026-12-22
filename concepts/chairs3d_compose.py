@@ -40,7 +40,7 @@ for fi in range(SKIP, NF):
         a = shake[fi]; im = im.crop((a, a, W - a, H - a)).resize((W, H))
     d = ImageDraw.Draw(im)
     txt(d, 100, 'MUSICAL CHAIRS', 116, fill=(255, 215, 60), stroke=13)
-    txt(d, 240, '5 blocks · 4 holes · 1 run', 54, stroke=8)
+    txt(d, 240, os.environ.get('SUB2', '5 blocks · 4 holes · 1 run'), 54, stroke=8)
     txt(d, 320, 'PICK A COLOUR — who is left out?', 54, fill=(255, 255, 255), stroke=8)
     inn = sum(1 for k in range(NB) if INF[k] is not None and INF[k] <= fi)
     txt(d, 1470, 'IN A HOLE: %d / 4' % inn, 76, fill=(140, 255, 150), stroke=10)
@@ -54,7 +54,9 @@ last = Image.open(SRC + 'f%04d.png' % NF).convert('RGB').resize((W, H), Image.LA
 last = ImageEnhance.Brightness(last.filter(ImageFilter.GaussianBlur(6))).enhance(.5); d = ImageDraw.Draw(last)
 txt(d, 300, 'OUT:', 110, fill=(255, 90, 80), stroke=13)
 txt(d, 440, ' + '.join(out), 110, fill=(255, 255, 255), stroke=13)
-if len(out) > 1:
+if os.environ.get('OUTL1'):
+    txt(d, 620, os.environ['OUTL1'], 54, stroke=8); txt(d, 700, os.environ.get('OUTL2', ''), 54, stroke=8)
+elif len(out) > 1:
     txt(d, 620, 'stuck on the edge —', 60, stroke=8)
     txt(d, 700, '%d hole%s stayed empty' % (len(out) - 1, 's' if len(out) > 2 else ''), 60, stroke=8)
 txt(d, 860, 'Did your colour make it?', 64, stroke=9)
