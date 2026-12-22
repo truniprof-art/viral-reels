@@ -1,5 +1,5 @@
 ## TOP (council 12-21, D84) — next to build (3D, every slot posts)
-1. [12-22 01:47] exp_ear WRONG NOTE — PD melody on 3D bars, one bar detuned on purpose, answer card. Ref youtube.com/watch?v=f07N-qqsgUg 294,920 (weak).
+1. [done 12-22 01:47 Ep191] exp_ear WRONG NOTE — PD melody on 3D bars, one bar detuned on purpose, answer card. Ref youtube.com/watch?v=f07N-qqsgUg 294,920 (weak).
 2. [12-22 03:47] exp_chairs MUSICAL CHAIRS 3D — 5 blocks / 4 holes on a tilted deck, 'PICK A COLOUR'. Ref SatisfyingShortly youtube.com/shorts/GvrSVQRS3f0 281,840 (vidIQ 12-21).
 3. [12-22 09:47 / 19:47] exp_tune #5–#6 — O Christmas Tree (trad.), Joy to the World (Mason 1839) — last before 12-25.
 4. PIP vs THE BEAST 3D downhill (two gravity-only carts, flip risk) — ref youtube.com/shorts/_Ig7GI0EkWE 17.93M (format-inventor, not verified).

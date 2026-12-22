@@ -61,7 +61,8 @@ w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
 nt = w.node_tree; bg = nt.nodes['Background']
 grad = nt.nodes.new('ShaderNodeTexGradient'); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord')
 ramp = nt.nodes.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].color = (.05, .03, .14, 1); ramp.color_ramp.elements[1].color = (.30, .10, .45, 1)
+BG0 = tuple(float(v) for v in os.environ.get('BG0', '.05,.03,.14').split(',')); BG1 = tuple(float(v) for v in os.environ.get('BG1', '.30,.10,.45').split(','))
+ramp.color_ramp.elements[0].color = (*BG0, 1); ramp.color_ramp.elements[1].color = (*BG1, 1)
 mp.inputs['Rotation'].default_value = (0, math.radians(90), 0)
 nt.links.new(tc.outputs['Window'], mp.inputs[0]); nt.links.new(mp.outputs[0], grad.inputs[0])
 nt.links.new(grad.outputs[0], ramp.inputs[0]); nt.links.new(ramp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
