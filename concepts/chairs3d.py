@@ -77,6 +77,10 @@ if BOARD == 2:   # round 2 board: 5 diamond pegs (45-degree square posts) in the
     rail_m = rail
     for (pu, pv) in [(-1.2, 1.0), (0, 1.0), (1.2, 1.0), (-.6, -.6), (.6, -.6)]:
         box(pu, pv, .2, .34, .34, .4, rail_m, bevel=.02, rz=math.radians(45))
+if BOARD == 3:   # round 3 board: a funnel of two angled steel bars (gap 1.3 m) + one centre splitter post below it, fixed before the run
+    box(-1.35, 1.2, .2, 1.9, .16, .4, rail, bevel=.02, rz=math.radians(-28))
+    box(1.35, 1.2, .2, 1.9, .16, .4, rail, bevel=.02, rz=math.radians(28))
+    box(0, -.5, .2, .34, .34, .4, rail, bevel=.02, rz=math.radians(45))
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, -3.2)); bpy.context.object.data.materials.append(mat('gr', (.55, .30, .40), .9))
 
 blocks = []; plan = []

@@ -1,3 +1,8 @@
+## TOP (council 12-22, D86) — next to build (3D, every slot posts)
+- exp_vote WHICH TUNE IS BEST? — 3 PD melodies on the 3D bars, ~4 s each, big 1/2/3 + year, end card 'comment 1, 2 or 3' (no promise to act on votes). Ref Marble Music 4D youtube.com/watch?v=sRCDN7QCqec 1.6M (vidIQ 12-22). ADOPTED D86.
+- TUG-OF-WAR BRACKET — 8 blocky 3D carts in knockout pulls, 'pick a winner' at frame 0, final = follow reason. Ref youtube.com/shorts/kCNnW0XC7t4 6,788,554 (vidIQ 12-19, not opened directly). Risk: rope physics.
+- JUST MAKE IT BIGGER — banked (ball-smashes-crate = D81 loop Kolya stopped). Ref youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ).
+
 ## TOP (council 12-21, D84) — next to build (3D, every slot posts)
 1. [done 12-22 01:47 Ep191] exp_ear WRONG NOTE — PD melody on 3D bars, one bar detuned on purpose, answer card. Ref youtube.com/watch?v=f07N-qqsgUg 294,920 (weak).
 2. [12-22 03:47] exp_chairs MUSICAL CHAIRS 3D — 5 blocks / 4 holes on a tilted deck, 'PICK A COLOUR'. Ref SatisfyingShortly youtube.com/shorts/GvrSVQRS3f0 281,840 (vidIQ 12-21).
