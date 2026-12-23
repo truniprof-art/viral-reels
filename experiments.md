@@ -92,3 +92,4 @@ One row per experiment. Filled at 15:47 (idea, lever, hypothesis) and at 23:00 (
 - 2026-12-23 01:47 exp_ear #4 = Ep199 (IG 18113534663298419): Für Elise (1810, PD), 35 notes, own ear look (burgundy wall, gold marble, no fairy lights), wrong note #16 B→A# (seed). Numbers unreadable. Next: #5 (final) at 12:47.
 
 - 2026-12-23 03:47 exp_vote #1 = Ep200: WHICH CAROL IS BEST? (Hark 1840 / O Come All Ye Faithful c.1751 / God Rest Ye 18th c., all PD), 3 scenes with own wall + marble + timbre. Numbers unreadable (Windsor paused). Next: #2 at 09:47 (new trio).
+- 2026-12-23 09:47 exp_vote #2 = Ep201: WHICH CLASSIC IS BEST? (Grieg Mountain King 1875 / Mozart Kleine Nachtmusik 1787 / Offenbach Can-Can 1858, all PD), new walls + marbles. Numbers unreadable (Windsor paused). Next: #3 at 15:47 (new trio).
