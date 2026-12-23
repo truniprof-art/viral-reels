@@ -93,3 +93,4 @@ One row per experiment. Filled at 15:47 (idea, lever, hypothesis) and at 23:00 (
 
 - 2026-12-23 03:47 exp_vote #1 = Ep200: WHICH CAROL IS BEST? (Hark 1840 / O Come All Ye Faithful c.1751 / God Rest Ye 18th c., all PD), 3 scenes with own wall + marble + timbre. Numbers unreadable (Windsor paused). Next: #2 at 09:47 (new trio).
 - 2026-12-23 09:47 exp_vote #2 = Ep201: WHICH CLASSIC IS BEST? (Grieg Mountain King 1875 / Mozart Kleine Nachtmusik 1787 / Offenbach Can-Can 1858, all PD), new walls + marbles. Numbers unreadable (Windsor paused). Next: #3 at 15:47 (new trio).
+- 2026-12-23 12:47 exp_ear #5 (FINAL, D86 cap) = Ep202 (IG 18153052516574348): Greensleeves (English trad., 16th c., PD), 37 notes, ear look, seed 202612231247 → #14 A→G#. Numbers unreadable (Windsor paused). exp_ear 5/5 — no more ear reels; verdict at council.

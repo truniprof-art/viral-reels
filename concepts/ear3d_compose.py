@@ -43,7 +43,7 @@ txt(d, 830, TITLE + ' · ' + CREDIT, 40, stroke=6)
 txt(d, 960, 'Did you hear it?', 66, stroke=9)
 txt(d, 1120, NEXTL, 60)
 txt(d, 1300, 'FOLLOW @CRUSH.MULTIPLY', 68, fill=(255, 215, 60))
-txt(d, 1400, 'to test your ear again', 54, stroke=7)
+txt(d, 1400, os.environ.get('FOLLOWL', 'to test your ear again'), 54, stroke=7)
 for i in range(int(3.2 * FPS)): last.save(WK + 'c%04d.png' % n); n += 1
 TOT = n / FPS
 
