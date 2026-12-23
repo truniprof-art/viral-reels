@@ -37,6 +37,11 @@ TUNES = {
          ('A4',.5),('B4',1.5),('B4',.5),('C#5',1.5),('C#5',.5),('D5',2.5),
          ('D5',.5),('D5',.5),('C#5',.5),('B4',.5),('A4',.5),('A4',.75),('G4',.25),('F#4',1)],
  # Ode to Joy — Ludwig van Beethoven, Symphony No. 9 (1824, public domain), main theme, two phrases (in D)
+ # Für Elise — Ludwig van Beethoven, Bagatelle WoO 59 (1810, public domain), opening theme (eighth = .5)
+ 'elise': [('E5',.5),('D#5',.5),('E5',.5),('D#5',.5),('E5',.5),('B4',.5),('D5',.5),('C5',.5),('A4',1.5),
+           ('C4',.5),('E4',.5),('A4',.5),('B4',1.5),('E4',.5),('G#4',.5),('B4',.5),('C5',1.5),
+           ('E4',.5),('E5',.5),('D#5',.5),('E5',.5),('D#5',.5),('E5',.5),('B4',.5),('D5',.5),('C5',.5),('A4',1.5),
+           ('C4',.5),('E4',.5),('A4',.5),('B4',1.5),('E4',.5),('C5',.5),('B4',.5),('A4',2)],
  'ode': [('F#4',1),('F#4',1),('G4',1),('A4',1),('A4',1),('G4',1),('F#4',1),('E4',1),('D4',1),('D4',1),('E4',1),('F#4',1),('F#4',1.5),('E4',.5),('E4',2),
          ('F#4',1),('F#4',1),('G4',1),('A4',1),('A4',1),('G4',1),('F#4',1),('E4',1),('D4',1),('D4',1),('E4',1),('F#4',1),('E4',1.5),('D4',.5),('D4',2)],
 }
@@ -177,7 +182,7 @@ if os.environ.get('LOOK') == 'pro':
         c2 = a.constraints.new('TRACK_TO'); c2.target = tgt; c2.track_axis = 'TRACK_NEGATIVE_Z'; c2.up_axis = 'UP_Y'
     area((-2.2, -1.6, 2.6), 130, 1.2, (1, .86, .68)); area((2.6, -1.2, 1.2), 45, 1.6, (.62, .78, 1))
     WY = 1.15
-    wall = mat('wall', (.045, .10, .115), .8); wn = wall.node_tree
+    wall = mat('wall', tuple(float(v) for v in os.environ.get('WALL', '.045,.10,.115').split(',')), .8); wn = wall.node_tree
     nz = wn.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 7; nz.inputs['Detail'].default_value = 8
     bp = wn.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .05
     tcw = wn.nodes.new('ShaderNodeTexCoord'); wn.links.new(tcw.outputs['Object'], nz.inputs['Vector'])
@@ -208,14 +213,15 @@ if os.environ.get('LOOK') == 'pro':
         q_ = mat('fl', cc); b = q_.node_tree.nodes['Principled BSDF']
         b.inputs['Emission Color'].default_value = (*cc, 1); b.inputs['Emission Strength'].default_value = 22; lm.append(q_)
     slope = zs[-1] / xs[-1]
-    for row in (1.5, .55, -1.0, -2.0):   # fairy-light strings following the staircase on the wall
+    for row in ((1.5, .55, -1.0, -2.0) if os.environ.get('FAIRY', '1') == '1' else ()):   # fairy-light strings following the staircase on the wall
         x = -3.0
         while x < xs[-1] + 4:
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.028, segments=12, ring_count=8,
                 location=(x, WY - .06, slope * x + row + .16 * math.sin(x * 2.1 + row * 3)))
             bpy.context.object.data.materials.append(lm[R.randrange(3)]); x += .34
     cam.data.dof.use_dof = True; cam.data.dof.focus_object = mb; cam.data.dof.aperture_fstop = .9
-    red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.75, .012, .012, 1)
+    red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*(float(v) for v in os.environ.get('MCOL', '.75,.012,.012').split(',')), 1)
+    if os.environ.get('MMETAL'): red.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = float(os.environ['MMETAL'])
 
 F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', NF)); STEP = int(os.environ.get('STEP', 1))
 for f in range(F0, F1 + 1, STEP):
