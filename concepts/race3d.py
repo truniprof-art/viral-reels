@@ -74,18 +74,38 @@ for i in range(16):                                                             
 bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 0, -5)); bpy.context.object.data.materials.append(mat('gr', (.05, .06, .09), .9))
 
 R = .32; shapes = []; plan = []
+SET = int(os.environ.get('SET', 1))
 for k in range(NL):
     du = random.uniform(-.03, .03); u = LU[k] + du
-    if k == 0:   # BALL
+    if SET == 1 and k == 0:   # BALL
         bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=48, ring_count=24, location=world(u, STARTV, R + .003))
         o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(bm[k]); rb(o, 'SPHERE', False)
-    elif k == 1:   # WHEEL: solid cylinder lying across its lane (axis = world X)
+    elif SET == 1 and k == 1:   # WHEEL: solid cylinder lying across its lane (axis = world X)
         bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=.55, vertices=48, location=world(u, STARTV, R + .003))
         o = bpy.context.object; o.rotation_euler = (0, math.radians(90), 0); bpy.ops.object.shade_smooth()
         o.data.materials.append(bm[k]); rb(o, 'CYLINDER', False)
-    elif k == 2:   # HEX prism, flat face down
+    elif SET == 1 and k == 2:   # HEX prism, flat face down
         bpy.ops.mesh.primitive_cylinder_add(radius=R, depth=.55, vertices=6, location=world(u, STARTV, R + .02))
         o = bpy.context.object; o.rotation_mode = 'YXZ'; o.rotation_euler = (TILT + math.radians(30), math.radians(90), 0)
+        o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
+    elif SET == 2:   # SET 2 (Ep206): 1 EGG, 2 OCTAGON, 3 PENTAGON, 4 TRIANGLE (prisms built flat face down)
+        if k == 0:   # EGG: ellipsoid, long axis down the lane -> tumbles end over end
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=40, ring_count=20, location=world(u, STARTV, R + .01))
+            o = bpy.context.object; o.scale = (R, 1.4 * R, R); o.rotation_euler = (TILT, 0, 0); bpy.ops.object.shade_smooth()
+            bpy.ops.object.transform_apply(scale=True, rotation=False, location=False)
+        else:
+            import bmesh
+            n = {1: 8, 2: 5, 3: 3}[k]; Rn = {8: .33, 5: .36, 3: .42}[n]; me = bpy.data.meshes.new('poly%d' % n); bm_ = bmesh.new()
+            ring = []
+            for xx in (-.275, .275):
+                ring.append([bm_.verts.new((xx, Rn * math.cos(math.radians(-90 - 180 / n + j * 360 / n)), Rn * math.sin(math.radians(-90 - 180 / n + j * 360 / n)))) for j in range(n)])
+            bm_.faces.new(ring[0][::-1]); bm_.faces.new(ring[1])
+            for j in range(n): bm_.faces.new((ring[0][j], ring[0][(j + 1) % n], ring[1][(j + 1) % n], ring[1][j]))
+            bm_.normal_update(); bm_.to_mesh(me); bm_.free()
+            o = bpy.data.objects.new('poly%d' % n, me); sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+            o.location = world(u, STARTV, Rn * math.cos(math.pi / n) + .004); o.rotation_euler = (TILT, 0, 0)
+            bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
+            bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .02; o.modifiers[-1].segments = 2
         o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
     else:   # BOX
         s = .56

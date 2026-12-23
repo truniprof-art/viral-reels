@@ -44,7 +44,7 @@ def frame(fi, freeze=False):
         x, y = S[fi][k]
         if 0 < x < 1 and .12 < y < .95 and not (FIN[k] is not None and fi > FIN[k] + 10):
             txt(d, int(y * H) - 150, '%d' % (k + 1), 60, fill=CRGB[k], stroke=8, x=int(x * W))
-    if not freeze: txt(d, 1540, 'SLOW MOTION 0.5x', 42, fill=(230, 230, 230), stroke=6)
+    if not freeze and fi >= RS: txt(d, 1540, 'SLOW MOTION 0.5x', 42, fill=(230, 230, 230), stroke=6)
     fresh = [k for k in range(4) if FIN[k] is not None and 0 <= fi - FIN[k] < 30]
     if freeze:
         txt(d, 1380, 'PHOTO FINISH', 92, fill=(255, 255, 255), stroke=12)
@@ -52,14 +52,17 @@ def frame(fi, freeze=False):
         k = fresh[-1]; txt(d, 1400, '%s %s' % (ORD[place[k]], NAMES[k]), 96, fill=CRGB[k], stroke=12)
     chips(d, fi)
     return im
+RS = int(os.environ.get('RS', SKIP))   # v2 (Ep206): real speed (every 2nd sim frame) until RS, then 0.5x slow motion
+SEQ = list(range(SKIP, RS, 2)) + list(range(RS, LAST))
 n = 0; fins = []
-FZ = int(os.environ.get('FREEZE', FIN[order[1]]))   # freeze when 2nd place crosses (close finish)
-for fi in range(SKIP, LAST):
+FZP = int(os.environ.get('FZP', 0))   # freeze on the closest pair: places FZP and FZP+1
+FZ = int(os.environ.get('FREEZE', FIN[order[FZP + 1]]))   # freeze when the later of that pair crosses
+for fi in SEQ:
     frame(fi).save(WK + 'c%04d.png' % n); n += 1
     if fi == FZ:
-        gap = (FIN[order[1]] - FIN[order[0]]) / SFPS
+        gap = (FIN[order[FZP + 1]] - FIN[order[FZP]]) / SFPS
         im = frame(fi, freeze=True); d = ImageDraw.Draw(im)
-        txt(d, 1490, '%s by %.2f s' % (NAMES[order[0]], gap), 60, fill=(255, 240, 120), stroke=8)
+        txt(d, 1490, '%s beats %s by %.2f s' % (NAMES[order[FZP]], NAMES[order[FZP + 1]], gap), 60, fill=(255, 240, 120), stroke=8)
         fins.append(n / FPS)
         for i in range(int(1.2 * FPS)): im.save(WK + 'c%04d.png' % n); n += 1
 live_n = n
@@ -83,7 +86,7 @@ def add(t, s):
     i = at(t); a[i:i + len(s)] += s[:max(0, len(a) - i)]
 # map composed frames back to sim frames for the rumble envelope
 smap = []
-for fi in range(SKIP, LAST):
+for fi in SEQ:
     smap.append(fi)
     if fi == FZ: smap += [None] * int(1.2 * FPS)
 sp = [np.mean([abs(P[min(f + 1, len(P) - 1)][k][1] - P[f][k][1]) for k in range(4)]) * SFPS if f is not None else 0 for f in smap]
@@ -94,8 +97,8 @@ env = np.convolve(env, np.ones(3000) / 3000, 'same'); a += .35 * nz * env
 def ding(t, f0, amp=.4):
     kk = np.arange(int(.8 * SR)) / SR; add(t, amp * sum(np.sin(2 * np.pi * f0 * m * kk) / m for m in (1, 2, 3)) * np.exp(-kk * 5))
 for k in range(4):   # finish dings (higher = better place)
-    if FIN[k] is not None and FIN[k] >= SKIP and FIN[k] in smap:
-        idx = smap.index(FIN[k]); ding(idx / FPS, [880, 660, 523, 440][place[k]])
+    if FIN[k] is not None and FIN[k] >= SKIP and min(smap, key=lambda f: abs(f - FIN[k]) if f is not None else 1e9) is not None:
+        idx = min((i for i, f in enumerate(smap) if f is not None), key=lambda i: abs(smap[i] - FIN[k])); ding(idx / FPS, [880, 660, 523, 440][place[k]])
 for t in fins:   # camera-shutter click on the photo finish
     kk = np.arange(int(.12 * SR)) / SR; add(t, .6 * rng.standard_normal(len(kk)) * np.exp(-kk * 60))
 e0 = live_n / FPS; kk = np.arange(at(2.5)) / SR

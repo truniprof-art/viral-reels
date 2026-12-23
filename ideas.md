@@ -1,3 +1,8 @@
+## TOP (2026-12-24 council D87)
+- JELLY SEASON (exp_jelly, starts 12-24 09:47): 4 named jelly blobs with eyes (Blender soft body / cloth pressure) wobbling down stairs from frame 0; narrow-gap squash gag; season points table. Ref: MIKAN 'Soft Marble Race' youtube.com/watch?v=wFTxmRWl0oc 21.71M (vidIQ; long-form).
+- SINGING SPIRAL (banked, scene fatigue): marbles spiral inward, each post hit = next note of a PD melody, PICK A COLOUR. Ref SatisfyingShortly 3UVS5s9z8M0 982,070 (vidIQ).
+- MUSICAL ROAD (banked, weak ref): car over road grooves, too slow/too fast/right speed → PD tune lands. Ref youtube.com/shorts/beGiU1EpGKI 159,556 (vidIQ).
+
 ## TOP (council 12-22, D86) — next to build (3D, every slot posts)
 - exp_vote WHICH TUNE IS BEST? — 3 PD melodies on the 3D bars, ~4 s each, big 1/2/3 + year, end card 'comment 1, 2 or 3' (no promise to act on votes). Ref Marble Music 4D youtube.com/watch?v=sRCDN7QCqec 1.6M (vidIQ 12-22). ADOPTED D86.
 - TUG-OF-WAR BRACKET — 8 blocky 3D carts in knockout pulls, 'pick a winner' at frame 0, final = follow reason. Ref youtube.com/shorts/kCNnW0XC7t4 6,788,554 (vidIQ 12-19, not opened directly). Risk: rope physics.
