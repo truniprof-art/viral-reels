@@ -11,7 +11,9 @@ MODE = os.environ.get('MODE', 'sim'); MATCH = int(os.environ.get('MATCH', 1))
 RX, RY = int(os.environ.get('RX', 540)), int(os.environ.get('RY', 960)); SAMPLES = int(os.environ.get('SAMPLES', 6))
 FPS = 24; G = 9.81; MUS, MUK = .9, .6; RAMP = 1.5; LINE = 2.5; T0 = float(os.environ.get('T0', .30))
 # match cards: name, mass kg, max engine pull N, body colour, body size (len, wid, hgt), wheel radius
-MATCHES = {1: [('BRICK', 2400, 7000, (.62, .16, .08), (2.6, 1.5, 1.1), .42), ('ROCKET', 700, 25000, (.06, .30, .95), (2.2, 1.3, .55), .34)]}
+MATCHES = {1: [('BRICK', 2400, 7000, (.62, .16, .08), (2.6, 1.5, 1.1), .42), ('ROCKET', 700, 25000, (.06, .30, .95), (2.2, 1.3, .55), .34)],
+           2: [('OX', 3200, 12000, (.08, .50, .14), (2.8, 1.6, 1.2), .46), ('DOZER', 1850, 16000, (.95, .62, .04), (2.4, 1.4, .6), .38)]}
+LCOL = {1: [(.95, .10, .06), (.08, .40, 1.0)], 2: [(.10, .75, .15), (1.0, .65, .02)]}
 CARTS = MATCHES[MATCH]
 
 def physics():
@@ -68,7 +70,7 @@ def slab(x, y, z, sx, sy, sz, m, parent=None):
     bpy.ops.mesh.primitive_cube_add(location=(x, y, z)); o = bpy.context.object; o.scale = (sx / 2, sy / 2, sz / 2); o.data.materials.append(m)
     if parent: o.parent = parent
     return o
-LC = [(.95, .10, .06), (.08, .40, 1.0)]
+LC = LCOL[MATCH]
 slab(0, 0, .005, .12, 5, .01, mat('white', (.95, .95, .95), .5))
 for k, sx in ((0, -LINE), (1, LINE)): slab(sx, 0, .006, .22, 6, .012, mat('line%d' % k, LC[k], .4, emit=.6))
 
