@@ -113,6 +113,31 @@ for k in range(NL):
             bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
             bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .02; o.modifiers[-1].segments = 2
         o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
+    elif SET == 4:   # SET 4 (Ep208): 1 CAPSULE (pill across the lane), 2 DICE (rounded cube), 3 CONE (on its side), 4 DONUT (lying flat)
+        if k == 0:
+            bpy.ops.mesh.primitive_cylinder_add(radius=.28, depth=.36, vertices=48, location=(0, 0, 0)); c1 = bpy.context.object
+            parts = [c1]
+            for zz in (-.18, .18):
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=.28, segments=48, ring_count=24, location=(0, 0, zz)); parts.append(bpy.context.object)
+            bpy.ops.object.select_all(action='DESELECT')
+            for ob in parts: ob.select_set(True)
+            bpy.context.view_layer.objects.active = c1; bpy.ops.object.join(); o = bpy.context.object
+            o.location = world(u, STARTV, .28 + .003); o.rotation_euler = (0, math.radians(90), 0); bpy.ops.object.shade_smooth()
+            o.data.materials.append(bm[k]); rb(o, 'CAPSULE', False)
+        elif k == 1:
+            s = .56
+            bpy.ops.mesh.primitive_cube_add(location=world(u, STARTV, s / 2 + .003)); o = bpy.context.object
+            o.scale = (s / 2,) * 3; o.rotation_euler = (TILT, 0, 0)
+            bpy.ops.object.modifier_add(type='BEVEL'); o.modifiers[-1].width = .11 / (s / 2); o.modifiers[-1].segments = 4
+            bpy.ops.object.shade_smooth(); o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False); o.rigid_body.mesh_source = 'FINAL'
+        elif k == 2:
+            bpy.ops.mesh.primitive_cone_add(radius1=.32, radius2=0, depth=.72, vertices=48, location=world(u, STARTV, .34))
+            o = bpy.context.object; o.rotation_euler = (0, math.radians(90), 0); bpy.ops.object.shade_smooth()
+            o.data.materials.append(bm[k]); rb(o, 'CONE', False)
+        else:
+            bpy.ops.mesh.primitive_torus_add(major_radius=.30, minor_radius=.11, major_segments=48, minor_segments=16, location=world(u, STARTV, .11 + .004))
+            o = bpy.context.object; o.rotation_euler = (TILT, 0, 0); bpy.ops.object.shade_smooth()
+            o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
     else:   # BOX
         s = .56
         bpy.ops.mesh.primitive_cube_add(location=world(u, STARTV, s / 2 + .003)); o = bpy.context.object
@@ -184,7 +209,9 @@ if MODE == 'sim':
     print('FINISH FRAMES', fin, 'final', res[-1])
 else:
     F0 = int(os.environ.get('F0', 1)); F1 = int(os.environ.get('F1', NF))
+    RSK = int(os.environ.get('RSKIP', 0))   # skip odd frames below RSKIP (the composer plays every 2nd frame there)
     for f in range(F0, F1 + 1):
+        if f < RSK and (f - 1) % 2: continue
         sc.frame_set(f); sc.render.filepath = OUT + 'f%04d.png' % f
         bpy.ops.render.render(write_still=True)
     print('RENDERDONE')
