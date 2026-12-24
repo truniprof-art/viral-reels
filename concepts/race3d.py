@@ -138,6 +138,32 @@ for k in range(NL):
             bpy.ops.mesh.primitive_torus_add(major_radius=.30, minor_radius=.11, major_segments=48, minor_segments=16, location=world(u, STARTV, .11 + .004))
             o = bpy.context.object; o.rotation_euler = (TILT, 0, 0); bpy.ops.object.shade_smooth()
             o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
+    elif SET == 5:   # SET 5 (Ep211): 1 LEMON (ellipsoid, long axis across the lane), 2 DOME (half ball, flat side down), 3 COIN (thin disc on its edge), 4 GEM (20-face icosahedron)
+        if k == 0:
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=40, ring_count=20, location=world(u, STARTV, .27 + .01))
+            o = bpy.context.object; o.scale = (.42, .27, .27); bpy.ops.object.shade_smooth()
+            bpy.ops.object.transform_apply(scale=True, rotation=False, location=False); o.rotation_euler = (TILT, 0, 0)
+            o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
+        elif k == 1:
+            import bmesh
+            me = bpy.data.meshes.new('dome'); bm_ = bmesh.new()
+            bmesh.ops.create_uvsphere(bm_, u_segments=40, v_segments=20, radius=.38)
+            bmesh.ops.delete(bm_, geom=[v for v in bm_.verts if v.co.z < -1e-4], context='VERTS')
+            bmesh.ops.contextual_create(bm_, geom=[e for e in bm_.edges if e.is_boundary])
+            bm_.normal_update(); bm_.to_mesh(me); bm_.free()
+            o = bpy.data.objects.new('dome', me); sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+            bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
+            bpy.ops.object.origin_set(type='ORIGIN_CENTER_OF_VOLUME')   # honest centre of mass (3/8 r above the flat face)
+            o.location = world(u, STARTV, .38 * 3 / 8 + .004); o.rotation_euler = (TILT, 0, 0); bpy.ops.object.shade_smooth()
+            o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
+        elif k == 2:
+            bpy.ops.mesh.primitive_cylinder_add(radius=.38, depth=.12, vertices=64, location=world(u, STARTV, .38 + .003))
+            o = bpy.context.object; o.rotation_euler = (0, math.radians(90), 0); bpy.ops.object.shade_smooth()
+            o.data.materials.append(bm[k]); rb(o, 'CYLINDER', False)
+        else:
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.36, location=world(u, STARTV, .36 + .01))
+            o = bpy.context.object; o.rotation_euler = (TILT, 0, 0)
+            o.data.materials.append(bm[k]); rb(o, 'CONVEX_HULL', False)
     else:   # BOX
         s = .56
         bpy.ops.mesh.primitive_cube_add(location=world(u, STARTV, s / 2 + .003)); o = bpy.context.object
