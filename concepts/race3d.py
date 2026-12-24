@@ -77,7 +77,13 @@ R = .32; shapes = []; plan = []
 SET = int(os.environ.get('SET', 1))
 for k in range(NL):
     du = random.uniform(-.03, .03); u = LU[k] + du
-    if SET == 1 and k == 0:   # BALL
+    if SET == 3:   # SET 3 (Ep207): four SOLID balls — 1 TINY (r .18), 2 BIG (r .45), 3 HEAVY (mass 20, steel look), 4 LIGHT (mass 1)
+        rr_ = {0: .18, 1: .45, 2: R, 3: R}[k]; ms_ = {0: 5.0, 1: 5.0, 2: 20.0, 3: 1.0}[k]
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=rr_, segments=48, ring_count=24, location=world(u, STARTV, rr_ + .003))
+        o = bpy.context.object; bpy.ops.object.shade_smooth()
+        if k == 2: bm[k] = mat('steel', (.55, .56, .6), .18, metal=1.0)
+        o.data.materials.append(bm[k]); rb(o, 'SPHERE', False, mass=ms_)
+    elif SET == 1 and k == 0:   # BALL
         bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=48, ring_count=24, location=world(u, STARTV, R + .003))
         o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(bm[k]); rb(o, 'SPHERE', False)
     elif SET == 1 and k == 1:   # WHEEL: solid cylinder lying across its lane (axis = world X)
@@ -159,9 +165,9 @@ cam.data.lens = float(os.environ.get('LENS', 22)); sm = None
 for fr in range(1, NF + 1):
     vv = VS[fr - 1]; centre = .5 * (max(vv) + min(vv)); spread = max(vv) - min(vv)
     sm = centre if sm is None else sm + .25 * (centre - sm)
-    dist = 5.2 + .45 * spread
+    dist = float(os.environ.get('CAMD', 5.2)) + .45 * spread
     cv = sm - dist; lift = max(0.0, (BOTV - .8) - cv); cv = max(cv, BOTV - .8)   # never behind the stop wall: rise instead
-    cam.location = world(float(os.environ.get('CAMU', 1.6)), cv, 2.3 + .15 * spread + .7 * lift); cam.keyframe_insert('location', frame=fr)
+    cam.location = world(float(os.environ.get('CAMU', 1.6)), cv, float(os.environ.get('CAMH', 2.3)) + .15 * spread + .7 * lift); cam.keyframe_insert('location', frame=fr)
     tgt.location = world(0, sm - .4, .2); tgt.keyframe_insert('location', frame=fr)
 if MODE == 'sim':
     from bpy_extras.object_utils import world_to_camera_view

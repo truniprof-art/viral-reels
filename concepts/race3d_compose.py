@@ -16,6 +16,8 @@ NEXTL = os.environ.get('NEXTL', 'NEXT RACE: new shapes, same slope')
 order = sorted(range(4), key=lambda k: FIN[k] if FIN[k] is not None else 1e9)
 place = {k: i for i, k in enumerate(order)}
 ORD = ['1st', '2nd', '3rd', '4th']
+TIE = os.environ.get('TIE')   # Ep207: all shapes cross on the same sim frame -> no places, 'DEAD HEAT' text
+if TIE: ORD = ['TIE'] * 4
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
@@ -37,8 +39,8 @@ def chips(d, fi, final=False):
             d.text((x + (sz - w) / 2, y + 85), s, font=f, fill=(255, 240, 120) if place[k] == 0 else (255, 255, 255), stroke_width=6, stroke_fill=(0, 0, 0))
 def frame(fi, freeze=False):
     im = look(Image.open(SRC + 'f%04d.png' % (fi + 1)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
-    txt(d, 90, 'WHICH SHAPE WINS?', 112, fill=(255, 215, 60), stroke=13)
-    txt(d, 230, 'same slope · same weight · nobody pushes', 50, stroke=8)
+    txt(d, 90, os.environ.get('HEAD', 'WHICH SHAPE WINS?'), 112, fill=(255, 215, 60), stroke=13)
+    txt(d, 230, os.environ.get('SUBH', 'same slope · same weight · nobody pushes'), 50, stroke=8)
     txt(d, 305, 'PICK ONE: 1, 2, 3 or 4', 62, fill=(140, 230, 255), stroke=9)
     for k in range(4):   # name tags that follow the shapes
         x, y = S[fi][k]
@@ -49,7 +51,9 @@ def frame(fi, freeze=False):
     if freeze:
         txt(d, 1380, 'PHOTO FINISH', 92, fill=(255, 255, 255), stroke=12)
     elif fresh:
-        k = fresh[-1]; txt(d, 1400, '%s %s' % (ORD[place[k]], NAMES[k]), 96, fill=CRGB[k], stroke=12)
+        k = fresh[-1]
+        if TIE: txt(d, 1400, 'DEAD HEAT!', 110, fill=(255, 240, 120), stroke=12)
+        else: txt(d, 1400, '%s %s' % (ORD[place[k]], NAMES[k]), 96, fill=CRGB[k], stroke=12)
     chips(d, fi)
     return im
 RS = int(os.environ.get('RS', SKIP))   # v2 (Ep206): real speed (every 2nd sim frame) until RS, then 0.5x slow motion
@@ -62,7 +66,7 @@ for fi in SEQ:
     if fi == FZ:
         gap = (FIN[order[FZP + 1]] - FIN[order[FZP]]) / SFPS
         im = frame(fi, freeze=True); d = ImageDraw.Draw(im)
-        txt(d, 1490, '%s beats %s by %.2f s' % (NAMES[order[FZP]], NAMES[order[FZP + 1]], gap), 60, fill=(255, 240, 120), stroke=8)
+        txt(d, 1490, TIE if TIE else '%s beats %s by %.2f s' % (NAMES[order[FZP]], NAMES[order[FZP + 1]], gap), 60, fill=(255, 240, 120), stroke=8)
         fins.append(n / FPS)
         for i in range(int(1.2 * FPS)): im.save(WK + 'c%04d.png' % n); n += 1
 live_n = n
@@ -70,7 +74,7 @@ last = Image.open(SRC + 'f%04d.png' % LAST).convert('RGB').resize((W, H), Image.
 last = ImageEnhance.Brightness(last.filter(ImageFilter.GaussianBlur(7))).enhance(.45); d = ImageDraw.Draw(last)
 txt(d, 170, 'RESULT', 90, fill=(255, 215, 60), stroke=12)
 for i, k in enumerate(order):
-    txt(d, 300 + i * 110, '%s  %s  (%.2f s)' % (ORD[i], NAMES[k], FIN[k] / SFPS), 78, fill=CRGB[k], stroke=10)
+    txt(d, 300 + i * 110, '%s  %s  (%.2f s)' % (ORD[i], NAMES[k], float(os.environ.get('TT', FIN[k] / SFPS))), 78, fill=CRGB[k], stroke=10)
 for i, s in enumerate(WHY): txt(d, 790 + i * 70, s, 44, stroke=7)
 txt(d, 1050, 'Did your pick win?', 64, stroke=9)
 txt(d, 1160, NEXTL, 54, stroke=8)
