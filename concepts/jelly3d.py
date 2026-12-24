@@ -41,7 +41,7 @@ def mat(name, col, rough=.5, coat=0.0, metal=0.0, sss=0.0, emit=0.0):
     if emit:
         b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
     return m
-stepm = [mat('st0', (.92, .80, .62), .45), mat('st1', (.85, .55, .62), .45)]   # alternating cream / rose steps
+stepm = [mat('st0', (.92, .80, .62), .45), mat('st1', (.85, .55, .62), .45)] if os.environ.get('COURSE','1') == '1' else [mat('st0', (.55, .88, .78), .45), mat('st1', (.70, .55, .92), .45)]   # alternating cream / rose steps
 wallm = mat('wall', (.20, .17, .32), .6); trim = mat('trim', (.95, .93, .90), .35)
 gold = mat('gold', (.9, .62, .15), .25, metal=1.0)
 w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
@@ -67,17 +67,30 @@ Y0 = 7.0; ZTOP = 4.0
 # chute (30°) feeding the stairs, already rolling at frame 0
 CL = 3.4; CA = math.radians(28)
 box((0, Y0 + CL / 2 * math.cos(CA), ZTOP + CL / 2 * math.sin(CA) - .15), (WD, CL, .3), stepm[1], rot=(CA, 0, 0))
-for i in range(NS):
-    yc = Y0 - (i + .5) * TREAD; zc = ZTOP - i * RISE
-    box((0, yc, zc - .5), (WD, TREAD + .02, 1.0), stepm[i % 2], rot=(TT, 0, 0))
-    box((0, yc - TREAD / 2 + .01, zc - .02), (WD, .05, .05), trim, rot=(TT, 0, 0), phys=False)   # white nosing
+COURSE = int(os.environ.get('COURSE', 1))
+if COURSE == 1:
+    for i in range(NS):
+        yc = Y0 - (i + .5) * TREAD; zc = ZTOP - i * RISE
+        box((0, yc, zc - .5), (WD, TREAD + .02, 1.0), stepm[i % 2], rot=(TT, 0, 0))
+        box((0, yc - TREAD / 2 + .01, zc - .02), (WD, .05, .05), trim, rot=(TT, 0, 0), phys=False)   # white nosing
+else:   # COURSE 2: one 26.6° ramp with staggered gold pins (pinball rows) instead of stairs
+    RA = math.atan2(NS * RISE, NS * TREAD); RL = math.hypot(NS * RISE, NS * TREAD)
+    box((0, Y0 - NS * TREAD / 2 + .3 * math.sin(RA), ZTOP - NS * RISE / 2 - .3 * math.cos(RA)), (WD, RL, .6), stepm[0], rot=(RA, 0, 0))
+    def zr(y): return ZTOP - (Y0 - y) * math.tan(RA)
+    rows = [(-.8, .8), (-1.1, 0, 1.1), (-.8, .8), (-1.1, 0, 1.1)]
+    for j, xs_ in enumerate(rows):
+        y = Y0 - 1.4 - j * 1.6
+        for x in xs_:
+            bpy.ops.mesh.primitive_cylinder_add(radius=.18, depth=1.0, vertices=24, location=(x, y, zr(y) + .45))
+            o = bpy.context.object; o.data.materials.append(gold if j % 2 == 0 else stepm[1]); rb(o, True, shape='CYLINDER', rest=.8)
+            bpy.ops.object.select_all(action='DESELECT')
 FL = ZTOP - NS * RISE   # floor height after the last step
 FA = math.radians(float(os.environ.get("FA", 9))); FY0 = Y0 - NS * TREAD; FY1 = FY0 - 7.5
 def zfl(y): return FL - (FY0 - y) * math.tan(FA)
 box((0, (FY0 + FY1) / 2, zfl((FY0 + FY1) / 2) - .3), (WD + 6, FY0 - FY1, .6), stepm[0], rot=(FA, 0, 0))
 # side walls along chute + stairs + floor
 for sx in (-1, 1):
-    box((sx * (WD / 2 + .1), (Y0 + CL + FY0 - 2.5) / 2, ZTOP - .6), (.2, Y0 + CL - FY0 + 2.5, 5.6), wallm)
+    box((sx * (WD / 2 + .1), (Y0 + CL + FY0 - 2.5) / 2, ZTOP - .6 if COURSE == 1 else ZTOP - 1.8), (.2, Y0 + CL - FY0 + 2.5, 5.6 if COURSE == 1 else 8.0), wallm)   # course 2: walls reach below the floor (no gap under them)
 # funnel to ONE gap (width GAP) — only one blob fits through at a time
 GY0, GY1 = FY0 - 2.0, FY0 - 4.2
 for sx in (-1, 1):
@@ -152,7 +165,12 @@ for k in range(4):
 sm = None
 OX, OY, OZ = float(os.environ.get('OX', .5)), float(os.environ.get('OY', -4.6)), float(os.environ.get('OZ', 2.9))
 for fr in range(1, NF + 1):
-    pts = PS[fr - 1]; cx = sum(p[0] for p in pts) / 4; cy = sum(p[1] for p in pts) / 4; cz = sum(p[2] for p in pts) / 4
+    pts = PS[fr - 1]
+    if COURSE != 1:   # course 2: follow only the jellies still racing (finished ones may fly off past the stop wall)
+        live = [p for p in pts if p[1] > FINY - .2]
+        pts = live if live else (prev_pts if 'prev_pts' in dir() else pts)
+        prev_pts = pts
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts); cz = sum(p[2] for p in pts) / len(pts)
     cy = max(cy, FINY - .3)
     c = (cx * .4, cy, cz)
     sm = c if sm is None else tuple(a + .18 * (b - a) for a, b in zip(sm, c))
