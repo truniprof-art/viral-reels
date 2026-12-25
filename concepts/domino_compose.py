@@ -39,10 +39,10 @@ endc = Image.open('%s/f%04d.jpg' % (SRC, LAST)).convert('RGB').resize((W, H), Im
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
 txt(d, 360, 'IT WORKED' if ok else 'IT STOPPED', 130, fill=(120, 255, 140) if ok else (255, 120, 80), stroke=13)
 txt(d, 520, '%s to %s in %.1f s' % (hs(SL[0]['h']), hs(SL[-1]['h']), land[GIANT] / FPS if ok else 0), 68, stroke=9)
-txt(d, 640, 'a falling domino can tip one ~1.5x its size', 46, stroke=7)
+txt(d, 640, E('WHYL', 'a falling domino can tip one ~1.5x its size'), 46, stroke=7)
 txt(d, 860, E('NEXTL', 'NEXT: each one 1.5x bigger. Will it hold?'), 56, fill=(140, 230, 255), stroke=8)
 txt(d, 1020, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11)
-txt(d, 1130, 'to see if the chain survives', 54, stroke=7)
+txt(d, 1130, E('FOLL', 'to see if the chain survives'), 54, stroke=7)
 for i in range(int(2.8 * FPS)): endc.save(WK + 'c%04d.png' % n); n += 1
 TOT = n / FPS
 SR = 44100; a = np.zeros(int(TOT * SR) + SR); rng = np.random.default_rng(5)

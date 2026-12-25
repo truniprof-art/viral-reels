@@ -1206,3 +1206,8 @@ Follow @crush.multiply — next: each domino 1.5× bigger. Will the chain hold?
 Follow @crush.multiply — next: 1.4× per domino. Can it reach a 5.7 m giant?
 
 #dominoes #chainreaction #physics #blender3d #satisfying"
+2026-12-25 22:28,exp_giant,18105304691456995,,,domino14,"Episode 221 — Third try at the domino giant. Every domino is 1.4x bigger than the one before: 13 of them, from 10 cm up to a 5.7 m giant. Last time 1.5x died at domino 2 and 1.45x died at domino 8. Simulated in MuJoCo (rigid bodies, same density for every slab), rendered in Blender, shown exactly as it ran. Which ratio would you try next?
+
+Follow @crush.multiply — next: 14 dominoes at 1.4x. Can it drop a 7.9 m giant?
+
+#dominoes #chainreaction #physics #simulation #satisfying"
