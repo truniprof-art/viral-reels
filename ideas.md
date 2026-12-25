@@ -1,10 +1,10 @@
 ## TOP (council 12-24, D88)
-- PIP TRIES AGAIN (exp_pip from 12-25 12:47): one small jelly character fails one obstacle (squash gag), retries with ONE visible upgrade (bigger bounce, longer run-up, a ramp), real sim each try, 'attempt #n next'. Ref youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ, not first-hand).
+- [CLOSED D89, Kolya] PIP TRIES AGAIN (exp_pip from 12-25 12:47): one small jelly character fails one obstacle (squash gag), retries with ONE visible upgrade (bigger bounce, longer run-up, a ramp), real sim each try, 'attempt #n next'. Ref youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ, not first-hand).
 - TUG MISMATCH (banked, needs a real twist): a 20x size gap pull. Ref Brick Experiment Channel '120 vs 2600 grams Lego tug-of-war' youtube.com/shorts/kCNnW0XC7t4 6,788,554 (vidIQ, 2026-03-07).
 - GAUNTLET (banked, close to Survival veto): walkers vs ever-harder obstacles. Ref youtube.com/shorts/G9lwMQAURa0 5,190,198 (vidIQ, 11-07).
 
 ## TOP (2026-12-24 council D87)
-- JELLY SEASON (exp_jelly, starts 12-24 09:47): 4 named jelly blobs with eyes (Blender soft body / cloth pressure) wobbling down stairs from frame 0; narrow-gap squash gag; season points table. Ref: MIKAN 'Soft Marble Race' youtube.com/watch?v=wFTxmRWl0oc 21.71M (vidIQ; long-form).
+- [CLOSED D89, Kolya] JELLY SEASON (exp_jelly, starts 12-24 09:47): 4 named jelly blobs with eyes (Blender soft body / cloth pressure) wobbling down stairs from frame 0; narrow-gap squash gag; season points table. Ref: MIKAN 'Soft Marble Race' youtube.com/watch?v=wFTxmRWl0oc 21.71M (vidIQ; long-form).
 - SINGING SPIRAL (banked, scene fatigue): marbles spiral inward, each post hit = next note of a PD melody, PICK A COLOUR. Ref SatisfyingShortly 3UVS5s9z8M0 982,070 (vidIQ).
 - MUSICAL ROAD (banked, weak ref): car over road grooves, too slow/too fast/right speed → PD tune lands. Ref youtube.com/shorts/beGiU1EpGKI 159,556 (vidIQ).
 
