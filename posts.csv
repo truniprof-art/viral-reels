@@ -1201,4 +1201,8 @@ Follow @crush.multiply — PIP tries again with one new upgrade every attempt.
 
 Follow @crush.multiply — next: each domino 1.5× bigger. Will the chain hold?
 
+#dominoes #chainreaction #physics #blender3d #satisfying"2026-12-25 20:19,exp_giant,18108332720037241,domino3d,,pro,"Episode 220 — We promised the next chain would grow 1.5× per domino, and we'd post it whatever happened. It died at domino 2: the 10 cm slab can't tip the 15 cm one (we also tried 5 other spacings at 1.5× — all stopped at domino 2). So we dropped to 1.45×: it ran 7 dominoes up to a 93 cm slab, then the 1.35 m one held. Real rigid-body physics (MuJoCo), rendered in Blender, real speed, no replay. Where do you think the real limit sits — 1.38×? 1.42×?
+
+Follow @crush.multiply — next: 1.4× per domino. Can it reach a 5.7 m giant?
+
 #dominoes #chainreaction #physics #blender3d #satisfying"
