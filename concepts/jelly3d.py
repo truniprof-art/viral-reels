@@ -41,7 +41,7 @@ def mat(name, col, rough=.5, coat=0.0, metal=0.0, sss=0.0, emit=0.0):
     if emit:
         b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = emit
     return m
-_SC = {'1': ((.92, .80, .62), (.85, .55, .62)), '2': ((.55, .88, .78), (.70, .55, .92)), '3': ((.98, .72, .55), (.50, .72, .98))}[os.environ.get('COURSE', '1')]
+_SC = {'1': ((.92, .80, .62), (.85, .55, .62)), '2': ((.55, .88, .78), (.70, .55, .92)), '3': ((.98, .72, .55), (.50, .72, .98)), '4': ((.62, .80, .98), (.98, .62, .80))}[os.environ.get('COURSE', '1')]
 stepm = [mat('st0', _SC[0], .45), mat('st1', _SC[1], .45)]   # alternating cream / rose steps
 wallm = mat('wall', (.20, .17, .32), .6); trim = mat('trim', (.95, .93, .90), .35)
 gold = mat('gold', (.9, .62, .15), .25, metal=1.0)
@@ -85,6 +85,13 @@ else:   # COURSE 2: one 26.6° ramp with staggered gold pins (pinball rows) inst
             sx = 1 if j % 2 == 0 else -1; y = Y0 - 1.6 - j * 2.2
             xc = sx * (WD / 2 - DL * math.cos(DYAW) / 2)
             box((xc, y, zr(y) + .1), (DL, .22, 1.3), gold if j % 2 == 0 else stepm[1], rot=(0, 0, sx * DYAW), rest=.8)
+    if COURSE == 4:   # COURSE 4: JUMPS — 3 round humps across the whole ramp (half-buried logs) that launch the jellies
+        HR = float(os.environ.get('HR', .32)); HB = float(os.environ.get('HB', .12))
+        for j in range(3):
+            y = Y0 - 1.6 - j * 2.3
+            bpy.ops.mesh.primitive_cylinder_add(radius=HR, depth=WD, vertices=40, location=(0, y, zr(y) + HB), rotation=(0, math.pi / 2, 0))
+            o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(gold if j % 2 == 0 else stepm[1]); rb(o, True, shape='CYLINDER', rest=.8)
+            bpy.ops.object.select_all(action='DESELECT')
     for j, xs_ in enumerate(rows):
         y = Y0 - 1.4 - j * 1.6
         for x in xs_:

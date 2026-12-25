@@ -12,7 +12,13 @@ RACE = os.environ.get('RACE', '1')
 CRGB = [(255, 60, 70), (255, 165, 20), (70, 225, 90), (60, 140, 255)]
 PTS = [3, 2, 1]   # points rule fixed before the run: 1st 3, 2nd 2, 3rd 1, 4th / stuck 0
 SEASON = json.loads(os.environ.get('SEASON', '{}'))   # earlier races' points
-order = sorted([k for k in range(4) if FIN[k] is not None], key=lambda k: FIN[k])
+# sub-frame finish time (linear interpolation across the finish line) — decides photo finishes on the same frame
+FT = {}
+for k in range(4):
+    if FIN[k] is not None and 'finy' in sim and FIN[k] > 0:
+        y0, y1 = P[FIN[k] - 1][k][1], P[FIN[k]][k][1]; FT[k] = FIN[k] + (y0 - sim['finy']) / (y0 - y1)
+    elif FIN[k] is not None: FT[k] = float(FIN[k])
+order = sorted([k for k in range(4) if FIN[k] is not None], key=lambda k: FT[k])
 stuck = [k for k in range(4) if FIN[k] is None]
 pts = {k: (PTS[i] if i < 3 else 0) for i, k in enumerate(order)}
 for k in stuck: pts[k] = 0
@@ -49,7 +55,11 @@ def frame(fi):
         if 0 < x < 1 and .25 < y < .93:
             txt(d, int(y * H) - 175, NAMES[k], 44, fill=CRGB[k], stroke=7, x=int(x * W))
     fresh = [k for k in range(4) if FIN[k] is not None and 0 <= fi - FIN[k] < 30]
-    if fresh:
+    pf = [(a, b) for a, b in zip(order, order[1:]) if FIN[a] == FIN[b] and 0 <= fi - FIN[a] < 36]
+    if pf:
+        a_, b_ = pf[-1]; txt(d, 1420, 'PHOTO FINISH!', 104, fill=(255, 255, 255), stroke=13)
+        txt(d, 1550, '%s beats %s by %.3f s' % (NAMES[a_], NAMES[b_], (FT[b_] - FT[a_]) / FPS), 56, fill=CRGB[a_], stroke=8)
+    elif fresh:
         k = fresh[-1]; txt(d, 1450, '%s IS THROUGH!' % NAMES[k], 92, fill=CRGB[k], stroke=12)
     elif stuck and fi >= JAMF:
         txt(d, 1430, 'JAMMED!', 120, fill=(255, 255, 255), stroke=14)
