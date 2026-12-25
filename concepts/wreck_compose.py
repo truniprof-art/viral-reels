@@ -3,7 +3,7 @@
 import os, sys, json, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 E = os.environ.get; SRC = E('SRC'); S = json.load(open(E('SIM'))); M = json.load(open(SRC + '/meta.json')); OUT = sys.argv[1]
-F0, F1 = int(E('F0', 5)), int(E('F1', 334)); FPS = 24; W, H = 1080, 1920; T0 = F0 / FPS
+F0, F1 = int(E('F0', 5)), int(E('F1', 330)); FPS = 24; W, H = 1080, 1920; T0 = F0 / FPS
 lost = [(t, n) for t, n, _ in S['lost']]; NP = len(S['parts'])
 LAB = dict(bumper_f='FRONT BUMPER', bumper_r='REAR BUMPER', hood='HOOD', door_l='DOOR', door_r='DOOR', lightbar='LIGHTS', tailgate='TAILGATE', fender_fl='FENDER', fender_fr='FENDER', fender_rl='FENDER', fender_rr='FENDER', spare='SPARE WHEEL', stack_l='EXHAUST', stack_r='EXHAUST')
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; font = lambda s: ImageFont.truetype(FB, int(s))

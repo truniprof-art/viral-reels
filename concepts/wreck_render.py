@@ -7,7 +7,7 @@ S = json.load(open(SIM)); FR = S['frames']; NAMES = S['names']; IX = {n: i for i
 E = os.environ.get; NF = min(len(FR), int(E('NF', 330))); rnd = random.Random(4)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = int(E('SAMPLES', 12)); c.use_denoising = True
-c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 10; c.caustics_reflective = c.caustics_refractive = False
+c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 64; c.caustics_reflective = c.caustics_refractive = False
 sc.render.use_persistent_data = True
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Punchy'
