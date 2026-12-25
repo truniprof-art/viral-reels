@@ -1,3 +1,8 @@
+## TOP (council 12-25, D90)
+- [ADOPTED 12-26 01:47] exp_shake WHAT LEVEL DROPS IT? — brick tower / timber frame / stone arch on a 3D shake table, level +1 every 2 s from frame 0, answer at the end. Ref youtube.com/watch?v=_R6E1_T16_g 2.93M (vidIQ, unverified first-hand).
+- TORNADO 3D (banked: exp_tornado is on the closed list; only if Kolya lifts it) — Oddly Engineered 'Flat Truck vs Raised Truck Against a Tornado' youtube.com/shorts/g5wUztS54kA 1,446,889 (vidIQ 12-25; channel +11.1K subs/28 d).
+- exp_giant fix if ever resumed: 1.8 m faceless dummy beside the giant from frame 0, no zoom-out, end on impact; max 1/day.
+
 ## TOP (council 12-24, D88)
 - [CLOSED D89, Kolya] PIP TRIES AGAIN (exp_pip from 12-25 12:47): one small jelly character fails one obstacle (squash gag), retries with ONE visible upgrade (bigger bounce, longer run-up, a ramp), real sim each try, 'attempt #n next'. Ref youtube.com/shorts/lHpkSKrJvq8 82.6M (vidIQ, not first-hand).
 - TUG MISMATCH (banked, needs a real twist): a 20x size gap pull. Ref Brick Experiment Channel '120 vs 2600 grams Lego tug-of-war' youtube.com/shorts/kCNnW0XC7t4 6,788,554 (vidIQ, 2026-03-07).
