@@ -10,10 +10,13 @@ os.makedirs(OUT, exist_ok=True)
 MODE = os.environ.get('MODE', 'sim'); MATCH = int(os.environ.get('MATCH', 1))
 RX, RY = int(os.environ.get('RX', 540)), int(os.environ.get('RY', 960)); SAMPLES = int(os.environ.get('SAMPLES', 6))
 FPS = 24; G = 9.81; MUS, MUK = .9, .6; RAMP = 1.5; LINE = 2.5; T0 = float(os.environ.get('T0', .30))
+SLOW = float(os.environ.get('SLOW', 1))   # SLOW=2: keyframes at 48 sim-fps played at 24 = honest 0.5x slow motion
+KF = FPS * SLOW
 # match cards: name, mass kg, max engine pull N, body colour, body size (len, wid, hgt), wheel radius
 MATCHES = {1: [('BRICK', 2400, 7000, (.62, .16, .08), (2.6, 1.5, 1.1), .42), ('ROCKET', 700, 25000, (.06, .30, .95), (2.2, 1.3, .55), .34)],
-           2: [('OX', 3200, 12000, (.08, .50, .14), (2.8, 1.6, 1.2), .46), ('DOZER', 1850, 16000, (.95, .62, .04), (2.4, 1.4, .6), .38)]}
-LCOL = {1: [(.95, .10, .06), (.08, .40, 1.0)], 2: [(.10, .75, .15), (1.0, .65, .02)]}
+           2: [('OX', 3200, 12000, (.08, .50, .14), (2.8, 1.6, 1.2), .46), ('DOZER', 1850, 16000, (.95, .62, .04), (2.4, 1.4, .6), .38)],
+           3: [('BRICK', 2400, 7000, (.62, .16, .08), (2.6, 1.5, 1.1), .42), ('DOZER', 1850, 16000, (.95, .62, .04), (2.4, 1.4, .6), .38)]}
+LCOL = {1: [(.95, .10, .06), (.08, .40, 1.0)], 2: [(.10, .75, .15), (1.0, .65, .02)], 3: [(.95, .10, .06), (1.0, .65, .02)]}
 CARTS = MATCHES[MATCH]
 
 def physics():
@@ -29,7 +32,7 @@ def physics():
         if abs(x) >= LINE: win = 1 if x > 0 else 0; break
     return rows, win, tslip
 ROWS, WIN, TSLIP = physics()
-TEND = ROWS[-1][0]; NLIVE = int((TEND - T0) * FPS) + 1; NF = NLIVE + 18   # hold 18 frames after the win
+TEND = ROWS[-1][0]; NLIVE = int((TEND - T0) * KF) + 1; NF = NLIVE + 18   # hold 18 frames after the win
 def state(t):
     t = min(max(t, 0), TEND); i = min(int(t * 480), len(ROWS) - 1); return ROWS[i]
 print('WIN', CARTS[WIN][0] if WIN is not None else None, 'T', round(TEND, 3), 'slip', TSLIP, 'maxx', round(max(r[1] for r in ROWS), 3))
@@ -119,13 +122,13 @@ cam.data.dof.use_dof = True; cam.data.dof.focus_object = tgt; cam.data.dof.apert
 # keyframes from the physics rows
 ang = [0.0, 0.0]; pi_ = 0; prev_x = state(T0)[1]; CX = float(os.environ.get('CAMX', 0)); sm = None
 for fr in range(1, NF + 1):
-    t = T0 + (fr - 1) / FPS; tt, x, v, fL, fR, sL, sR = state(t); live = t <= TEND
+    t = T0 + (fr - 1) / KF; tt, x, v, fL, fR, sL, sR = state(t); live = t <= TEND
     SYS.location = (x, 0, 0); SYS.keyframe_insert('location', frame=fr)
     for k in range(2):
         slip = (sL if k == 0 else sR) and live; s = -1 if k == 0 else 1
         wr = wheels[k][0][1]
         spin = (s * 14.0) if slip else 0.0          # spinning wheels turn fast towards the cart's own pull
-        ang[k] += (-(v + spin) / wr) / FPS
+        ang[k] += (-(v + spin) / wr) / KF
         for wo, _ in wheels[k]:
             wo.rotation_euler = (math.pi / 2, ang[k], 0); wo.keyframe_insert('rotation_euler', frame=fr)
         bodies[k].location = (0, 0, (.012 * math.sin(fr * 2.7 + k)) if slip else 0); bodies[k].keyframe_insert('location', frame=fr)
@@ -157,7 +160,7 @@ if MODE == 'sim':
             from mathutils import Vector
             q = world_to_camera_view(sc, cam, Vector((lx, 0, 0 if lx != SYS.matrix_world.translation.x else 1.4))); row.append([round(q.x, 4), round(1 - q.y, 4)])
         scr.append(row)
-    fr_rows = [state(T0 + (fr - 1) / FPS) for fr in range(1, NF + 1)]
+    fr_rows = [state(T0 + (fr - 1) / KF) for fr in range(1, NF + 1)]
     json.dump(dict(scr=scr, x=[r[1] for r in fr_rows], fL=[r[3] for r in fr_rows], fR=[r[4] for r in fr_rows],
                    sL=[r[5] for r in fr_rows], sR=[r[6] for r in fr_rows], win=WIN, tend=TEND, t0=T0, nlive=NLIVE, nf=NF, fps=FPS,
                    tslip=TSLIP, carts=[c_[:3] for c_ in CARTS], line=LINE, maxx=max(r[1] for r in ROWS), minx=min(r[1] for r in ROWS)),
