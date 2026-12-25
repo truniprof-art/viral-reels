@@ -1196,3 +1196,9 @@ Follow @crush.multiply — race 6 is a new course, and the season table updates 
 Follow @crush.multiply — PIP tries again with one new upgrade every attempt.
 
 #physics #3danimation #blender3d #jelly #satisfying"
+
+2026-12-25 16:45,exp_giant,18122847677610886,domino3d,,pro,"Episode 219 — 13 dominoes on a desert slab, each one 1.35× taller than the one before: the first is 10 cm, the last is a 3.7 m giant. Real rigid-body physics (MuJoCo), rendered in Blender, real speed, no replay. Honest note: we tried a few spacings first and some chains stalled halfway; this is the run exactly as the sim played it. Would you have bet on the 10 cm one?
+
+Follow @crush.multiply — next: each domino 1.5× bigger. Will the chain hold?
+
+#dominoes #chainreaction #physics #blender3d #satisfying"
