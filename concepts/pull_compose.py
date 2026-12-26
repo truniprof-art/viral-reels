@@ -6,8 +6,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 E = os.environ.get; SRC = E('SRC', 'fr'); WK = SRC + '/comp/'; os.makedirs(WK, exist_ok=True); OUT = sys.argv[1]
 S = json.load(open(E('SIM', 's22.json'))); P = S['params']; FPS = 24; LAST = int(E('LAST', len(S['frames']) - 1)); FR = S['frames']
 NBK = len(S['blocks']) - 1; PU = S['pulls']; z0 = FR[0][NBK][2]
-LEAN = next(f for f in range(len(FR)) if z0 - FR[f][NBK][2] > .05) / FPS
-KILL = max(k for k, p in enumerate(PU) if p['t'] < LEAN) + 1   # last hit before the gold block started to drop
+LEAN = next((f for f in range(len(FR)) if z0 - FR[f][NBK][2] > .05), None)
+SURV = LEAN is None   # the tower never dropped: honest 'IT SURVIVED' ending
+LEAN = 1e9 if SURV else LEAN / FPS
+KILL = len(PU) if SURV else max(k for k, p in enumerate(PU) if p['t'] < LEAN) + 1   # last hit before the gold block started to drop
 NH = int(E('NPICK', 10))
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
@@ -22,7 +24,7 @@ def out_by(t):
 def frame(f):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
     txt(d, 90, 'WHICH HIT DROPS', 100, fill=(255, 215, 60), stroke=12); txt(d, 210, 'THE TOWER?', 100, fill=(255, 215, 60), stroke=12)
-    txt(d, 330, 'a steel ram knocks out 1 random block every %g s' % P['PERIOD'], 44, stroke=7); txt(d, 392, 'PICK A NUMBER 1-%d' % NH, 54, fill=(140, 230, 255), stroke=8)
+    txt(d, 330, E('RULEL', 'a steel ram knocks out 1 random block every %g s' % P['PERIOD']), 44, stroke=7); txt(d, 392, E('PICKL', 'PICK A NUMBER 1-%d' % NH), 54, fill=(140, 230, 255), stroke=8)
     hits = [k for k, p in enumerate(PU) if p['t'] <= t]
     if t < LEAN or t < LEAN + .4:
         if hits:
@@ -30,6 +32,7 @@ def frame(f):
             txt(d, 1430, 'HIT #%d' % (k + 1), int(130 * pulse), stroke=13)
             txt(d, 1590, 'level %d of %d' % (PU[k]['lv'] + 1, P['LEVELS']), 60, fill=(140, 230, 255), stroke=8)
         else: txt(d, 1450, 'HIT #1 ...', 120, stroke=13)
+        if SURV and t > PU[-1]['t'] + .9: txt(d, 1260, E('SURVL', 'NO BLOCKS LEFT TO HIT'), 76, fill=(120, 255, 140), stroke=11)
         if t >= LEAN: txt(d, 1300, "IT'S GOING...", 90, fill=(255, 120, 80), stroke=11)
     else:
         txt(d, 1420, 'TOWER DOWN!', 120, fill=(120, 255, 140), stroke=13); txt(d, 1570, 'HIT #%d DID IT' % KILL, 100, fill=(120, 255, 140), stroke=12)
@@ -40,7 +43,7 @@ n = 0
 for f in range(LAST + 1): frame(f).save(WK + 'c%04d.png' % n); n += 1
 endc = Image.open('%s/f%04d.jpg' % (SRC, LAST)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
-txt(d, 360, 'HIT #%d' % KILL, 170, fill=(120, 255, 140), stroke=14)
+txt(d, 360, E('ENDBIG', 'HIT #%d' % KILL), 170, fill=(120, 255, 140), stroke=14)
 txt(d, 560, E('WHYL', 'level 10 lost 2 of its 3 blocks'), 52, stroke=7)
 txt(d, 800, E('NEXTL', 'NEXT: a taller tower — more hits or fewer?'), 58, fill=(140, 230, 255), stroke=8)
 txt(d, 980, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11)

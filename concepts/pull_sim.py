@@ -1,7 +1,7 @@
 # exp_pull — WHICH PULL DROPS THE TOWER? Giant loose wooden block tower (levels of 3 blocks, crossed each level, gold block on top).
 # A steel ram (MuJoCo mocap body, kinematic) pushes ONE block out every PERIOD s. Rule fixed before the run: level chosen at random
 # among levels below the top 2 that still have >=2 blocks, block chosen at random among that level's blocks; seed fixed before the run.
-# usage: python3 pull_sim.py OUT.json  (env LEVELS PERIOD PUSHV SEED NPULL)
+# usage: python3 pull_sim.py OUT.json  (env LEVELS PERIOD PUSHV SEED NPULL MAXLV = ram only hits levels 1..MAXLV)
 import mujoco, numpy as np, json, sys, os, math, random
 OUT = sys.argv[1]; E = os.environ.get; FPS = 24
 NLV = int(E('LEVELS', 15)); PERIOD = float(E('PERIOD', 1.25)); PV = float(E('PUSHV', 2.2)); NPULL = int(E('NPULL', 30))
@@ -36,7 +36,7 @@ while t < DUR:
     if endt is not None and t > endt: break
     for _ in range(spf):
         if cur is None and capfall is None and t >= nextp and len(pulls) < NPULL:
-            cand = [i for i in range(NB - 1) if blocks[i]['lv'] < NLV - 2 and intact(i)]
+            cand = [i for i in range(NB - 1) if blocks[i]['lv'] < min(NLV - 2, int(E('MAXLV', 999))) and intact(i)]
             lvl = {}
             for i in cand: lvl.setdefault(blocks[i]['lv'], []).append(i)
             ok = [l for l, v in lvl.items() if len(v) >= 2]
