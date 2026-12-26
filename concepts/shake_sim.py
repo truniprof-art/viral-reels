@@ -10,6 +10,8 @@ TOPZ = .12   # table top height
 B = []; bricks = []
 z = TOPZ
 BUILD = E('BUILD', 'brick')
+def Quaternion_axis(a):   # rotate about world y so the box's +z points along the radial direction at angle a (x-z plane)
+    th = -(a - math.pi / 2); return '%g 0 %g 0' % (math.cos(th / 2), math.sin(th / 2))
 def addbox(pos, half, kind, rho):
     bricks.append(dict(half=half, kind=kind))
     B.append('<body pos="%g %g %g"><freejoint/><geom type="box" size="%g %g %g" density="%g" friction=".55 .01 .001"/></body>' % (*pos, *half, rho))
@@ -27,6 +29,36 @@ if BUILD == 'timber':   # loose timber frame: per floor 4 posts at the corners, 
             ang = fl * 2.1 + rnd.uniform(-.3, .3); cr = .035
             addbox((math.cos(ang) * (SP - .01), math.sin(ang) * (SP - .01), z + cr), (cr, cr, cr), 'crate', 500.)
     NC = 0
+ASSET = []
+if BUILD == 'arch':   # loose stone arch: 2 piers of stacked blocks, NV wedge voussoirs (convex meshes), loose cobbles resting on the extrados
+    NV = int(E('NV', 9)); RI = float(E('RI', .30)); TH = float(E('TH', .08)); DP = .16; ST = 2400.; PC = RI + TH / 2
+    PH = .11; NP = int(E('NPIER', 4))
+    for sx in (-1, 1):
+        zz = z
+        for k in range(NP):
+            addbox((sx * PC + rnd.uniform(-.002, .002), rnd.uniform(-.002, .002), zz + PH / 2), (TH / 2 + .02, DP / 2 + .01, PH / 2), 'stone', ST); zz += PH
+    zs = z + NP * PH
+    for k in range(NV):
+        a0, a1 = math.pi * k / NV, math.pi * (k + 1) / NV
+        V = [(r * math.cos(a), y, zs + r * math.sin(a)) for a in (a0, a1) for r in (RI, RI + TH) for y in (-DP / 2, DP / 2)]
+        cx = sum(v[0] for v in V) / 8; cy = 0; cz = sum(v[2] for v in V) / 8
+        L_ = [(v[0] - cx, v[1] - cy, v[2] - cz) for v in V]
+        ASSET.append('<mesh name="v%d" vertex="%s"/>' % (k, ' '.join('%g' % q for v in L_ for q in v)))
+        bricks.append(dict(half=(TH / 2, DP / 2, TH / 2), kind='vous', verts=L_))
+        B.append('<body pos="%g %g %g"><freejoint/><geom type="mesh" mesh="v%d" density="%g" friction=".6 .01 .001"/></body>' % (cx, cy, cz, k, ST))
+    # loose cobbles (fixed before the run): 2 on each haunch face (k=NV//2-1 and NV//2+1, tilted ~20 deg = slide first), 2 beside the gold block on the flat keystone
+    RO = RI + TH; cr = .018; kh = NV // 2 - 1; amid = math.pi * (kh + .5) / NV; dpl = RO * math.cos(math.pi / NV / 2)
+    cob = []
+    for side in (1, -1):
+        an = amid if side == 1 else math.pi - amid
+        nx, nz = math.cos(an), math.sin(an); tx, tz = -nz, nx
+        for off, yy in ((-.03, -.035), (.02, .04)):
+            cob.append(((dpl + cr + .001) * nx + off * tx, yy, zs + (dpl + cr + .001) * nz + off * tz, Quaternion_axis(an)))
+    for yy in (-.064, .064): cob.append((0, yy, zs + dpl + cr + .001, '1 0 0 0'))
+    for (x_, y_, z_, q) in cob:
+        bricks.append(dict(half=(cr, cr, cr), kind='cobble'))
+        B.append('<body pos="%g %g %g" quat="%s"><freejoint/><geom priority="1" type="box" size="%g %g %g" density="%g" friction="%s .01 .001"/></body>' % (x_, y_, z_, q, cr, cr, cr, ST, E("CMU", ".55")))
+    z = zs + dpl; NC = 0
 for c in range(NC):
     for k in (-1, 0, 1):
         jit = rnd.uniform(-.002, .002)
@@ -35,11 +67,11 @@ for c in range(NC):
         bricks.append(dict(half=half, kind='brick'))
         B.append('<body pos="%g %g %g"><freejoint/><geom type="box" size="%g %g %g" density="%g" friction=".65 .01 .001"/></body>' % (*pos, *half, RHO))
     z += BH
-cap = .06
+cap = .045 if BUILD == 'arch' else .06
 bricks.append(dict(half=(cap, cap, cap), kind='cap'))
 B.append('<body pos="0 0 %g"><freejoint/><geom type="box" size="%g %g %g" density="8000" friction=".65 .01 .001"/></body>' % (z + cap, cap, cap, cap))
 CAPZ0 = z + cap
-xml = ('<mujoco><option timestep=".0005" gravity="0 0 -9.81" cone="elliptic" impratio="5"/><worldbody>'
+xml = ('<mujoco><asset>' + ''.join(ASSET) + '</asset><option timestep=".0005" gravity="0 0 -9.81" cone="elliptic" impratio="5"/><worldbody>'
        '<geom type="plane" size="50 50 .1" friction=".8 .01 .001"/>'
        '<body name="table" pos="0 0 %g"><joint name="tx" type="slide" axis="1 0 0"/><joint name="ty" type="slide" axis="0 1 0"/><geom type="box" size=".9 .9 %g" density="50000" friction=".7 .01 .001"/></body>%s</worldbody></mujoco>') % (TOPZ / 2, TOPZ / 2, ''.join(B))
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)

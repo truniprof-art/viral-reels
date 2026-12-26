@@ -1234,3 +1234,8 @@ Follow @crush.multiply — next build on the same table: a stone arch.
 Follow @crush.multiply — next: a taller tower. Will it take more hits or fewer?
 
 #physics #simulation #satisfying #blocktower #engineering"
+2026-12-26 13:08,exp_shake,17998267844850670,,,,"Episode 226 — A loose stone arch (7 wedge stones on 2 stone footings, 6 smooth pebbles on top, gold block on the keystone) on a shake table. The shaking gets one level stronger every second. Real MuJoCo physics, one plain run on a fresh seed (the setup was tested on two other seeds first). Pebbles slid off at level 3, the arch folded and the gold block fell at level 6 — only ±9 mm of table movement. The brick tower lasted to ±40 mm and the timber frame to ±35 mm. Why do you think the arch gave up so early?
+
+Follow @crush.multiply — next build: a stone pyramid on the same table.
+
+#physics #simulation #satisfying #engineering #stonearch"
