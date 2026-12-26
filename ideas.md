@@ -1,3 +1,10 @@
+## TOP (council 12-26, D91)
+- [ADOPTED 12-27 01:47] exp_bell DOES IT RING THE BELL? 3D chain machine, stage every ~1 s, rings or misses. Ref Joseph's Machines (channel 4.72B, Wikipedia; Short youtube.com/shorts/n6tBr_GeLY8 views unknown).
+- [ADOPTED 12-27 12:47] exp_edge STOP BEFORE THE EDGE? ore cart vs barrier rows + distance meter. Ref MBS Shorts 'Car Brake Test' ~5.8M (Know Your Meme, not first-hand).
+- [ADOPTED as shake #6] CHAMPION ON THE TABLE — record holder vs challenger side by side, champion carries over. Ref Oddly Engineered 'Can Any of These 8 Vehicles Beat TIV 2?' youtube.com/watch?v=-iODi5mRbBY 396,085 (vidIQ, 12-18).
+- TRAIT LABELS (banked): label builds with traits that match their real physics (STUBBORN stone vs FLEXIBLE timber), 'which one are you?'. Ref Mindframe 'Motivation vs Discipline vs Obsession' CpRncwwgxH8 2,221,212 (vidIQ, 11-28). Watch the Survival veto.
+- LAST BUILD STANDING (rejected 12-26: overlaps champion / wrecking-ball loop).
+
 ## TOP (council 12-25, D90)
 - [ADOPTED 12-26 01:47] exp_shake WHAT LEVEL DROPS IT? — brick tower / timber frame / stone arch on a 3D shake table, level +1 every 2 s from frame 0, answer at the end. Ref youtube.com/watch?v=_R6E1_T16_g 2.93M (vidIQ, unverified first-hand).
 - TORNADO 3D (banked: exp_tornado is on the closed list; only if Kolya lifts it) — Oddly Engineered 'Flat Truck vs Raised Truck Against a Tornado' youtube.com/shorts/g5wUztS54kA 1,446,889 (vidIQ 12-25; channel +11.1K subs/28 d).
