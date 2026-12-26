@@ -1244,3 +1244,8 @@ Follow @crush.multiply — next build: a stone pyramid on the same table.
 Follow @crush.multiply — next: the ram only hits the bottom 5 levels.
 
 #physics #simulation #satisfying #blocktower #engineering"
+2026-12-26 20:05,exp_shake,18604475314070124,,,,"Episode 228 — A stepped pyramid of 55 loose stone blocks with a gold block on top, on a shake table. The shaking gets 6 mm stronger every second. One plain MuJoCo physics run on a fresh seed (the setup was tested on other seeds first, where the gold lasted to level 5). This time the single top block rocked off at level 3 (±18 mm) and took the gold with it. So far: stone arch fell at ±9 mm, pyramid ±18, timber frame ±35, brick tower ±40. Why do you think a wide pyramid lost its top so early?
+
+Follow @crush.multiply — next build on the shake table: a tall stone column.
+
+#physics #simulation #satisfying #engineering #shaketable"

@@ -59,6 +59,21 @@ if BUILD == 'arch':   # loose stone arch: 2 piers of stacked blocks, NV wedge vo
         bricks.append(dict(half=(cr, cr, cr), kind='cobble'))
         B.append('<body pos="%g %g %g" quat="%s"><freejoint/><geom priority="1" type="box" size="%g %g %g" density="%g" friction="%s .01 .001"/></body>' % (x_, y_, z_, q, cr, cr, cr, ST, E("CMU", ".55")))
     z = zs + dpl; NC = 0
+if BUILD == 'pyramid':   # loose stepped stone pyramid: layers NL x NL ... 1 x 1 of stone blocks (each layer centred, so every upper block sits on the
+    # cross of 4 below), loose pebbles on the exposed step ledges (lower friction, fixed before the run), gold block on top
+    NL = int(E('NL', 5)); S_ = float(E('PS', .045)); H_ = float(E('PHH', .05)); G_ = .002; ST = 2400.
+    for li, n in enumerate(range(NL, 0, -1)):
+        for ix in range(n):
+            for iy in range(n):
+                x_ = (ix - (n - 1) / 2) * (2 * S_ + G_) + rnd.uniform(-.002, .002); y_ = (iy - (n - 1) / 2) * (2 * S_ + G_) + rnd.uniform(-.002, .002)
+                addbox((x_, y_, z + H_), (S_, S_, H_), 'stone', ST)
+        if n > 1 and li < int(E('PEBL', 3)):   # pebbles on this layer's ledge (outside the next layer's footprint), one per side
+            cr = .015; e_ = (n / 2) * (2 * S_ + G_) - S_ * .55
+            for (px, py) in ((e_, rnd.uniform(-.05, .05)), (-e_, rnd.uniform(-.05, .05)), (rnd.uniform(-.05, .05), e_), (rnd.uniform(-.05, .05), -e_)):
+                bricks.append(dict(half=(cr, cr, cr), kind='cobble'))
+                B.append('<body pos="%g %g %g"><freejoint/><geom priority="1" type="box" size="%g %g %g" density="%g" friction="%s .01 .001"/></body>' % (px, py, z + 2 * H_ + cr + .001, cr, cr, cr, ST, E('CMU', '.45')))
+        z += 2 * H_
+    NC = 0
 for c in range(NC):
     for k in (-1, 0, 1):
         jit = rnd.uniform(-.002, .002)
@@ -67,7 +82,7 @@ for c in range(NC):
         bricks.append(dict(half=half, kind='brick'))
         B.append('<body pos="%g %g %g"><freejoint/><geom type="box" size="%g %g %g" density="%g" friction=".65 .01 .001"/></body>' % (*pos, *half, RHO))
     z += BH
-cap = .045 if BUILD == 'arch' else .06
+cap = .045 if BUILD in ('arch', 'pyramid') else .06
 bricks.append(dict(half=(cap, cap, cap), kind='cap'))
 B.append('<body pos="0 0 %g"><freejoint/><geom type="box" size="%g %g %g" density="8000" friction=".65 .01 .001"/></body>' % (z + cap, cap, cap, cap))
 CAPZ0 = z + cap
