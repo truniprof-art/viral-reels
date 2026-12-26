@@ -1239,3 +1239,8 @@ Follow @crush.multiply — next: a taller tower. Will it take more hits or fewer
 Follow @crush.multiply — next build: a stone pyramid on the same table.
 
 #physics #simulation #satisfying #engineering #stonearch"
+2026-12-26 16:14,exp_pull,18019444040988926,,,,"Episode 227 — A taller tower: 21 levels of loose wooden blocks with a gold block on top. A steel ram knocks out one random block every 0.5 s. Rules and seed were set before one plain MuJoCo physics run (the setup was tested on other seeds first). It took 21 hits; the 15-level tower in Ep 225 went after 4 (that one was hit every 0.8 s). Why do you think the taller tower lasted longer?
+
+Follow @crush.multiply — next: the ram only hits the bottom 5 levels.
+
+#physics #simulation #satisfying #blocktower #engineering"

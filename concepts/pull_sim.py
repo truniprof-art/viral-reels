@@ -26,7 +26,7 @@ NB = len(blocks); OFF = 1   # body 0 world, 1 ram, blocks from 2
 for _ in range(500): mujoco.mj_step(m, d)
 home = [d.xpos[i + 2].copy() for i in range(NB)]
 def bz(i): return float(d.xpos[i + 2][2])
-def intact(i): return np.linalg.norm(d.xpos[i + 2] - home[i]) < .12
+def intact(i): return np.linalg.norm(d.xpos[i + 2] - home[i]) < float(E('INTACT', .12))
 pulls = []; frames = []; ram = []; t = 0.; capfall = None; spf = int(round(1 / FPS / m.opt.timestep))
 DUR = float(E('DUR', 40)); cur = None; nextp = .15; done = False; endt = None
 while t < DUR:
