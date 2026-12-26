@@ -9,6 +9,24 @@ BL, BW, BH = .24, .08, .07; RHO = 1900.; rnd = random.Random(int(E('SEED', 1)))
 TOPZ = .12   # table top height
 B = []; bricks = []
 z = TOPZ
+BUILD = E('BUILD', 'brick')
+def addbox(pos, half, kind, rho):
+    bricks.append(dict(half=half, kind=kind))
+    B.append('<body pos="%g %g %g"><freejoint/><geom type="box" size="%g %g %g" density="%g" friction=".55 .01 .001"/></body>' % (*pos, *half, rho))
+if BUILD == 'timber':   # loose timber frame: per floor 4 posts at the corners, 2 beams along x on top, 3 deck planks along y on top
+    NF_ = int(E('FLOORS', 3)); PH = float(E('PH', .30)); PS = .025; SP = float(E('SPAN', .20)); BMH = .03; WOOD = 600.
+    for fl in range(NF_):
+        for sx in (-1, 1):
+            for sy in (-1, 1): addbox((sx * SP + rnd.uniform(-.002, .002), sy * SP + rnd.uniform(-.002, .002), z + PH / 2), (PS, PS, PH / 2), 'post', WOOD)
+        z += PH
+        for sy in (-1, 1): addbox((0, sy * SP, z + BMH), (SP + .06, .03, BMH), 'beam', WOOD)
+        z += 2 * BMH
+        for k in (-1, 0, 1): addbox((k * SP * .9, 0, z + .02), (.045, SP + .06, .02), 'plank', WOOD)
+        z += .04
+        if int(E('CRATES', 1)) and fl < NF_ - 1:   # one loose wooden crate per deck, near a different edge each floor
+            ang = fl * 2.1 + rnd.uniform(-.3, .3); cr = .035
+            addbox((math.cos(ang) * (SP - .01), math.sin(ang) * (SP - .01), z + cr), (cr, cr, cr), 'crate', 500.)
+    NC = 0
 for c in range(NC):
     for k in (-1, 0, 1):
         jit = rnd.uniform(-.002, .002)

@@ -30,7 +30,7 @@ def frame(f):
         txt(d, 1480, 'LEVEL %d' % L, int(120 * pulse), stroke=13)
         txt(d, 1625, 'table moves ±%g mm, %g times a second' % (round(L * P['AMP'] * 1000, 1), P['FREQ']), 52, fill=(140, 230, 255), stroke=7)
         nd = sum(1 for v in ft if v <= t)
-        if nd: txt(d, 1360, 'BRICKS DOWN: %d / %d' % (nd, NBR), 78, fill=(255, 120, 80), stroke=10)
+        if nd: txt(d, 1360, '%s DOWN: %d / %d' % (E('PIECE', 'BRICKS'), nd, NBR), 78, fill=(255, 120, 80), stroke=10)
         elif L >= 3: txt(d, 1380, 'still standing...', 64, stroke=8)
     else:
         txt(d, 1440, 'GOLD BLOCK DOWN', 112, fill=(120, 255, 140), stroke=13); txt(d, 1580, 'AT LEVEL %d!' % CAPL, 112, fill=(120, 255, 140), stroke=13)

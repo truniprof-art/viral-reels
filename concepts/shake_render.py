@@ -24,6 +24,8 @@ def noisy(name, c1, c2, scale=3., rough=.85, bump=.3):
     cr.color_ramp.elements[0].color = (*c1, 1); cr.color_ramp.elements[1].color = (*c2, 1); bp = Nn.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump
     L.new(tc.outputs['Object'], nz.inputs['Vector']); L.new(nz.outputs[0], cr.inputs[0]); L.new(cr.outputs[0], b.inputs['Base Color']); L.new(nz.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); return m
 bricks = [noisy('brick%d' % k, (.36 + .06 * k, .09 + .015 * k, .05), (.55 + .04 * k, .22, .12), 14, .9, .5) for k in range(4)]
+woods = [noisy('wood%d' % k, (.48 + .05 * k, .30 + .03 * k, .15), (.66 + .04 * k, .46 + .03 * k, .26), 22, .7, .25) for k in range(3)]
+crate = noisy('crate', (.30, .20, .10), (.45, .32, .17), 30, .8, .4)
 gold = mat('gold', (1., .58, .1), .22, 1.); steel = noisy('steel', (.42, .44, .46), (.55, .57, .6), 40, .35, .05)
 for nd in steel.node_tree.nodes:
     if nd.type == 'BSDF_PRINCIPLED': nd.inputs['Metallic'].default_value = .9
@@ -49,7 +51,8 @@ def lin(o):
 for i, b in enumerate(BR):
     o = bpy.data.objects.new('k%d' % i, None); col0.objects.link(o); o.rotation_mode = 'QUATERNION'
     h = b['half']
-    box(h, gold if b['kind'] == 'cap' else bricks[rnd.randrange(4)], o, b=.006)
+    kd = b['kind']
+    box(h, gold if kd == 'cap' else (woods[rnd.randrange(3)] if kd in ('post', 'beam', 'plank') else crate if kd == 'crate' else bricks[rnd.randrange(4)]), o, b=.004 if kd != 'brick' else .006)
     prev = None
     for f in range(NF):
         v = FR[f][i]; q = Quaternion(v[3:])
@@ -88,7 +91,7 @@ cd.dof.use_dof = True; cd.dof.aperture_fstop = 4
 F0, F1 = int(E('F0', 0)), int(E('F1', NF - 1))
 for f in range(F0, F1 + 1):
     sc.frame_set(f + 1); u = f / max(1, NF - 1)
-    a = math.radians(-62 + 30 * u); R = 1.55 - .2 * u
-    p = Vector((R * math.cos(a), R * math.sin(a), .42 + .08 * u)); t = Vector((0, 0, .68))
+    a = math.radians(-62 + 30 * u); R = float(E('CAMR', 1.55)) - .2 * u
+    p = Vector((R * math.cos(a), R * math.sin(a), float(E('CAMZ', .42)) + .08 * u)); t = Vector((0, 0, float(E('TGZ', .68))))
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y'); cd.dof.focus_distance = (t - p).length
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)
