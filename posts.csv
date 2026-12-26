@@ -1216,3 +1216,8 @@ Follow @crush.multiply — next: 14 dominoes at 1.4x. Can it drop a 7.9 m giant?
 Follow @crush.multiply — next: a brick tower on a shake table. Which level brings it down?
 
 #dominoes #chainreaction #physics #simulation #satisfying"
+2026-12-26 02:25,exp_shake,18514386490096275,,,shake3d,"Episode 223 — 42 loose bricks (no mortar) stacked into a tower with a gold block on top, on a steel shake table. Every second the shaking goes up one level (+4.5 mm of movement, 3 times a second). One plain physics run (MuJoCo), nothing re-tried: the tower cracked at level 8 and the gold block fell at level 9. Which level did you pick?
+
+Follow @crush.multiply — next build on the same table: a timber frame. Will it beat level 9?
+
+#physics #simulation #satisfying #engineering #shaketable"
