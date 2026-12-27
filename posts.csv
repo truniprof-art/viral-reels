@@ -1286,3 +1286,8 @@ Would a 7th stage still reach the bell, or is this machine at its limit?
 Follow @crush.multiply — every build adds one more stage, and you see if it still rings.
 
 #physics #simulation #satisfying #chainreaction #engineering"
+2026-12-27 20:1x,exp_edge,18664902370057932,edge_sim,,3d_edge,"Episode 236 — Same 4-ton ore cart, same 43 km/h start, same 5° slope toward the quarry edge, but one barrier row fewer: 7 rows instead of 8. Real physics sim, one plain run on a fresh seed. It hit all 7 rows and stopped 6.5 m short — even farther from the edge than with 8 rows (6.2 m). The barriers scatter differently every run; in test runs with 7 rows one cart did go over. How many rows do you think it really needs?
+
+Follow @crush.multiply — every run takes away one more barrier row, until it goes over.
+
+#physics #simulation #satisfying #engineering #crashtest"

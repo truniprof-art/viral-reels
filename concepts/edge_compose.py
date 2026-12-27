@@ -1,6 +1,6 @@
 # Compose exp_edge reels from edge_render.py frames + edge_sim.py json: 2 header lines + pick line from frame 0, live 'N m TO THE EDGE'
 # meter and speed (from the sim), row call-outs when the cart hits a row, STOPPED n m SHORT / OVER THE EDGE in the last second, short end card.
-# usage: SRC=efr SIM=e12.json python3 edge_compose.py OUT.mp4  (env NEXTL FOLL WHYL)
+# usage: SRC=efr SIM=e12.json python3 edge_compose.py OUT.mp4  (env NEXTL FOLL WHYL SUBL)
 import os, sys, json, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 E = os.environ.get; SRC = E('SRC', 'efr'); WK = SRC + '/comp/'; os.makedirs(WK, exist_ok=True); OUT = sys.argv[1]
@@ -18,7 +18,7 @@ gap_end = XE - (max(c[0] for c in CA) + CL)
 def frame(f):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
     txt(d, 80, 'WILL IT STOP BEFORE', 96, fill=(255, 215, 60), stroke=12); txt(d, 190, 'THE EDGE?', 96, fill=(255, 215, 60), stroke=12)
-    txt(d, 310, '4 t ore cart vs %d rows of barriers · STOPS or OVER?' % len(P['ROWS']), 42, fill=(140, 230, 255), stroke=7)
+    txt(d, 310, E('SUBL', '4 t ore cart vs %d rows of barriers · STOPS or OVER?' % len(P['ROWS'])), 42, fill=(140, 230, 255), stroke=7)
     gap = max(0., XE - (CA[f][0] + CL)); v = abs(CA[f][-1]) * 3.6
     col = (255, 255, 255) if gap > 12 else (255, 190, 90) if gap > 6 else (255, 90, 70)
     if TEND is None or t < TEND:
