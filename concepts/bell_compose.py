@@ -9,6 +9,7 @@ LAST = int(E('LAST', len(FR) - 1)); G = S['geo']; ND = len(G['dom'])
 ST = [('STEEL BALL', 0.), ('%d DOMINOES' % ND, EV.get('d1', 1e9)), ('BALL 2 OFF THE TEE', EV.get('log', 1e9)), ('MALLET', EV.get('mallet', 1e9)), ('BELL', RING or 1e9)]
 if 'b3' in NM: ST.insert(3, ('BALL 3 TAKES OVER', EV.get('b3', 1e9)))
 if 'b4' in NM: ST.insert(4, ('BALL 4 TAKES OVER', EV.get('b4', 1e9)))
+if 'b5' in NM: ST.insert(5, ('BALL 5 TAKES OVER', EV.get('b5', 1e9)))
 MI = [k for k, (nm, _) in enumerate(ST) if nm == 'MALLET'][0]
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
@@ -27,6 +28,14 @@ def chips(d, t):
         f = font(52); w = d.textlength(lab, font=f); d.text((x + (cw - w) / 2, y + 14), lab, font=f, fill=(0, 0, 0) if on else (150, 150, 150))
 def frame(f):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
+    if E('ONELINE'):
+        txt(d, 110, E('TITLE', 'WILL STAGE 8 STILL RING IT?'), 92, fill=(255, 215, 60), stroke=12)
+        cur = max(k for k, (_, t0) in enumerate(ST) if t >= t0)
+        if RING is not None and t >= RING:
+            age = t - RING; pulse = 1 + .3 * max(0, 1 - age / .25); txt(d, 1500, 'DING!', int(170 * pulse), fill=(120, 255, 140), stroke=15)
+        elif cur == MI and RING is None and t > ST[MI][1] + 1.0: txt(d, 1560, 'SILENT', 120, fill=(255, 120, 80), stroke=13)
+        else: txt(d, 1580, 'STAGE %d / %d' % (cur + 1, len(ST)), 96, fill=(140, 230, 255), stroke=11)
+        return im
     txt(d, 90, 'DOES IT RING', 112, fill=(255, 215, 60), stroke=13); txt(d, 222, 'THE BELL?', 112, fill=(255, 215, 60), stroke=13)
     txt(d, 362, E('SUBL', '%d-stage machine · ONE try · real physics' % len(ST)), 46, stroke=7)
     chips(d, t)
@@ -63,7 +72,7 @@ for i in idoms:   # clack when each domino starts to tip, thud when it lands
     if ts is not None and ts <= LAST: add(ts / FPS, knock(.35, rng.uniform(700, 900), 70, .12))
     tl = next((f for f in range(len(FR)) if tilt(FR[f][i][3:]) > 60), None)
     if tl is not None and tl <= LAST: add(tl / FPS, knock(.3, rng.uniform(300, 420), 50, .15))
-for nm in [x for x in ('ball', 'log', 'b3', 'b4') if x in NM]:   # rolling rumble while a ball moves on a surface
+for nm in [x for x in ('ball', 'log', 'b3', 'b4', 'b5') if x in NM]:   # rolling rumble while a ball moves on a surface
     i = NM.index(nm)
     for f in range(1, min(LAST, len(FR) - 1)):
         v = math.dist(FR[f][i][:3], FR[f - 1][i][:3]) * FPS
@@ -71,6 +80,7 @@ for nm in [x for x in ('ball', 'log', 'b3', 'b4') if x in NM]:   # rolling rumbl
 if 'log' in EV: add(EV['log'], knock(.4, 1200, 60, .15, .3))
 if 'b3' in EV: add(EV['b3'], knock(.55, 1500, 55, .15, .3))
 if 'b4' in EV: add(EV['b4'], knock(.5, 1800, 60, .12, .3))
+if 'b5' in EV: add(EV['b5'], knock(.45, 2100, 65, .12, .3))
 if 'drop' in EV: add(EV['drop'] + .08, knock(.45, 220, 30, .3))
 if 'mallet' in EV: add(EV['mallet'], knock(.5, 520, 40, .2, .4))
 if RING is not None:

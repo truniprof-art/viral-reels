@@ -64,6 +64,7 @@ for i, n in enumerate(NM):
     elif n == 'log': sphere(G['LOGR'], steel, o)
     elif n == 'b3': sphere(G['LOGR'], mat('plastic', (.05, .35, .95), .25, 0, .8), o)
     elif n == 'b4': sphere(G['LOGR'], mat('orange', (1., .42, .04), .3, 0, .7), o)
+    elif n == 'b5': sphere(G['LOGR'], mat('lime', (.35, .9, .1), .3, 0, .7), o)
     elif n.startswith('d'):
         dd = G['dom'][int(n[1:])]; box((dd['t'] / 2, dd['w'] / 2, dd['h'] / 2), reds[0], o, b=.004)
         box((dd['t'] / 2 + .001, dd['w'] / 2 * .8, .006), reds[1], o, (0, 0, dd['h'] * .3)); box((dd['t'] / 2 + .001, dd['w'] / 2 * .8, .006), reds[1], o, (0, 0, -dd['h'] * .3))
@@ -112,7 +113,7 @@ for f in range(NF):
     for i in idoms:
         if tilt(FR[f][i][3:]) > 8: x = max(x, FR[f][i][0])
     if abs(FR[f][il][0] - FR[0][il][0]) > .02: x = max(x, FR[f][il][0])
-    for bn in ('b3', 'b4'):
+    for bn in ('b3', 'b4', 'b5'):
         if bn in NM:
             i3 = NM.index(bn)
             if abs(FR[f][i3][0] - FR[0][i3][0]) > .02: x = max(x, FR[f][i3][0])
