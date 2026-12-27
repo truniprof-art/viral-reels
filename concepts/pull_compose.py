@@ -11,6 +11,8 @@ SURV = LEAN is None   # the tower never dropped: honest 'IT SURVIVED' ending
 LEAN = 1e9 if SURV else LEAN / FPS
 KILL = len(PU) if SURV else max(k for k, p in enumerate(PU) if p['t'] < LEAN) + 1   # last hit before the gold block started to drop
 NH = int(E('NPICK', 10))
+SHOW = [int(x) for x in open(E('SHOWF')).read().split()] if E('SHOWF') else list(range(LAST + 1))   # sim frames in output order (step>1 = labelled fast-forward)
+def tmap(t): return float(np.interp(t * FPS, SHOW, range(len(SHOW)))) / FPS   # sim time -> output time
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
 def txt(d, y, s, size, fill=(255, 255, 255), stroke=10, x=None):
@@ -21,7 +23,7 @@ def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15))
 home = FR[0]
 def out_by(t):
     f = min(len(FR) - 1, int(t * FPS)); return sum(1 for i in range(NBK) if sum((FR[f][i][j] - home[i][j]) ** 2 for j in range(3)) > .3 ** 2)
-def frame(f):
+def frame(f, fast=0):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
     txt(d, 90, 'WHICH HIT DROPS', 100, fill=(255, 215, 60), stroke=12); txt(d, 210, 'THE TOWER?', 100, fill=(255, 215, 60), stroke=12)
     txt(d, 330, E('RULEL', 'a steel ram knocks out 1 random block every %g s' % P['PERIOD']), 44, stroke=7); txt(d, 392, E('PICKL', 'PICK A NUMBER 1-%d' % NH), 54, fill=(140, 230, 255), stroke=8)
@@ -36,11 +38,14 @@ def frame(f):
         if t >= LEAN: txt(d, 1300, "IT'S GOING...", 90, fill=(255, 120, 80), stroke=11)
     else:
         txt(d, 1420, 'TOWER DOWN!', 120, fill=(120, 255, 140), stroke=13); txt(d, 1570, 'HIT #%d DID IT' % KILL, 100, fill=(120, 255, 140), stroke=12)
+    if fast: txt(d, 1180, '%dx SPEED' % fast, 80, fill=(255, 255, 255), stroke=11); txt(d, 1280, E('FASTL', 'no legal block left... still crumbling'), 50, fill=(255, 190, 120), stroke=8)
     nb = out_by(t)
     if t < LEAN and nb: txt(d, 1700, 'BLOCKS OUT: %d / %d' % (nb, NBK), 56, stroke=8)
     return im
 n = 0
-for f in range(LAST + 1): frame(f).save(WK + 'c%04d.png' % n); n += 1
+for q, f in enumerate(SHOW):
+    st = SHOW[q + 1] - f if q + 1 < len(SHOW) else 1
+    frame(f, st if st > 1 else 0).save(WK + 'c%04d.png' % n); n += 1
 endc = Image.open('%s/f%04d.jpg' % (SRC, LAST)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
 txt(d, 360, E('ENDBIG', 'HIT #%d' % KILL), 170, fill=(120, 255, 140), stroke=14)
@@ -56,13 +61,13 @@ def knock(amp, f0, dec, L):
     n_ = int(SR * L); tt = np.arange(n_) / SR; s = sum(np.sin(2 * np.pi * f0 * m * tt) / m for m in (1, 2.7, 5.2)) * np.exp(-tt * dec)
     return amp * (s + .8 * rng.standard_normal(n_) * np.exp(-tt * 70))
 for p in PU:
-    if p['t'] < LAST / FPS: add(p['t'] + .05, knock(.6, 170, 28, .35)); add(p['t'] + .05, knock(.25, 900, 60, .1))
+    if p['t'] < LAST / FPS: add(tmap(p['t']) + .05, knock(.6, 170, 28, .35)); add(tmap(p['t']) + .05, knock(.25, 900, 60, .1))
 # block-ground thuds from the sim: a block's z velocity flips near the ground
 for i in range(NBK):
     for f in range(2, min(LAST, len(FR) - 1)):
         vz0 = FR[f][i][2] - FR[f - 1][i][2]; vz1 = FR[f + 1][i][2] - FR[f][i][2]
-        if vz0 < -.06 and vz1 > vz0 * .3 and FR[f][i][2] < 1.0: add(f / FPS, knock(min(.5, -vz0 * 2), rng.uniform(90, 160), 22, .4))
-L2 = int(SR * 2.2); t3 = np.arange(L2) / SR; add((LAST + 1) / FPS + .1, .12 * sum(np.sin(2 * np.pi * f * t3) for f in (261.6, 329.6, 392.0)) * np.exp(-t3 * 1.2))
+        if vz0 < -.06 and vz1 > vz0 * .3 and FR[f][i][2] < 1.0: add(tmap(f / FPS), knock(min(.5, -vz0 * 2), rng.uniform(90, 160), 22, .4))
+L2 = int(SR * 2.2); t3 = np.arange(L2) / SR; add(len(SHOW) / FPS + .1, .12 * sum(np.sin(2 * np.pi * f * t3) for f in (261.6, 329.6, 392.0)) * np.exp(-t3 * 1.2))
 a = a[:int(TOT * SR)]; a /= np.max(np.abs(a)) + 1e-9; a *= .9
 with wave.open(WK + 'a.wav', 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a * 32767).astype(np.int16).tobytes())

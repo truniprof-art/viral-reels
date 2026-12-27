@@ -83,7 +83,8 @@ so = bpy.data.objects.new('sun', sl); col0.objects.link(so); so.rotation_mode = 
 cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); col0.objects.link(cam); sc.camera = cam; cam.rotation_mode = 'QUATERNION'; cd.clip_end = 500; cd.lens = float(E('LENS', 24))
 cd.dof.use_dof = True; cd.dof.aperture_fstop = 4
 F0, F1 = int(E('F0', 0)), int(E('F1', NF - 1))
-for f in range(F0, F1 + 1):
+FL = [int(x) for x in open(E('FLIST')).read().split()] if E('FLIST') else range(F0, F1 + 1)
+for f in FL:
     sc.frame_set(f + 1); u = f / max(1, NF - 1)
     a = math.radians(-58 + 22 * u); R = float(E('CAMR', 5.6)) - .4 * u
     p = Vector((R * math.cos(a), R * math.sin(a), float(E('CAMZ', .8)))); t = Vector((0, 0, float(E('TGZ', 2.2))))
