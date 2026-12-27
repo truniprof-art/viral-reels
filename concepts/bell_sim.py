@@ -31,7 +31,8 @@ sbox('deck', (DECKE / 2 - .05, 0, DECKZ / 2), (DECKE / 2 + .05, .38, DECKZ / 2))
 R2X = DECKZ / math.tan(A2); L2 = R2X / math.cos(A2); u2 = np.array([math.cos(A2), 0, -math.sin(A2)]); n2 = np.array([math.sin(A2), 0, math.cos(A2)])
 mid2 = np.array([DECKE, 0, DECKZ]) + u2 * L2 / 2 - n2 * .03
 sbox('ramp', mid2.tolist(), (L2 / 2, .38, .03), math.degrees(A2))
-HX = DECKE + R2X + RUNL; HZ = HL + LOGR + .05   # mallet pivot; head centre hangs at log-centre height + .05
+B3N = int(E('B3', 0)); B3X = DECKE + R2X + f_('B3OFF', .25)   # optional ball 3 resting on the ground: ball 2 hits it and stops, ball 3 takes over
+HX = (B3X if B3N else DECKE + R2X) + RUNL; HZ = HL + LOGR + .05   # mallet pivot; head centre hangs at log-centre height + .05
 # (no curb: it blocked the mallet head)
 # bell: hinge above; collision cylinder; its near side sits where the mallet head is at angle BELLA
 hxA = HX + HL * math.sin(BELLA); hzA = HZ - HL * math.cos(BELLA)
@@ -42,6 +43,7 @@ B.append('<body name="ball" pos="%g 0 %g"><freejoint/><geom type="sphere" size="
 for i, dd in enumerate(dom):
     B.append('<body name="d%d" pos="%g 0 %g"><freejoint/><geom type="box" size="%g %g %g" density="650" friction=".5 .01 .001"/></body>' % (i, dd['x'], DECKZ + dd['h'] / 2, dd['t'] / 2, dd['w'] / 2, dd['h'] / 2))
 B.append('<body name="log" pos="%g 0 %g"><freejoint/><geom type="sphere" size="%g" density="%g" friction=".7 .01 .001"/></body>' % (logx, DECKZ + PH + .0005, LOGR, LOGRHO))
+if B3N: B.append('<body name="b3" pos="%g 0 %g"><freejoint/><geom type="sphere" size="%g" density="%g" friction=".7 .01 .001"/></body>' % (B3X, LOGR + .0005, LOGR, f_('B3RHO', LOGRHO)))
 B.append('<body name="mallet" pos="%g 0 %g"><joint name="mh" type="hinge" axis="0 1 0" damping=".05"/>'
          '<geom type="capsule" fromto="0 0 0 0 0 %g" size=".022" density="700" contype="0" conaffinity="0"/>'
          '<geom name="head" type="box" pos="0 0 %g" size="%g %g %g" density="%g" friction=".6 .01 .001"/></body>' % (HX, HZ, -HL + HEADH[2], -HL, *HEADH, HEADRHO))
@@ -67,15 +69,16 @@ while t < DUR:
         if 'dl' not in ev and tilt(idl) > 8: ev['dl'] = t
         if 'log' not in ev and d.xpos[il][0] - logx0 > .03: ev['log'] = t
         if 'drop' not in ev and d.xpos[il][0] > DECKE: ev['drop'] = t
+        if B3N and 'b3' not in ev and d.xpos[m.body('b3').id][0] - B3X > .02: ev['b3'] = t
         if 'mallet' not in ev and abs(d.qpos[m.joint('mh').qposadr[0]]) > .05: ev['mallet'] = t
         if ring is None:
             for c in d.contact[:d.ncon]:
                 if {c.geom1, c.geom2} == {gh, gb}: ring = t; ringv = float(abs(d.qvel[m.joint('mh').dofadr[0]]) * HL); break
     ang = math.degrees(d.qpos[m.joint('mh').qposadr[0]])
-    ev['maxang'] = max(ev.get('maxang', 0), ang)
+    ev['maxang'] = max(ev.get('maxang', 0), abs(ang))
     if ring is not None and t > ring + 2.6: break
     if ring is None and 'mallet' in ev and t > ev['mallet'] + 3: break
 print('events', {k: round(v, 3) for k, v in ev.items()}, 'ring', ring, 'ringv', round(ringv, 2), 'bell at deg', math.degrees(BELLA), 'frames', len(frames))
 json.dump(dict(names=names, frames=frames, statics=S, ev=ev, ring=ring, ringv=ringv,
-               geo=dict(BR=BR, dom=dom, LOGR=LOGR, LOGL=LOGL, HL=HL, HEADH=HEADH, HX=HX, HZ=HZ, BCX=BCX, BCZ=BCZ, BHZ=BHZ, DECKZ=DECKZ, DECKE=DECKE),
-               params={k: E(k) for k in ('ND', 'H0', 'RATIO', 'GAP', 'LOGR', 'LOGRHO', 'A2', 'RUNL', 'HEADRHO', 'BELLA', 'V0', 'S0', 'SEED', 'EDGE')}), open(OUT, 'w'))
+               geo=dict(BR=BR, dom=dom, LOGR=LOGR, LOGL=LOGL, HL=HL, HEADH=HEADH, HX=HX, HZ=HZ, BCX=BCX, BCZ=BCZ, BHZ=BHZ, DECKZ=DECKZ, DECKE=DECKE, B3=B3N),
+               params={k: E(k) for k in ('ND', 'H0', 'RATIO', 'GAP', 'LOGR', 'LOGRHO', 'A2', 'RUNL', 'HEADRHO', 'BELLA', 'V0', 'S0', 'SEED', 'EDGE', 'B3', 'B3OFF')}), open(OUT, 'w'))

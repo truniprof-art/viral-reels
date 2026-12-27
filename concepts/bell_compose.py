@@ -7,6 +7,8 @@ E = os.environ.get; SRC = E('SRC', 'fr'); WK = SRC + '/comp/'; os.makedirs(WK, e
 S = json.load(open(E('SIM', 's12.json'))); FR = S['frames']; NM = S['names']; EV = S['ev']; RING = S['ring']; FPS = 24
 LAST = int(E('LAST', len(FR) - 1)); G = S['geo']; ND = len(G['dom'])
 ST = [('STEEL BALL', 0.), ('%d DOMINOES' % ND, EV.get('d1', 1e9)), ('BALL 2 OFF THE TEE', EV.get('log', 1e9)), ('MALLET', EV.get('mallet', 1e9)), ('BELL', RING or 1e9)]
+if 'b3' in NM: ST.insert(3, ('BALL 3 TAKES OVER', EV.get('b3', 1e9)))
+MI = [k for k, (nm, _) in enumerate(ST) if nm == 'MALLET'][0]
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
 def txt(d, y, s, size, fill=(255, 255, 255), stroke=10, x=None):
@@ -15,7 +17,7 @@ def txt(d, y, s, size, fill=(255, 255, 255), stroke=10, x=None):
     d.text(((W - w) / 2 if x is None else x, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0))
 def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.06)
 def chips(d, t):
-    n = len(ST); cw = 190; gap = 14; x0 = (W - (n * cw + (n - 1) * gap)) / 2; y = 1560
+    n = len(ST); cw = 190 if n <= 5 else 156; gap = 14; x0 = (W - (n * cw + (n - 1) * gap)) / 2; y = 1560
     for k, (nm, t0) in enumerate(ST):
         on = t >= t0; x = x0 + k * (cw + gap)
         fill = (255, 215, 60) if on and k < n - 1 else ((120, 255, 140) if on else (40, 40, 40))
@@ -34,7 +36,7 @@ def frame(f):
     else:
         nm = ST[cur][0]; age = t - ST[cur][1]; pulse = 1 + .2 * max(0, 1 - age / .2)
         txt(d, 1370, 'STAGE %d' % (cur + 1), int(70 * pulse), fill=(140, 230, 255), stroke=9); txt(d, 1450, nm, int(84 * pulse), stroke=11)
-        if cur == 3 and RING is None and t > ST[3][1] + 1.0: txt(d, 1690, 'SHORT... MISSED', 76, fill=(255, 120, 80), stroke=10)
+        if cur == MI and RING is None and t > ST[MI][1] + 1.0: txt(d, 1690, 'SHORT... MISSED', 76, fill=(255, 120, 80), stroke=10)
     return im
 n = 0
 for f in range(LAST + 1): frame(f).save(WK + 'c%04d.png' % n); n += 1
@@ -60,12 +62,13 @@ for i in idoms:   # clack when each domino starts to tip, thud when it lands
     if ts is not None and ts <= LAST: add(ts / FPS, knock(.35, rng.uniform(700, 900), 70, .12))
     tl = next((f for f in range(len(FR)) if tilt(FR[f][i][3:]) > 60), None)
     if tl is not None and tl <= LAST: add(tl / FPS, knock(.3, rng.uniform(300, 420), 50, .15))
-for nm in ('ball', 'log'):   # rolling rumble while a ball moves on a surface
+for nm in [x for x in ('ball', 'log', 'b3') if x in NM]:   # rolling rumble while a ball moves on a surface
     i = NM.index(nm)
     for f in range(1, min(LAST, len(FR) - 1)):
         v = math.dist(FR[f][i][:3], FR[f - 1][i][:3]) * FPS
         if v > .2: add(f / FPS, .05 * min(1, v / 2) * np.convolve(rng.standard_normal(SR // FPS + 200), np.ones(40) / 40, 'same')[:SR // FPS + 200] * np.hanning(SR // FPS + 200))
 if 'log' in EV: add(EV['log'], knock(.4, 1200, 60, .15, .3))
+if 'b3' in EV: add(EV['b3'], knock(.55, 1500, 55, .15, .3))
 if 'drop' in EV: add(EV['drop'] + .08, knock(.45, 220, 30, .3))
 if 'mallet' in EV: add(EV['mallet'], knock(.5, 520, 40, .2, .4))
 if RING is not None:
