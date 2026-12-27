@@ -58,7 +58,7 @@ for i, b in enumerate(BR):
         V = b['verts']; me = bpy.data.meshes.new('v'); bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
         bmesh.ops.convex_hull(bm, input=vs); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.004, segments=2, affect='EDGES', profile=.6, clamp_overlap=True)
         bm.to_mesh(me); bm.free(); link(me, 'v', stones[rnd.randrange(3)], o)
-    else: box(h, gold if kd == 'cap' else stones[rnd.randrange(3)] if kd == 'stone' else pebble if kd == 'cobble' else (woods[rnd.randrange(3)] if kd in ('post', 'beam', 'plank') else crate if kd == 'crate' else bricks[rnd.randrange(4)]), o, b=.004 if kd != 'brick' else .006)
+    else: box(h, gold if kd == 'cap' else stones[rnd.randrange(3)] if kd == 'stone' else pebble if kd == 'cobble' else (woods[rnd.randrange(3)] if kd in ('post', 'beam', 'plank') else crate if kd == 'crate' else steel if kd == 'lintel' else bricks[rnd.randrange(4)]), o, b=.004 if kd != 'brick' else .006)
     prev = None
     for f in range(NF):
         v = FR[f][i]; q = Quaternion(v[3:])
@@ -92,12 +92,12 @@ nt.links.new(sky.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Backgr
 sd = Vector((math.sin(SR) * math.cos(SE), math.cos(SR) * math.cos(SE), math.sin(SE)))
 sl = bpy.data.lights.new('sun', 'SUN'); sl.energy = 5.; sl.angle = math.radians(1.5); sl.color = (1, .88, .72)
 so = bpy.data.objects.new('sun', sl); col0.objects.link(so); so.rotation_mode = 'QUATERNION'; so.rotation_quaternion = sd.to_track_quat('Z', 'Y')
-cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); col0.objects.link(cam); sc.camera = cam; cam.rotation_mode = 'QUATERNION'; cd.clip_end = 500; cd.lens = 26
+cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); col0.objects.link(cam); sc.camera = cam; cam.rotation_mode = 'QUATERNION'; cd.clip_end = 500; cd.lens = float(E('LENS', 26))
 cd.dof.use_dof = True; cd.dof.aperture_fstop = 4
 F0, F1 = int(E('F0', 0)), int(E('F1', NF - 1))
 for f in range(F0, F1 + 1):
     sc.frame_set(f + 1); u = f / max(1, NF - 1)
-    a = math.radians(-62 + 30 * u); R = float(E('CAMR', 1.55)) - .2 * u
-    p = Vector((R * math.cos(a), R * math.sin(a), float(E('CAMZ', .42)) + .08 * u)); t = Vector((0, 0, float(E('TGZ', .68))))
+    a = math.radians(float(E('CAMA', -62)) + float(E('CAMS', 30)) * u); R = float(E('CAMR', 1.55)) - .2 * u
+    TGX = float(E('TGX', 0)); p = Vector((TGX + R * math.cos(a), R * math.sin(a), float(E('CAMZ', .42)) + .08 * u)); t = Vector((TGX, 0, float(E('TGZ', .68))))
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y'); cd.dof.focus_distance = (t - p).length
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)
