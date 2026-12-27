@@ -485,3 +485,9 @@ EXPERIMENTS:
 - 3D GALTON BOARD: 500 coloured balls through pegs into bins, a live histogram grows; 'which bin wins?'
 - CRANE STACK: a crane stacks boxes ever higher, wind gusts grow; 'how high before it falls?'
 - HERO TRUCK V1→V2 vs rising wind (exp_hero, already planned).
+
+## Banked 2026-12-28 (night council 12-27)
+- TINY PIECE → FULL BUILD + LOAD TEST: one beam drops into place every ~1.2 s until a whole bridge/tower stands, then a load test at the end. Ref 2WardTheLimit 'How a Parking Spot Became a Luxury Hillside Mansion' 8.03M (12-21) and 'This whole house started as a bed in the forest' 5.84M (12-15) — vidIQ, not first-hand. ~2 h build → needs a lighter renderer or prebuilt parts.
+- 'IS THIS THE MOST ___?' superlative-question titles (same channel: 'Is This The SNEAKIEST Queen Sacrifice' 6.90M, vidIQ) — applied as a title rule (D92), not a format.
+- PACK IT: 3 crates (straw/foam/bare) slide down a steel chute and drop 4 m; which vase survives? (pre-cut shards welded, weld breaks above a force). Ref Mark Rober egg drop — views unknown.
+- TILT MAZE: big wooden labyrinth, steel ball already rolling, near-miss hole every ~1.2 s, 'BEST: hole n' ledger. Ref ETH Zurich CyberRunner (Dec 2023, Bloomberg/Engadget) — views unknown.
