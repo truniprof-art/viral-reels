@@ -37,7 +37,7 @@ xml = ('<mujoco><option timestep=".0008" gravity="0 0 -9.81" cone="elliptic" imp
        '<geom type="plane" size="80 80 .1" friction=".8 .01 .001"/>'
        '<geom type="box" pos="%g 0 1.6" size="%g .9 1.6" friction=".8 .01 .001"/><geom type="box" pos="%g 0 1.6" size="%g .9 1.6" friction=".8 .01 .001"/>%s</worldbody></mujoco>'
        ) % (-WW / 2 - TW / 2 - .003, TW / 2, WW / 2 + TW / 2 + .003, TW / 2, ''.join(B))
-m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
+m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m); mujoco.mj_forward(m, d)
 def sb(k): return NB + 1 + k   # body index of stone k
 def qa(k): return 7 * (NB + k)
 # stone k arrives at its aim point (wall face) at ta = .4 + k*PER with velocity (0, V, VZA); released LEAD s before (k=0: at t=0, 0.4 s before)
@@ -69,6 +69,9 @@ pct = []; brt = None
 for f in range(int(DUR * FPS)):
     for k in range(NS):
         if not released[k] and t >= .4 + k * PER - LEAD - 1e-9:
+            if E('AIM') == 'blocks':   # reel 2+: aim = a random block still standing in the wall (seeded pick among in-place blocks)
+                ipn = inplace(); cand = [i for i in range(NB - 1) if ipn[i]]
+                if cand: j = rnd.choice(cand); aims[k] = (float(d.xpos[j + 1][0]), float(d.xpos[j + 1][2]))
             place(k, t); released[k] = True
     ip = inplace(); pc = 100. * ip[:NB - 1].sum() / (NB - 1)
     if brt is None and breach(ip): brt = t

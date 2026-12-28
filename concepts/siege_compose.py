@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 E = os.environ.get; SRC = E('SRC', 'fr'); WK = SRC + '/comp/'; os.makedirs(WK, exist_ok=True); OUT = sys.argv[1]
 S = json.load(open(E('SIM', 's12.json'))); FPS = 24; NF = int(E('NFR', len(S['frames']))); HT = [h for h in S['hitt'] if h is not None]; PC = S['pct']
 BRT = S['breach']; SH0 = S['shot0']
+if E('NOBR'): BRT = None   # wall already breached in an earlier reel
+TGT = float(E('TGT', 0)); TGTT = next((f / FPS for f, p in enumerate(PC) if p < TGT), None) if TGT else None
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
 def txt(d, y, s, size, fill=(255, 255, 255), stroke=10):
@@ -17,13 +19,16 @@ def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15))
 def frame(f):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
     txt(d, 110, E('TITLE', 'HOW MANY SHOTS TO BREACH IT?'), 92, fill=(255, 215, 60), stroke=12)
-    k = sum(1 for h in HT if h <= t + .02); pc = PC[f]
+    k = kh = sum(1 for h in HT if h <= t + .02); pc = PC[f]
+    if E('SHOTBYTIME'): k = sum(1 for i in range(S['params']['SHOTS']) if .4 + i * S['params']['PERIOD'] <= t + .02)
     col = (255, 255, 255) if pc > 85 else (255, 190, 90) if pc > 60 else (255, 90, 70)
     txt(d, 1560, 'WALL %d%%  ·  SHOT %d' % (round(pc), SH0 + max(1, k)), 104, fill=col, stroke=12)
-    if BRT is not None and t >= BRT and t - BRT < 1.6:
+    if TGTT is not None and t >= TGTT and t - TGTT < 1.6:
+        age = t - TGTT; txt(d, 1340, E('TGTL', 'UNDER %d%%!' % TGT), int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
+    elif BRT is not None and t >= BRT and t - BRT < 1.6:
         age = t - BRT; txt(d, 1340, 'BREACHED!', int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
-    elif k and t - HT[k - 1] < .5 and (BRT is None or t < BRT):
-        age = t - HT[k - 1]; txt(d, 1380, 'HIT!', int(120 * (1 + .3 * max(0, 1 - age / .15))), stroke=12)
+    elif kh and t - HT[kh - 1] < .5 and (BRT is None or t < BRT) and (TGTT is None or t < TGTT):
+        age = t - HT[kh - 1]; txt(d, 1380, 'HIT!', int(120 * (1 + .3 * max(0, 1 - age / .15))), stroke=12)
     return im
 for f in range(NF): frame(f).save(WK + 'c%04d.png' % f)
 n = NF
