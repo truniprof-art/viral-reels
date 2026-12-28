@@ -93,3 +93,7 @@ IG 68 followers (+~1.5/day over 48 h vs ~133/day needed now). follows/1k: duels 
 - Course: 3D Blender house style (D80), every slot posts (D82). 12-21: 8 posts (chime V4, tune ×4 incl. Ep190, hole ×3). exp_hole and exp_chime closed (broken yes/no endings). Changing: formats with a certain-but-unknown answer (exp_ear WRONG NOTE, exp_chairs MUSICAL CHAIRS) + exp_tune to 12-25 (D84).
 - Money (one line): Instagram/Facebook monetization needs far more followers and views than we have (FB Reels/creator programs ~5k+ followers; YouTube Partner 1k subs + 10M Shorts views/90 d) — nothing to apply for yet; keep everything original/PD so nothing blocks it later.
 - Day 30 checkpoint 12-25: if reads are still blind, the course decision there is made on comments only and stated as such.
+
+## Week check 2026-12-28 (Monday; day 33/90)
+- Followers: last read 71 (12-15); 16 days blind (Windsor Free plan, 5 accounts). Needed now ~177/day (56 days left). #1 blocker = no reads + untrue bio; both need Kolya (Windsor: keep only Instagram; bio replace).
+- Changing: carry-over series with a viewer side (PICK YOUR COLOR) and fresh goals (new wall); text = title + meter only. YouTube removed from the plan (D93). Platforms: IG main + FB Reels duplicate.

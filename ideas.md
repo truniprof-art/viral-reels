@@ -1,3 +1,9 @@
+## TOP (council 12-28, D94; Monday trend scan)
+1. exp_shake twist PICK YOUR COLOR — 4 coloured brick towers (red/blue/gold/green flags) on one shaking table, 'PICK ONE — WHICH FALLS LAST?', knock-out call-outs, survivor returns as champion vs 3 new colours next reel. Ref (genre): Jelle's Marble Runs, coloured faceless teams — en.wikipedia.org/wiki/Jelle%27s_Marble_Runs (no single-video count, unverified).
+2. exp_siege NEW WALL — when the current wall is finished (#4), start a fresh 100% fortress with a visible gold banner as the goal ('how many shots to drop the banner?'), state carried over again. Ref: youtube cs8gamnMIS0 (genre, views not verified).
+3. THEN AND NOW series label — reuse one recurring episode card ('WALL · DAY n') so the grid reads as one series. Ref: tiktok.com/@saban.the.shepard/video/7706575714291666207 5.6M (Chatfuel roundup 12-01..07, not opened first-hand).
+4. Marble/ball falling races in general keep drawing big audiences (nerdbot 2026-09-08 'why the internet cannot stop watching marble runs') — banked only as context, our counter template stays retired (D57).
+
 ## TOP (council 12-26, D91)
 - [ADOPTED 12-27 01:47] exp_bell DOES IT RING THE BELL? 3D chain machine, stage every ~1 s, rings or misses. Ref Joseph's Machines (channel 4.72B, Wikipedia; Short youtube.com/shorts/n6tBr_GeLY8 views unknown).
 - [ADOPTED 12-27 12:47] exp_edge STOP BEFORE THE EDGE? ore cart vs barrier rows + distance meter. Ref MBS Shorts 'Car Brake Test' ~5.8M (Know Your Meme, not first-hand).
