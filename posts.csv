@@ -1340,3 +1340,10 @@ Which row would you have bet on?
 Follow @crush.multiply — every run changes one thing, and you see what it does to the cart.
 
 #physics #simulation #satisfying #engineering #crashtest"
+2026-12-29 00:1x,exp_siege,18010717776034906,siege,0,round3_under10,"Episode 246 — Same castle wall as Ep241 and Ep244, round 3. It started this reel with 16% of its blocks still where they were built — mostly the bottom courses, pinned under rubble. Rule and target set before this run (2 test runs: one ended at 9.9%, one at 12.2%): 6 bigger granite balls (44 cm, 26 m/s, one every 1.2 s), each aimed at a random block still standing — can it get under 10%? Real physics sim, fresh seed, one plain run: it dipped to 9.2% on shot 21 overall (the 4th of this reel), and settling rubble left it at 9.9% at the end. The wall state is saved again.
+
+Is a wall that is 90% gone still a wall?
+
+Follow @crush.multiply — the damage carries over: the next reel fires at this exact wall.
+
+#physics #simulation #satisfying #castle #destruction"

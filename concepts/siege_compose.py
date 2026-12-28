@@ -22,7 +22,7 @@ def frame(f):
     k = kh = sum(1 for h in HT if h <= t + .02); pc = PC[f]
     if E('SHOTBYTIME'): k = sum(1 for i in range(S['params']['SHOTS']) if .4 + i * S['params']['PERIOD'] <= t + .02)
     col = (255, 255, 255) if pc > 85 else (255, 190, 90) if pc > 60 else (255, 90, 70)
-    txt(d, 1560, 'WALL %d%%  ·  SHOT %d' % (round(pc), SH0 + max(1, k)), 104, fill=col, stroke=12)
+    txt(d, 1560, ('WALL %.1f%%  ·  SHOT %d' if E('DEC') else 'WALL %d%%  ·  SHOT %d') % ((pc if E('DEC') else round(pc)), SH0 + max(1, k)), 104, fill=col, stroke=12)
     if TGTT is not None and t >= TGTT and t - TGTT < 1.6:
         age = t - TGTT; txt(d, 1340, E('TGTL', 'UNDER %d%%!' % TGT), int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
     elif BRT is not None and t >= BRT and t - BRT < 1.6:
