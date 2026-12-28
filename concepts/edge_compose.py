@@ -13,7 +13,7 @@ def txt(d, y, s, size, fill=(255, 255, 255), stroke=10):
     while w > W - 60: size -= 4; f = font(size); w = d.textlength(s, font=f)
     d.text(((W - w) / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0))
 def look(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.15)).enhance(1.06)
-NAME = dict(hay='HAY BALES!', barrel='WATER BARRELS!', crate='CRATES OF STONE!')
+NAME = dict(hay='HAY BALES!', barrel='WATER BARRELS!', crate='CRATES OF STONE!', concrete='CONCRETE BLOCKS!')
 gap_end = XE - (max(c[0] for c in CA) + CL)
 def frame(f):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)

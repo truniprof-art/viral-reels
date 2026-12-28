@@ -68,6 +68,9 @@ for i, it in enumerate(IT):
     elif it['kind'] == 'barrel':
         cyl(s[0], s[1], barrel, o)
         for zz in (-.6, 0, .6): cyl(s[0] + .008, .02, barrel, o, (0, 0, zz * s[1]))
+    elif it['kind'] == 'concrete':
+        box(s, mat('concrete', (.52, .51, .48), .9), o, b=.02)
+        for zz in (.12, .26): box((s[0] + .004, s[1] + .004, .035), mat('ystripe', (.85, .62, .05), .6), o, (0, 0, zz))
     else:
         box(s, wood, o, b=.015)
         for ax in range(2):

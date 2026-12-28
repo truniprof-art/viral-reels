@@ -22,6 +22,8 @@ for r, kind in enumerate(ROWS):
             for z in (.35, 1.05): add('hay', (x, y, z), (.35, .38, .34), 190 / (.7 * .76 * .68), .7)
     elif kind == 'barrel': # 3 water-filled plastic barrels (~200 kg)
         for y in (-.5, 0, .5): add('barrel', (x, y, .45), (.24, .44), 200 / (math.pi * .24 ** 2 * .88), .6)
+    elif kind == 'concrete': # 3 precast concrete blocks across (0.5 x 0.48 x 0.8 m, ~460 kg each) — the heavy barrier
+        for y in (-.5, 0, .5): add('concrete', (x, y, .4), (.25, .24, .4), 2400, .7)
     elif kind == 'crate':  # 3 across x 2 high wooden crates of stones (~120 kg)
         for y in (-.5, 0, .5):
             for z in (.26, .79): add('crate', (x, y, z), (.24, .24, .25), 120 / (.48 * .48 * .5), .6)
