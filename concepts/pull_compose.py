@@ -25,22 +25,26 @@ def out_by(t):
     f = min(len(FR) - 1, int(t * FPS)); return sum(1 for i in range(NBK) if sum((FR[f][i][j] - home[i][j]) ** 2 for j in range(3)) > .3 ** 2)
 def frame(f, fast=0):
     t = f / FPS; im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
-    txt(d, 90, 'WHICH HIT DROPS', 100, fill=(255, 215, 60), stroke=12); txt(d, 210, 'THE TOWER?', 100, fill=(255, 215, 60), stroke=12)
-    txt(d, 330, E('RULEL', 'a steel ram knocks out 1 random block every %g s' % P['PERIOD']), 44, stroke=7); txt(d, 392, E('PICKL', 'PICK A NUMBER 1-%d' % NH), 54, fill=(140, 230, 255), stroke=8)
+    OL = int(E('ONELINE', 0))   # D92 text rule: 1 title line + 1 meter
+    if OL: txt(d, 110, E('TITLE', 'WHICH HIT DROPS IT?'), 104, fill=(255, 215, 60), stroke=12)
+    else: txt(d, 90, 'WHICH HIT DROPS', 100, fill=(255, 215, 60), stroke=12); txt(d, 210, 'THE TOWER?', 100, fill=(255, 215, 60), stroke=12)
+    if not OL: txt(d, 330, E('RULEL', 'a steel ram knocks out 1 random block every %g s' % P['PERIOD']), 44, stroke=7)
+    if not OL: txt(d, 392, E('PICKL', 'PICK A NUMBER 1-%d' % NH), 54, fill=(140, 230, 255), stroke=8)
     hits = [k for k, p in enumerate(PU) if p['t'] <= t]
     if t < LEAN or t < LEAN + .4:
         if hits:
             k = hits[-1]; age = t - PU[k]['t']; pulse = 1 + .25 * max(0, 1 - age / .2)
             txt(d, 1430, 'HIT #%d' % (k + 1), int(130 * pulse), stroke=13)
-            txt(d, 1590, 'level %d of %d' % (PU[k]['lv'] + 1, P['LEVELS']), 60, fill=(140, 230, 255), stroke=8)
+            if not OL: txt(d, 1590, 'level %d of %d' % (PU[k]['lv'] + 1, P['LEVELS']), 60, fill=(140, 230, 255), stroke=8)
         else: txt(d, 1450, 'HIT #1 ...', 120, stroke=13)
         if SURV and t > PU[-1]['t'] + .9: txt(d, 1260, E('SURVL', 'NO BLOCKS LEFT TO HIT'), 76, fill=(120, 255, 140), stroke=11)
         if t >= LEAN: txt(d, 1300, "IT'S GOING...", 90, fill=(255, 120, 80), stroke=11)
     else:
-        txt(d, 1420, 'TOWER DOWN!', 120, fill=(120, 255, 140), stroke=13); txt(d, 1570, 'HIT #%d DID IT' % KILL, 100, fill=(120, 255, 140), stroke=12)
+        txt(d, 1420, 'TOWER DOWN!', 120, fill=(120, 255, 140), stroke=13)
+        if not OL: txt(d, 1570, 'HIT #%d DID IT' % KILL, 100, fill=(120, 255, 140), stroke=12)
     if fast: txt(d, 1180, '%dx SPEED' % fast, 80, fill=(255, 255, 255), stroke=11); txt(d, 1280, E('FASTL', 'no legal block left... still crumbling'), 50, fill=(255, 190, 120), stroke=8)
     nb = out_by(t)
-    if t < LEAN and nb: txt(d, 1700, 'BLOCKS OUT: %d / %d' % (nb, NBK), 56, stroke=8)
+    if t < LEAN and nb and not OL: txt(d, 1700, 'BLOCKS OUT: %d / %d' % (nb, NBK), 56, stroke=8)
     return im
 n = 0
 for q, f in enumerate(SHOW):
