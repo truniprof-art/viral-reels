@@ -22,33 +22,56 @@ for c in range(int(E('COURSES', 14))):
         else: add((TX + k * (BW + .002), J(), z + BH / 2), (BW / 2, BL / 2, BH / 2), 'brick', owner='T')
     z += BH
 TCAPZ = z + .06; TTOP = z
-# challenger: brick wall along x (faces the camera), 72 cm long, doorway 24 cm wide x 6 courses, lintel, 4 courses above
-z = TOPZ; DOORC = int(E('DOORC', 6)); UPC = int(E('UPC', 4)); g = .002
-def brick_x(cx, length):
-    global z
-    add((WX + cx + J() * .5, J() * .5, z + BH / 2), (length / 2 - g / 2, BW / 2, BH / 2), 'brick', owner='W')
-for c in range(DOORC):
-    if c % 2 == 0:
-        for s in (-1, 1): brick_x(s * .24, .24)
-    else:
-        for s in (-1, 1): brick_x(s * .30, .12); brick_x(s * .18, .12)
-    z += BH
-add((WX, 0, z + BH / 2), (.20, BW / 2, BH / 2), 'lintel', rho=2400, owner='W'); z += BH
-for c in range(UPC):
-    if c % 2 == 0:
-        for cx in (-.24, 0, .24): brick_x(cx, .24)
-    else:
-        for cx, L in ((-.30, .12), (-.12, .24), (.12, .24), (.30, .12)): brick_x(cx, L)
-    z += BH
-WCAPZ = z + .06; WTOP = z
+CHAL = E('CHAL', 'wall')
+if CHAL == 'pyramid':   # challenger: loose stepped BRICK pyramid, same bricks; steps 72/48/24 cm square, 2 crossed courses per step, centred
+    z = TOPZ; g = .002
+    for m_ in (3, 2, 1):
+        side = .24 * m_
+        for c in range(2):
+            if c % 2 == 0:   # bricks along x: m_ columns x 3*m_ rows
+                for ix in range(m_):
+                    for iy in range(3 * m_):
+                        add((WX + (ix - (m_ - 1) / 2) * .24 + J() * .5, (iy - (3 * m_ - 1) / 2) * BW + J() * .5, z + BH / 2), (BL / 2 - g / 2, BW / 2 - g / 2, BH / 2), 'brick', owner='W')
+            else:
+                for ix in range(3 * m_):
+                    for iy in range(m_):
+                        add((WX + (ix - (3 * m_ - 1) / 2) * BW + J() * .5, (iy - (m_ - 1) / 2) * .24 + J() * .5, z + BH / 2), (BW / 2 - g / 2, BL / 2 - g / 2, BH / 2), 'brick', owner='W')
+            z += BH
+        if m_ == 3: LEDGEZ = z   # top of the lowest step
+    WCAPZ = z + .06; WTOP = z; WHALF = .12
+else:
+    # challenger: brick wall along x (faces the camera), 72 cm long, doorway 24 cm wide x 6 courses, lintel, 4 courses above
+    z = TOPZ; DOORC = int(E('DOORC', 6)); UPC = int(E('UPC', 4)); g = .002
+    def brick_x(cx, length):
+        global z
+        add((WX + cx + J() * .5, J() * .5, z + BH / 2), (length / 2 - g / 2, BW / 2, BH / 2), 'brick', owner='W')
+    for c in range(DOORC):
+        if c % 2 == 0:
+            for s in (-1, 1): brick_x(s * .24, .24)
+        else:
+            for s in (-1, 1): brick_x(s * .30, .12); brick_x(s * .18, .12)
+        z += BH
+    add((WX, 0, z + BH / 2), (.20, BW / 2, BH / 2), 'lintel', rho=2400, owner='W'); z += BH
+    for c in range(UPC):
+        if c % 2 == 0:
+            for cx in (-.24, 0, .24): brick_x(cx, .24)
+        else:
+            for cx, L in ((-.30, .12), (-.12, .24), (.12, .24), (.30, .12)): brick_x(cx, L)
+        z += BH
+    WCAPZ = z + .06; WTOP = z
+
+    WHALF = .36
 # pebbles (smooth, μ CMU): 2 on the wall top near the ends, 2 on the lintel-level? no — 2 on the tower top corners
 PH = .022
 PIN = float(E('PIN', .008))   # pebble centre this far inside the edge
-for s in (-1, 1): add((WX + s * (.36 - PIN), s * .005, WTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='W')
+for s in (-1, 1): add((WX + s * (WHALF - PIN), s * .005, WTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='W')
+if CHAL == 'pyramid':   # 4 pebbles on the lowest step's ledge, one per side, PIN inside the outer edge
+    for (px, py) in ((.36 - PIN, rnd.uniform(-.1, .1)), (-.36 + PIN, rnd.uniform(-.1, .1)), (rnd.uniform(-.1, .1), .36 - PIN), (rnd.uniform(-.1, .1), -.36 + PIN)):
+        add((WX + px, py, LEDGEZ + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='W')
 for s in (-1, 1): add((TX + s * (.12 - PIN), s * .03, TTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='T')
 # gold blocks last: tower cap, wall cap
 cap = .06
-add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, .04, cap), 'cap', rho=8000, owner='W')
+add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, cap if CHAL == 'pyramid' else .04, cap), 'cap', rho=8000, owner='W')
 xml = ('<mujoco><option timestep=".0005" gravity="0 0 -9.81" cone="elliptic" impratio="5"/><worldbody>'
        '<geom type="plane" size="50 50 .1" friction=".8 .01 .001"/>'
        '<body name="table" pos="0 0 %g"><joint name="tx" type="slide" axis="1 0 0"/><joint name="ty" type="slide" axis="0 1 0"/><geom type="box" size=".9 .9 %g" density="50000" friction=".7 .01 .001"/></body>%s</worldbody></mujoco>') % (TOPZ / 2, TOPZ / 2, ''.join(B))

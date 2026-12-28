@@ -1319,3 +1319,10 @@ Follow @crush.multiply — same wall every reel, the damage carries over until n
 
 #physics #simulation #castle #satisfying #engineering"
 2026-12-28 13:2x,exp_edge,18139393879846974,edge,0,steeper8_12rows,"Episode 242 — Steeper hill (8° instead of 5°), 12 barrier rows; all 12 hit, still went over the edge at 12.5 s. Would heavier barriers or more rows have saved it?"
+2026-12-28 16:1x,exp_shake,18115495943209025,duel,0,pyramid_vs_tower,"Episode 243 — Champion vs challenger on one shake table. Champion: our loose brick tower (its gold block held to level 9 in Ep223 and Ep233). Challenger: a loose stepped brick pyramid, same bricks, no mortar. The table shakes harder every second (+4.5 mm per level, 3 times a second). Real physics sim, fresh seed, one plain run: the tower's gold block fell at level 8 and its bricks crashed onto the pyramid; the pyramid's gold fell 1 s later, at level 9 — it lasted longer, so it's the new champion. (In 2 test runs before this one, the pyramid's gold never fell.)
+
+Did you expect the short, wide build to win?
+
+Follow @crush.multiply — next reel, the pyramid defends its title against a log cabin.
+
+#physics #simulation #engineering #satisfying #shaketable"

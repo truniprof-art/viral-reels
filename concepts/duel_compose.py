@@ -19,23 +19,29 @@ CHX, CLX, LBY = int(E('CHX', 315)), int(E('CLX', 740)), int(E('LBY', 400))
 def frame(f):
     t = f / FPS; L = LV(t)
     im = look(Image.open('%s/f%04d.jpg' % (SRC, f)).convert('RGB').resize((W, H), Image.LANCZOS)); d = ImageDraw.Draw(im)
-    txt(d, 80, E('Q1', 'CHAMPION vs CHALLENGER'), 92, fill=(255, 215, 60), stroke=12); txt(d, 190, E('Q2', 'WHICH GOLD BLOCK FALLS FIRST?'), 74, fill=(255, 215, 60), stroke=10)
+    ONE = E('ONELINE') == '1'
+    txt(d, 80, E('Q1', 'CHAMPION vs CHALLENGER'), 92, fill=(255, 215, 60), stroke=12)
+    if not ONE: txt(d, 190, E('Q2', 'WHICH GOLD BLOCK FALLS FIRST?'), 74, fill=(255, 215, 60), stroke=10)
     for k, cx, a, b in (('T', CHX, 'CHAMPION', E('CHAMP', 'record: level 9')), ('W', CLX, 'CHALLENGER', E('CHALL', 'doorway wall'))):
         down = CF[k] is not None and t >= CF[k]
         txt(d, LBY, a, 58, fill=(255, 90, 80) if down else (120, 255, 140), stroke=9, cx=cx)
-        txt(d, LBY + 70, 'DOWN AT LEVEL %d' % LV(CF[k]) if down else b, 40, stroke=7, cx=cx)
+        if down or not ONE: txt(d, LBY + 70, 'DOWN AT LEVEL %d' % LV(CF[k]) if down else b, 40, stroke=7, cx=cx)
     pulse = 1 + .18 * max(0, 1 - (t % LDUR) / .25)
     txt(d, 1450, 'LEVEL %d' % L, int(116 * pulse), stroke=13)
-    txt(d, 1592, 'table moves ±%g mm, %g times a second' % (round(L * P['AMP'] * 1000, 1), P['FREQ']), 50, fill=(140, 230, 255), stroke=7)
+    if not ONE: txt(d, 1592, 'table moves ±%g mm, %g times a second' % (round(L * P['AMP'] * 1000, 1), P['FREQ']), 50, fill=(140, 230, 255), stroke=7)
     x0, y0, cw = 60, 1700, 90
     for k in range(LMAX):
         on = k < L; c = (int(80 + 175 * k / (LMAX - 1)), int(230 - 190 * k / (LMAX - 1)), 40) if on else (40, 40, 40)
         d.rectangle([x0 + k * (cw + 6), y0, x0 + k * (cw + 6) + cw, y0 + 70], fill=c, outline=(0, 0, 0), width=5)
         txt(d, y0 + 6, str(k + 1), 40, stroke=5, cx=x0 + k * (cw + 6) + cw / 2)
     nd = sum(1 for v in ft if v <= t)
-    if nd and not (CF['T'] is not None and t >= CF['T']): txt(d, 1330, 'PIECES DOWN: %d' % nd, 64, fill=(255, 120, 80), stroke=9)
-    if CF['W'] is not None and CF['W'] <= t < CF['W'] + 1.6: txt(d, 1200, 'CHALLENGER DOWN!', 100, fill=(255, 90, 80), stroke=12)
-    if CF['T'] is not None and t >= CF['T']: txt(d, 1200, E('ENDCALL', 'CHAMPION DEFENDS!'), 100, fill=(120, 255, 140), stroke=12)
+    if nd and not ONE and not (CF['T'] is not None and t >= CF['T']): txt(d, 1330, 'PIECES DOWN: %d' % nd, 64, fill=(255, 120, 80), stroke=9)
+    if E('ORDER', 'WT') == 'WT':
+        if CF['W'] is not None and CF['W'] <= t < CF['W'] + 1.6: txt(d, 1200, 'CHALLENGER DOWN!', 100, fill=(255, 90, 80), stroke=12)
+        if CF['T'] is not None and t >= CF['T']: txt(d, 1200, E('ENDCALL', 'CHAMPION DEFENDS!'), 100, fill=(120, 255, 140), stroke=12)
+    else:
+        if CF['T'] is not None and CF['T'] <= t and (CF['W'] is None or t < CF['W']): txt(d, 1200, 'CHAMPION DOWN!', 100, fill=(255, 90, 80), stroke=12)
+        if CF['W'] is not None and t >= CF['W']: txt(d, 1200, E('ENDCALL', 'NEW CHAMPION!'), 100, fill=(120, 255, 140), stroke=12)
     return im
 n = 0
 for f in range(LAST + 1): frame(f).save(WK + 'c%04d.png' % n); n += 1
