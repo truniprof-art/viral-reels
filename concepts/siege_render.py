@@ -1,0 +1,103 @@
+# exp_siege renderer (from shake_render.py): plays siege_sim.py transforms in Blender Cycles (house look): sky, hard sun, red clay bricks with mortar dust,
+# gold capstone, steel shake table with hazard-striped edge on a concrete slab, low camera slowly orbiting.
+# usage: python3 shake_render.py SIM.json OUTDIR  (env RX RY SAMPLES F0 F1)
+import bpy, bmesh, math, sys, os, json, random
+from mathutils import Vector, Quaternion, noise
+SIM, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); E = os.environ.get
+S = json.load(open(SIM)); FR = S['frames']; HF = S['half']; KD = S['kind']; NB = len(HF); NF = len(FR); SN = S['stones']; RS = S['R']; WW = S['WW']; TW = S['TW']; ZT = S['ZT']; rnd = random.Random(3)
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col0 = sc.collection
+sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = int(E('SAMPLES', 6)); c.use_denoising = True
+c.use_adaptive_sampling = True; c.adaptive_threshold = .06; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2
+sc.render.use_persistent_data = True; sc.view_settings.view_transform = 'AgX'
+try: sc.view_settings.look = 'AgX - Punchy'
+except Exception: pass
+sc.render.resolution_x, sc.render.resolution_y = int(E('RX', 360)), int(E('RY', 640)); sc.render.fps = 24
+sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 95
+def mat(name, col, rough=.5, metal=0., coat=0.):
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    b.inputs['Coat Weight'].default_value = coat; return m
+def noisy(name, c1, c2, scale=3., rough=.85, bump=.3):
+    m = mat(name, c1, rough); nt = m.node_tree; Nn = nt.nodes; L = nt.links; b = Nn['Principled BSDF']
+    tc = Nn.new('ShaderNodeTexCoord'); nz = Nn.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 8
+    cr = Nn.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = .35; cr.color_ramp.elements[1].position = .7
+    cr.color_ramp.elements[0].color = (*c1, 1); cr.color_ramp.elements[1].color = (*c2, 1); bp = Nn.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump
+    L.new(tc.outputs['Object'], nz.inputs['Vector']); L.new(nz.outputs[0], cr.inputs[0]); L.new(cr.outputs[0], b.inputs['Base Color']); L.new(nz.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); return m
+bricks = [noisy('brick%d' % k, (.36 + .06 * k, .09 + .015 * k, .05), (.55 + .04 * k, .22, .12), 14, .9, .5) for k in range(4)]
+woods = [noisy('wood%d' % k, (.48 + .05 * k, .30 + .03 * k, .15), (.66 + .04 * k, .46 + .03 * k, .26), 22, .7, .25) for k in range(3)]
+stones = [noisy('stone%d' % k, (.44 + .04 * k, .34 + .03 * k, .22), (.60 + .03 * k, .49 + .03 * k, .34), 9, .9, .45) for k in range(3)]
+pebble = noisy('pebble', (.32, .33, .34), (.50, .50, .50), 25, .6, .2)
+crate = noisy('crate', (.30, .20, .10), (.45, .32, .17), 30, .8, .4)
+gold = mat('gold', (1., .58, .1), .22, 1.); steel = noisy('steel', (.42, .44, .46), (.55, .57, .6), 40, .35, .05)
+for nd in steel.node_tree.nodes:
+    if nd.type == 'BSDF_PRINCIPLED': nd.inputs['Metallic'].default_value = .9
+yel = mat('yel', (.95, .7, .02), .45); blk = mat('blk', (.02, .02, .02), .5); ground = noisy('concrete', (.40, .38, .35), (.55, .52, .48), 1.4, .9, .25)
+def link(me, name, m, parent=None, loc=(0, 0, 0), rot=(0, 0, 0)):
+    o = bpy.data.objects.new(name, me); col0.objects.link(o); o.location = loc; o.rotation_euler = rot
+    if m: me.materials.append(m)
+    if parent: o.parent = parent
+    return o
+def box(half, m, parent=None, loc=(0, 0, 0), b=0., rot=(0, 0, 0)):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=2); bmesh.ops.scale(bm, vec=half, verts=bm.verts)
+    if b: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=2, affect='EDGES', profile=.6, clamp_overlap=True)
+    me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); o = link(me, 'b', m, parent, loc, rot)
+    for p in me.polygons: p.use_smooth = True
+    return o
+def fcurves(o):
+    act = o.animation_data.action
+    try: return act.fcurves
+    except Exception: return act.layers[0].strips[0].channelbags[0].fcurves
+def lin(o):
+    for fc in fcurves(o):
+        for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+for i in range(NB):
+    o = bpy.data.objects.new('k%d' % i, None); col0.objects.link(o); o.rotation_mode = 'QUATERNION'
+    box(HF[i], gold if KD[i] == 'gold' else stones[rnd.randrange(3)], o, b=.008)
+    prev = None
+    for f in range(NF):
+        v = FR[f][i]; q = Quaternion(v[3:])
+        if prev is not None and prev.dot(q) < 0: q.negate()
+        prev = q; o.location = v[:3]; o.rotation_quaternion = q; o.keyframe_insert('location', frame=f + 1); o.keyframe_insert('rotation_quaternion', frame=f + 1)
+    lin(o)
+granite = noisy('granite', (.22, .22, .23), (.45, .44, .42), 18, .7, .35)
+for k in range(len(SN[0])):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=RS); me = bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    o = link(me, 'stone%d' % k, granite)
+    for f in range(NF):
+        v = SN[f][k]; o.location = v if v else (0, -60, -5); o.keyframe_insert('location', frame=f + 1)
+    lin(o)
+tower = [noisy('tw%d' % k, (.40 + .03 * k, .36 + .02 * k, .30), (.58, .53, .45), 4, .9, .5) for k in range(2)]
+for sx in (-1, 1):   # fixed towers with crenellations
+    cx = sx * (WW / 2 + TW / 2 + .003)
+    box((TW / 2, .9, 1.6), tower[0], None, (cx, 0, 1.6), b=.01)
+    box((TW / 2 + .08, .98, .12), tower[1], None, (cx, 0, 3.26), b=.01)
+    for dx in (-1, 1):
+        for dy in (-1, 0, 1): box((.12, .14, .16), tower[1], None, (cx + dx * (TW / 2 - .04), dy * .8, 3.54), b=.01)
+    for zz in (1.0, 2.2): box((.05, .02, .22), blk, None, (cx, -.91, zz))   # arrow slits
+grass = noisy('grass', (.20, .30, .09), (.36, .42, .16), 2.5, .95, .3)
+dirt = noisy('dirt', (.33, .26, .17), (.47, .38, .26), 6, .95, .3)
+box((60, 60, .2), grass, None, (0, 0, -.2))
+box((WW / 2 + 2.5, 2.2, .01), dirt, None, (0, -.6, .0))
+for x, y in ((-9, 14), (7, 16), (12, 9), (-14, 8), (3, 22)):   # a few distant trees for scale
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=1.6, radius2=0, depth=5.5); me = bpy.data.meshes.new('t'); bm.to_mesh(me); bm.free()
+    link(me, 'tree', mat('tree', (.07, .18, .06), .9), None, (x, y, 3.2)); box((.15, .15, .6), mat('trunk', (.25, .15, .08), .9), None, (x, y, .4))
+w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; nt = w.node_tree; sky = nt.nodes.new('ShaderNodeTexSky')
+SE, SR = math.radians(32), math.radians(float(E('SUNR', 140)))
+for ty in ('MULTIPLE_SCATTERING', 'NISHITA'):
+    try: sky.sky_type = ty; break
+    except Exception: pass
+try: sky.sun_elevation = SE; sky.sun_rotation = SR; sky.sun_disc = False
+except Exception as e: print('sky', e)
+nt.links.new(sky.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = .25
+sd = Vector((math.sin(SR) * math.cos(SE), math.cos(SR) * math.cos(SE), math.sin(SE)))
+sl = bpy.data.lights.new('sun', 'SUN'); sl.energy = 5.; sl.angle = math.radians(1.5); sl.color = (1, .88, .72)
+so = bpy.data.objects.new('sun', sl); col0.objects.link(so); so.rotation_mode = 'QUATERNION'; so.rotation_quaternion = sd.to_track_quat('Z', 'Y')
+cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); col0.objects.link(cam); sc.camera = cam; cam.rotation_mode = 'QUATERNION'; cd.clip_end = 500; cd.lens = float(E('LENS', 26))
+cd.dof.use_dof = True; cd.dof.aperture_fstop = 4
+F0, F1 = int(E('F0', 0)), int(E('F1', NF - 1))
+for f in range(F0, F1 + 1):
+    sc.frame_set(f + 1); u = f / max(1, NF - 1)
+    p = Vector((float(E('CAMX', -2.6)) + .6 * u, float(E('CAMY', -7.4)) + .5 * u, float(E('CAMZ', 1.3)))); t = Vector((float(E('TGX', 0)), 0, float(E('TGZ', 1.5))))
+    cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y'); cd.dof.focus_distance = (t - p).length
+    sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)
