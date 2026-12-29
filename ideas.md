@@ -1,3 +1,9 @@
+## TOP (council 12-29, D95)
+1. NEW exp_fixit JUST FIX IT — a heavy cart already dropping into a gap at frame 0; attempt 1 fails, one visible dumb fix (bigger wheels / longer ramp) fails funnier, attempt 3 crosses or not — every attempt a real plain sim run, fixes set before. Ref: Brick Experiment Channel youtube.com/shorts/xPp8R64YEHQ 364.9M (vidIQ, not first-hand; format-inventor). Follow reason: the next reel tests the next fix.
+2. exp_edge → numbered 'BARRIER V1, V2…' series: one visible barrier fix per reel, title 'BARRIER V2: CAN IT STOP THE CART?', end card 'V3 = a different fix'; a real comment that names a fix gets built and credited (never claim 'from your comments' without a real one). Ref: Oddly Engineered Animations versioned series built from comments, +11.2K subs/28 days, 'Tornado Truck V8 Built From Your Comments' 250,679 (vidIQ channel page 12-29; trend-hunter).
+3. GAUNTLET (4 shapes, one knocked out per obstacle) — banked, NOT built: too close to closed exp_race and Kolya's marble-elimination veto. Ref youtube.com/shorts/RbeZS_hITsg 211.6M (vidIQ).
+4. PLANK THE DUMMY (wooden ragdoll rides the cart) — banked: views unknown; faces/characters were vetoed 12-25 (D89).
+
 ## TOP (council 12-28, D94; Monday trend scan)
 1. exp_shake twist PICK YOUR COLOR — 4 coloured brick towers (red/blue/gold/green flags) on one shaking table, 'PICK ONE — WHICH FALLS LAST?', knock-out call-outs, survivor returns as champion vs 3 new colours next reel. Ref (genre): Jelle's Marble Runs, coloured faceless teams — en.wikipedia.org/wiki/Jelle%27s_Marble_Runs (no single-video count, unverified).
 2. exp_siege NEW WALL — when the current wall is finished (#4), start a fresh 100% fortress with a visible gold banner as the goal ('how many shots to drop the banner?'), state carried over again. Ref: youtube cs8gamnMIS0 (genre, views not verified).

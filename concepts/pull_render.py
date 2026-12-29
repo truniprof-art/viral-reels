@@ -87,6 +87,10 @@ FL = [int(x) for x in open(E('FLIST')).read().split()] if E('FLIST') else range(
 for f in FL:
     sc.frame_set(f + 1); u = f / max(1, NF - 1)
     a = math.radians(-58 + 22 * u); R = float(E('CAMR', 5.6)) - .4 * u
-    p = Vector((R * math.cos(a), R * math.sin(a), float(E('CAMZ', .8)))); t = Vector((0, 0, float(E('TGZ', 2.2))))
+    cz, tz = float(E('CAMZ', .8)), float(E('TGZ', 2.2))
+    if E('TGF0'):   # optional camera move (e.g. pull back + tilt down to follow a collapse): ramp between frames TGF0..TGF1
+        k = min(1., max(0., (f - int(E('TGF0'))) / max(1, int(E('TGF1')) - int(E('TGF0'))))); k = k * k * (3 - 2 * k)
+        cz += k * (float(E('CAMZ2', cz)) - cz); tz += k * (float(E('TGZ2', tz)) - tz); R += k * (float(E('CAMR2', R)) - R)
+    p = Vector((R * math.cos(a), R * math.sin(a), cz)); t = Vector((0, 0, tz))
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y'); cd.dof.focus_distance = (t - p).length
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)
