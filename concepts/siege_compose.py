@@ -1,6 +1,7 @@
 # Compose exp_siege reels from siege_render.py frames + siege_sim.py json (D92 text rule: ONE title line + ONE live meter).
 # Meter 'WALL n% · SHOT k' from the sim (n = blocks still within 12 cm of where they were built); BREACHED! call-out at the sim's
 # breach time; short end card. Own synth sound: whoosh, impact, crumble driven by real block motion.
+# env NOHIT (D94: no HIT! pops) END3 (3-line end card)
 # usage: SRC=fr SIM=s12.json NFR=178 python3 siege_compose.py OUT.mp4  (env TITLE WHYL NEXTL FOLL ENDBIG)
 import os, sys, json, subprocess, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
@@ -27,7 +28,7 @@ def frame(f):
         age = t - TGTT; txt(d, 1340, E('TGTL', 'UNDER %d%%!' % TGT), int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
     elif BRT is not None and t >= BRT and t - BRT < 1.6:
         age = t - BRT; txt(d, 1340, 'BREACHED!', int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
-    elif kh and t - HT[kh - 1] < .5 and (BRT is None or t < BRT) and (TGTT is None or t < TGTT):
+    elif not E('NOHIT') and kh and t - HT[kh - 1] < .5 and (BRT is None or t < BRT) and (TGTT is None or t < TGTT):
         age = t - HT[kh - 1]; txt(d, 1380, 'HIT!', int(120 * (1 + .3 * max(0, 1 - age / .15))), stroke=12)
     return im
 for f in range(NF): frame(f).save(WK + 'c%04d.png' % f)
@@ -35,8 +36,9 @@ n = NF
 endc = Image.open('%s/f%04d.jpg' % (SRC, NF - 1)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
 txt(d, 330, E('ENDBIG', 'BREACHED' if BRT is not None else 'IT HELD'), 160, fill=(255, 90, 70) if BRT is not None else (120, 255, 140), stroke=14)
-txt(d, 530, E('WHYL', ''), 56, stroke=7)
-txt(d, 780, E('NEXTL', 'NEXT: SAME WALL, MORE SHOTS'), 58, fill=(140, 230, 255), stroke=8)
+if not E('END3'):   # END3 (D94): end card = 3 lines only (ENDBIG + FOLLOW + FOLL)
+    txt(d, 530, E('WHYL', ''), 56, stroke=7)
+    txt(d, 780, E('NEXTL', 'NEXT: SAME WALL, MORE SHOTS'), 58, fill=(140, 230, 255), stroke=8)
 txt(d, 960, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11)
 txt(d, 1070, E('FOLL', 'the damage carries over: same wall every reel'), 52, stroke=7)
 for i in range(int(2.4 * FPS)): endc.save(WK + 'c%04d.png' % n); n += 1
