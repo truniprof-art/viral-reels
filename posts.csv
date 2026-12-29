@@ -1347,3 +1347,10 @@ Is a wall that is 90% gone still a wall?
 Follow @crush.multiply — the damage carries over: the next reel fires at this exact wall.
 
 #physics #simulation #satisfying #castle #destruction"
+2026-12-29 02:1x,exp_pull,18004239582051917,pull,0,30lv_top_survived,"Episode 247 — A 30-level wooden tower with a gold block on top. The ram only hits the top levels (25–28): one random block every 0.5 s. One plain run, fresh seed, no retakes: after 6 hits there was no legal block left to hit — and the gold block never moved (we let it run to 25 s, shown at 8x). In the test runs before it, one tower fell after 6 hits and one stood.
+
+Last time a 21-level tower dropped its gold after 6 top hits. Why did the taller one hold?
+
+Follow @crush.multiply — next pull reel: the same 30-level tower, and the ram reaches 10 levels down.
+
+#physics #simulation #satisfying #blocktower #woodentower"
