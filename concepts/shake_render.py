@@ -28,6 +28,9 @@ woods = [noisy('wood%d' % k, (.48 + .05 * k, .30 + .03 * k, .15), (.66 + .04 * k
 stones = [noisy('stone%d' % k, (.44 + .04 * k, .34 + .03 * k, .22), (.60 + .03 * k, .49 + .03 * k, .34), 9, .9, .45) for k in range(3)]
 pebble = noisy('pebble', (.32, .33, .34), (.50, .50, .50), 25, .6, .2)
 crate = noisy('crate', (.30, .20, .10), (.45, .32, .17), 30, .8, .4)
+TEAMC = [(.62, .05, .04), (.04, .14, .62), (.05, .42, .09), (.88, .62, .02)]
+tbr = [[noisy('tb%d%d' % (k, j), tuple(c * (.75 + .1 * j) for c in TEAMC[k]), tuple(min(1, c * (1.05 + .1 * j)) for c in TEAMC[k]), 14, .8, .4) for j in range(2)] for k in range(4)]
+tcap = [mat('tc%d' % k, TEAMC[k], .25, .3, .6) for k in range(4)]
 gold = mat('gold', (1., .58, .1), .22, 1.); steel = noisy('steel', (.42, .44, .46), (.55, .57, .6), 40, .35, .05)
 for nd in steel.node_tree.nodes:
     if nd.type == 'BSDF_PRINCIPLED': nd.inputs['Metallic'].default_value = .9
@@ -58,6 +61,8 @@ for i, b in enumerate(BR):
         V = b['verts']; me = bpy.data.meshes.new('v'); bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
         bmesh.ops.convex_hull(bm, input=vs); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.004, segments=2, affect='EDGES', profile=.6, clamp_overlap=True)
         bm.to_mesh(me); bm.free(); link(me, 'v', stones[rnd.randrange(3)], o)
+    elif kd == 'cbrick': box(h, tbr[b['team']][rnd.randrange(2)], o, b=.006)
+    elif kd == 'tcap': box(h, tcap[b['team']], o, b=.004)
     else: box(h, gold if kd == 'cap' else stones[rnd.randrange(3)] if kd == 'stone' else pebble if kd == 'cobble' else (woods[rnd.randrange(3)] if kd in ('post', 'beam', 'plank') else crate if kd == 'crate' else steel if kd == 'lintel' else bricks[rnd.randrange(4)]), o, b=.004 if kd != 'brick' else .006)
     prev = None
     for f in range(NF):
