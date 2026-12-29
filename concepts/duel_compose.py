@@ -39,6 +39,7 @@ def frame(f):
     if E('ORDER', 'WT') == 'WT':
         if CF['W'] is not None and CF['W'] <= t < CF['W'] + 1.6: txt(d, 1200, 'CHALLENGER DOWN!', 100, fill=(255, 90, 80), stroke=12)
         if CF['T'] is not None and t >= CF['T']: txt(d, 1200, E('ENDCALL', 'CHAMPION DEFENDS!'), 100, fill=(120, 255, 140), stroke=12)
+        elif E('HOLDEND') == '1' and CF['T'] is None and CF['W'] is not None and t >= CF['W'] + 1.6: txt(d, 1200, E('ENDCALL', 'CHAMPION DEFENDS!'), 100, fill=(120, 255, 140), stroke=12)
     else:
         if CF['T'] is not None and CF['T'] <= t and (CF['W'] is None or t < CF['W']): txt(d, 1200, 'CHAMPION DOWN!', 100, fill=(255, 90, 80), stroke=12)
         if CF['W'] is not None and t >= CF['W']: txt(d, 1200, E('ENDCALL', 'NEW CHAMPION!'), 100, fill=(120, 255, 140), stroke=12)

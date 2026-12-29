@@ -14,16 +14,45 @@ def add(pos, half, kind, rho=RHO, mu=.65, owner=''):
     pr = ' priority="1"' if kind == 'cobble' else ''
     B.append('<body pos="%g %g %g"><freejoint/><geom type="box" size="%g %g %g" density="%g" friction="%g .01 .001"%s/></body>' % (*pos, *half, rho, mu, pr))
 J = lambda: rnd.uniform(-.002, .002)
-# champion: brick tower (as Ep223)
-z = TOPZ
-for c in range(int(E('COURSES', 14))):
-    for k in (-1, 0, 1):
-        if c % 2 == 0: add((TX + J(), k * (BW + .002), z + BH / 2), (BL / 2, BW / 2, BH / 2), 'brick', owner='T')
-        else: add((TX + k * (BW + .002), J(), z + BH / 2), (BW / 2, BL / 2, BH / 2), 'brick', owner='T')
-    z += BH
-TCAPZ = z + .06; TTOP = z
+def pyramid(CX, owner):   # loose stepped BRICK pyramid, same bricks; steps 72/48/24 cm square, 2 crossed courses per step, centred
+    z = TOPZ; g = .002; ledge = None
+    for m_ in (3, 2, 1):
+        for c in range(2):
+            if c % 2 == 0:
+                for ix in range(m_):
+                    for iy in range(3 * m_):
+                        add((CX + (ix - (m_ - 1) / 2) * .24 + J() * .5, (iy - (3 * m_ - 1) / 2) * BW + J() * .5, z + BH / 2), (BL / 2 - g / 2, BW / 2 - g / 2, BH / 2), 'brick', owner=owner)
+            else:
+                for ix in range(3 * m_):
+                    for iy in range(m_):
+                        add((CX + (ix - (3 * m_ - 1) / 2) * BW + J() * .5, (iy - (m_ - 1) / 2) * .24 + J() * .5, z + BH / 2), (BW / 2 - g / 2, BL / 2 - g / 2, BH / 2), 'brick', owner=owner)
+            z += BH
+        if m_ == 3: ledge = z
+    return z, ledge
+CHAMPB = E('CHAMPB', 'tower')
+if CHAMPB == 'pyramid':   # champion since Ep243: the brick pyramid
+    TTOP, TLEDGE = pyramid(TX, 'T'); TCAPZ = TTOP + .06; THALF = .12
+else:
+    # champion: brick tower (as Ep223)
+    z = TOPZ
+    for c in range(int(E('COURSES', 14))):
+        for k in (-1, 0, 1):
+            if c % 2 == 0: add((TX + J(), k * (BW + .002), z + BH / 2), (BL / 2, BW / 2, BH / 2), 'brick', owner='T')
+            else: add((TX + k * (BW + .002), J(), z + BH / 2), (BW / 2, BL / 2, BH / 2), 'brick', owner='T')
+        z += BH
+    TCAPZ = z + .06; TTOP = z; THALF = .12
 CHAL = E('CHAL', 'wall')
-if CHAL == 'pyramid':   # challenger: loose stepped BRICK pyramid, same bricks; steps 72/48/24 cm square, 2 crossed courses per step, centred
+if CHAL == 'cabin':   # challenger: loose hewn-log cabin (square timber logs crossed at the corners, no notches, no nails) + plank deck
+    LS = float(E('LOGS', .075)); LL = float(E('LOGL', .68)); SP = float(E('CABS', .30)); z = TOPZ; WRHO = float(E('WRHO', 600))
+    for c in range(int(E('CCOUR', 12))):
+        for s_ in (-1, 1):
+            if c % 2 == 0: add((WX + J(), s_ * SP, z + LS / 2), (LL / 2, LS / 2, LS / 2), 'beam', rho=WRHO, owner='W')
+            else: add((WX + s_ * SP, J(), z + LS / 2), (LS / 2, LL / 2, LS / 2), 'beam', rho=WRHO, owner='W')
+        z += LS
+    for k in range(5): add((WX + (k - 2) * .14 + J(), J(), z + .0125), (.065, LL / 2, .0125), 'plank', rho=WRHO, owner='W')
+    z += .025
+    WCAPZ = z + .06; WTOP = z; WHALF = .30
+elif CHAL == 'pyramid':   # challenger: loose stepped BRICK pyramid, same bricks; steps 72/48/24 cm square, 2 crossed courses per step, centred
     z = TOPZ; g = .002
     for m_ in (3, 2, 1):
         side = .24 * m_
@@ -68,10 +97,13 @@ for s in (-1, 1): add((WX + s * (WHALF - PIN), s * .005, WTOP + PH), (PH, PH, PH
 if CHAL == 'pyramid':   # 4 pebbles on the lowest step's ledge, one per side, PIN inside the outer edge
     for (px, py) in ((.36 - PIN, rnd.uniform(-.1, .1)), (-.36 + PIN, rnd.uniform(-.1, .1)), (rnd.uniform(-.1, .1), .36 - PIN), (rnd.uniform(-.1, .1), -.36 + PIN)):
         add((WX + px, py, LEDGEZ + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='W')
-for s in (-1, 1): add((TX + s * (.12 - PIN), s * .03, TTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='T')
+if CHAMPB == 'pyramid':
+    for (px, py) in ((.36 - PIN, rnd.uniform(-.1, .1)), (-.36 + PIN, rnd.uniform(-.1, .1)), (rnd.uniform(-.1, .1), .36 - PIN), (rnd.uniform(-.1, .1), -.36 + PIN)):
+        add((TX + px, py, TLEDGE + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='T')
+for s in (-1, 1): add((TX + s * (THALF - PIN), s * .03, TTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='T')
 # gold blocks last: tower cap, wall cap
 cap = .06
-add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, cap if CHAL == 'pyramid' else .04, cap), 'cap', rho=8000, owner='W')
+add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, cap if CHAL in ('pyramid', 'cabin') else .04, cap), 'cap', rho=8000, owner='W')
 xml = ('<mujoco><option timestep=".0005" gravity="0 0 -9.81" cone="elliptic" impratio="5"/><worldbody>'
        '<geom type="plane" size="50 50 .1" friction=".8 .01 .001"/>'
        '<body name="table" pos="0 0 %g"><joint name="tx" type="slide" axis="1 0 0"/><joint name="ty" type="slide" axis="0 1 0"/><geom type="box" size=".9 .9 %g" density="50000" friction=".7 .01 .001"/></body>%s</worldbody></mujoco>') % (TOPZ / 2, TOPZ / 2, ''.join(B))
