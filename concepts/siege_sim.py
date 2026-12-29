@@ -65,7 +65,7 @@ def breach(ip):
         for b in range(len(gx) - 4):
             if not occ[a:a + 5, b:b + 5].any(): return True
     return False
-pct = []; brt = None
+pct = []; brt = None; goldt = None
 for f in range(int(DUR * FPS)):
     for k in range(NS):
         if not released[k] and t >= .4 + k * PER - LEAD - 1e-9:
@@ -75,6 +75,7 @@ for f in range(int(DUR * FPS)):
             place(k, t); released[k] = True
     ip = inplace(); pc = 100. * ip[:NB - 1].sum() / (NB - 1)
     if brt is None and breach(ip): brt = t
+    if goldt is None and np.linalg.norm(d.xpos[NB] - H0[-1]) > .3: goldt = t   # GOLD DOWN = gold block moved > 30 cm from its merlon
     pct.append(pc)
     frames.append([[float(v) for v in (*d.xpos[i + 1], *d.xquat[i + 1])] for i in range(NB)])
     stones.append([[float(v) for v in d.xpos[sb(k)]] if released[k] else None for k in range(NS)])
@@ -83,8 +84,8 @@ for f in range(int(DUR * FPS)):
     for _ in range(spf): mujoco.mj_step(m, d); t += m.opt.timestep
 state = [[float(v) for v in (*d.xpos[i + 1], *d.xquat[i + 1])] for i in range(NB)]
 ip = inplace()
-print('shots', NS, 'hit t', [None if h is None else round(h, 2) for h in hitt], 'wall %', round(pct[0], 1), '->', round(pct[-1], 1), 'breach', brt, 'gold in place', bool(ip[-1]))
-json.dump(dict(half=half, kind=kind, frames=frames, stones=stones, R=R, hitt=hitt, pct=pct, breach=brt, aims=aims, WW=WW, TW=TW, ZT=zt,
+print('shots', NS, 'hit t', [None if h is None else round(h, 2) for h in hitt], 'wall %', round(pct[0], 1), '->', round(pct[-1], 1), 'breach', brt, 'gold down t', goldt, 'gold in place', bool(ip[-1]))
+json.dump(dict(half=half, kind=kind, frames=frames, stones=stones, R=R, hitt=hitt, pct=pct, breach=brt, goldt=goldt, aims=aims, WW=WW, TW=TW, ZT=zt,
                shot0=(prev['shots_total'] if prev else 0), params=dict(SHOTS=NS, PERIOD=PER, V=V, R=R, SEED=E('SEED', 1))), open(OUT, 'w'))
 if E('SAVE'):
     json.dump(dict(state=state, shots_total=(prev['shots_total'] if prev else 0) + NS, pct=pct[-1], breach=brt if not prev or not prev.get('breach') else prev['breach']), open(E('SAVE'), 'w'))

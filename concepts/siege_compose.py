@@ -9,6 +9,7 @@ E = os.environ.get; SRC = E('SRC', 'fr'); WK = SRC + '/comp/'; os.makedirs(WK, e
 S = json.load(open(E('SIM', 's12.json'))); FPS = 24; NF = int(E('NFR', len(S['frames']))); HT = [h for h in S['hitt'] if h is not None]; PC = S['pct']
 BRT = S['breach']; SH0 = S['shot0']
 if E('NOBR'): BRT = None   # wall already breached in an earlier reel
+GDT = S.get('goldt') if E('GOLD') else None   # GOLD env: outcome call-out = gold block knocked off (sim: moved > 30 cm)
 TGT = float(E('TGT', 0)); TGTT = next((f / FPS for f, p in enumerate(PC) if p < TGT), None) if TGT else None
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
@@ -24,7 +25,9 @@ def frame(f):
     if E('SHOTBYTIME'): k = sum(1 for i in range(S['params']['SHOTS']) if .4 + i * S['params']['PERIOD'] <= t + .02)
     col = (255, 255, 255) if pc > 85 else (255, 190, 90) if pc > 60 else (255, 90, 70)
     txt(d, 1560, ('WALL %.1f%%  ·  SHOT %d' if E('DEC') else 'WALL %d%%  ·  SHOT %d') % ((pc if E('DEC') else round(pc)), SH0 + max(1, k)), 104, fill=col, stroke=12)
-    if TGTT is not None and t >= TGTT and t - TGTT < 1.6:
+    if GDT is not None and t >= GDT and t - GDT < 1.8:
+        age = t - GDT; txt(d, 1340, E('GOLDL', 'GOLD DOWN!'), int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 215, 60), stroke=14)
+    elif TGTT is not None and t >= TGTT and t - TGTT < 1.6:
         age = t - TGTT; txt(d, 1340, E('TGTL', 'UNDER %d%%!' % TGT), int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
     elif BRT is not None and t >= BRT and t - BRT < 1.6:
         age = t - BRT; txt(d, 1340, 'BREACHED!', int(150 * (1 + .25 * max(0, 1 - age / .2))), fill=(255, 90, 70), stroke=14)
