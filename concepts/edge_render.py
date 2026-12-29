@@ -127,6 +127,10 @@ for f in range(F0, F1 + 1):
     sc.frame_set(f + 1); cx = CA[f][0]
     sm = cx if sm is None else sm + .35 * (cx - sm)
     pl = Vector((sm - float(E('CAMB', 4.)), -float(E('CAMS', 2.3)), float(E('CAMH', 1.7)))); tl = Vector((sm + float(E('LOOK', 6.)), .3, .2))
+    if E('FOLLZ'):   # D94: camera follows the cart over the edge — stops at the lip, tilts down and tracks the falling cart
+        cz = CA[f][2] - CA[0][2]; sz = cz if f == F0 or 'sz' not in dir() else sz + .5 * (cz - sz)
+        pl = Vector((min(sm - float(E('CAMB', 4.)), XE - float(E('LIPB', 2.5))), -float(E('CAMS', 2.3)), float(E('CAMH', 1.7)) - .3 * min(0, sz)))
+        tl = Vector((min(sm + float(E('LOOK', 6.)), CA[f][0] + (.5 if sz < -.3 else float(E('LOOK', 6.)))), .3, .2 + sz))
     p = RT @ pl; t = RT @ tl
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y')
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)

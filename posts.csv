@@ -1366,3 +1366,8 @@ Follow @crush.multiply — the next siege reel starts a brand-new full wall.
 Follow @crush.multiply — next shake reel: 4 coloured towers on one table, and the last one standing becomes champion.
 
 #physics #simulation #satisfying #earthquake #engineering"
+2026-12-29 13:05,exp_edge,17913869145670790,edge,0,concrete_last_row,"Episode 250 — A 4-tonne ore cart rolls down an 8° hill toward a quarry edge 30 m away. In the way: 6 rows of hay bales and crates of stone, 3 m apart, and one last row of three precast concrete blocks (~460 kg each) just before the edge. Real physics sim, fresh seed, one plain run, nothing tuned: it smashed all 7 rows, hit the concrete at about 13 km/h, shoved the blocks aside and went over the edge at 6.1 s. (2 test runs before this one also went over.) This time the camera follows it all the way down. What would you have put in its path to stop it?
+
+Follow @crush.multiply — a fresh physics run every 3 hours, one take, nothing faked.
+
+#physics #simulation #satisfying #engineering #crashtest"

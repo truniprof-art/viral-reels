@@ -26,7 +26,7 @@ def frame(f):
     if TEND is None or t < TEND:
         txt(d, 1480, '%.1f m' % gap, 150, fill=col, stroke=14); txt(d, 1650, ('TO THE EDGE · ROW %d/%d' % (len([h for h in HI if h['t'] <= t]), len(P['ROWS']))) if E('ONELINE') else ('TO THE EDGE · %d km/h' % round(v)), 62, stroke=8)
         hs = [h for h in HI if h['t'] <= t]
-        if hs and t - hs[-1]['t'] < .7:
+        if hs and t - hs[-1]['t'] < .7 and not E('NOHIT'):
             age = t - hs[-1]['t']; txt(d, 1300, NAME[hs[-1]['kind']], int(96 * (1 + .25 * max(0, 1 - age / .2))), stroke=12)
     elif OVER:
         txt(d, 1420, 'OVER THE EDGE!', 130, fill=(255, 90, 70), stroke=14)
@@ -38,10 +38,13 @@ n = NF
 endc = Image.open('%s/f%04d.jpg' % (SRC, NF - 1)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
 txt(d, 330, 'OVER THE EDGE' if OVER else 'STOPPED', 160, fill=(255, 90, 70) if OVER else (120, 255, 140), stroke=14)
-txt(d, 530, E('WHYL', '%.1f m to spare · %d of %d rows hit' % (gap_end, len(HI), len(P['ROWS']))), 56, stroke=7)
-txt(d, 780, E('NEXTL', 'NEXT: one row fewer — will it go over?'), 58, fill=(140, 230, 255), stroke=8)
-txt(d, 960, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11)
-txt(d, 1070, E('FOLL', 'for a new physics test every day'), 54, stroke=7)
+if E('END3'):   # D94: end card <= 3 lines
+    txt(d, 760, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11); txt(d, 880, E('FOLL', 'for a new physics test every day'), 54, stroke=7)
+else:
+  txt(d, 530, E('WHYL', '%.1f m to spare · %d of %d rows hit' % (gap_end, len(HI), len(P['ROWS']))), 56, stroke=7)
+  txt(d, 780, E('NEXTL', 'NEXT: one row fewer — will it go over?'), 58, fill=(140, 230, 255), stroke=8)
+  txt(d, 960, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11)
+  txt(d, 1070, E('FOLL', 'for a new physics test every day'), 54, stroke=7)
 for i in range(int(2.4 * FPS)): endc.save(WK + 'c%04d.png' % n); n += 1
 TOT = n / FPS; SR = 44100; a = np.zeros(int(TOT * SR) + SR); rng = np.random.default_rng(7)
 def add(t, s):
