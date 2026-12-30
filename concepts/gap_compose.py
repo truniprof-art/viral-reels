@@ -31,10 +31,11 @@ for i, (a, f) in enumerate(seq):
         else:
             txt(d, 1400, 'MADE IT!', 150, fill=(120, 255, 140), stroke=14)
             if upside(S) and f >= len(S['cart']) - 30: txt(d, 1590, '...UPSIDE DOWN', 90, fill=(255, 190, 90), stroke=11)
+            elif not upside(S) and E('WHEELS'): txt(d, 1590, 'ON ITS WHEELS!', 90, fill=(120, 255, 140), stroke=11)
     im.save(WK + 'c%04d.png' % k); k += 1
 endc = Image.open('%s/f%04d.jpg' % (SRCS[-1], len(SIMS[-1]['cart']) - 1)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
-txt(d, 380, E('ENDW', 'ACROSS... UPSIDE DOWN'), 120, fill=(255, 190, 90), stroke=13)
+txt(d, 380, E('ENDW', 'ACROSS... UPSIDE DOWN'), 120, fill=tuple(int(v) for v in E('ENDC', '255,190,90').split(',')), stroke=13)
 txt(d, 760, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11); txt(d, 880, E('FOLL', 'next fix: land it on its wheels'), 56, stroke=7)
 for _ in range(int(2.4 * FPS)): endc.save(WK + 'c%04d.png' % k); k += 1
 TOT = k / FPS; SR = 44100; A = np.zeros(int(TOT * SR) + SR); rng = np.random.default_rng(3)
