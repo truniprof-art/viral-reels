@@ -28,6 +28,9 @@ for i, (a, f) in enumerate(seq):
     txt(d, 310, FIX[a], 52, fill=(140, 230, 255), stroke=7)
     if S['tres'] is not None and t >= S['tres']:
         if S['result'] == 'FAIL': txt(d, 1420, 'FELL IN!', 150, fill=(255, 90, 70), stroke=14)
+        elif S['result'] == 'EDGE':   # nose caught the far edge: tumbled onto the far ledge (env EDGE1/EDGE2 texts)
+            txt(d, 1400, E('EDGE1', 'HIT THE EDGE!'), 130, fill=(255, 190, 90), stroke=14)
+            if t >= S['tres'] + .6: txt(d, 1580, E('EDGE2', '...FLIPPED ONTO THE LEDGE'), 76, fill=(255, 190, 90), stroke=10)
         else:
             txt(d, 1400, 'MADE IT!', 150, fill=(120, 255, 140), stroke=14)
             if upside(S) and f >= len(S['cart']) - 30: txt(d, 1590, '...UPSIDE DOWN', 90, fill=(255, 190, 90), stroke=11)
