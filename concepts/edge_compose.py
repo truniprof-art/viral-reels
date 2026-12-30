@@ -24,20 +24,20 @@ def frame(f):
     gap = max(0., XE - (CA[f][0] + CL)); v = abs(CA[f][-1]) * 3.6
     col = (255, 255, 255) if gap > 12 else (255, 190, 90) if gap > 6 else (255, 90, 70)
     if TEND is None or t < TEND:
-        txt(d, 1480, '%.1f m' % gap, 150, fill=col, stroke=14); txt(d, 1650, ('TO THE EDGE · ROW %d/%d' % (len([h for h in HI if h['t'] <= t]), len(P['ROWS']))) if E('ONELINE') else ('TO THE EDGE · %d km/h' % round(v)), 62, stroke=8)
+        txt(d, 1480, '%.1f m' % gap, 150, fill=col, stroke=14); txt(d, 1650, (('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · ROW %d/%d' % (len([h for h in HI if h['t'] <= t]), len(P['ROWS']))) if P['ROWS'] else ('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · %d km/h' % round(v))) if E('ONELINE') else ('TO THE EDGE · %d km/h' % round(v)), 62, stroke=8)
         hs = [h for h in HI if h['t'] <= t]
         if hs and t - hs[-1]['t'] < .7 and not E('NOHIT'):
             age = t - hs[-1]['t']; txt(d, 1300, NAME[hs[-1]['kind']], int(96 * (1 + .25 * max(0, 1 - age / .2))), stroke=12)
     elif OVER:
         txt(d, 1420, 'OVER THE EDGE!', 130, fill=(255, 90, 70), stroke=14)
     else:
-        txt(d, 1420, 'IT STOPPED!', 140, fill=(120, 255, 140), stroke=14); txt(d, 1600, '%.1f m SHORT OF THE EDGE' % gap_end, 70, fill=(120, 255, 140), stroke=9)
+        txt(d, 1420, 'IT STOPPED!', 140, fill=(120, 255, 140), stroke=14); txt(d, 1600, E('STOPL', '%.1f m SHORT OF THE EDGE' % gap_end), 70, fill=(120, 255, 140), stroke=9)
     return im
 for f in range(NF): frame(f).save(WK + 'c%04d.png' % f)
 n = NF
 endc = Image.open('%s/f%04d.jpg' % (SRC, NF - 1)).convert('RGB').resize((W, H), Image.LANCZOS)
 endc = ImageEnhance.Brightness(endc.filter(ImageFilter.GaussianBlur(8))).enhance(.45); d = ImageDraw.Draw(endc)
-txt(d, 330, 'OVER THE EDGE' if OVER else 'STOPPED', 160, fill=(255, 90, 70) if OVER else (120, 255, 140), stroke=14)
+txt(d, 330, 'OVER THE EDGE' if OVER else E('ENDW', 'STOPPED'), 160, fill=(255, 90, 70) if OVER else (120, 255, 140), stroke=14)
 if E('END3'):   # D94: end card <= 3 lines
     txt(d, 760, 'FOLLOW @CRUSH.MULTIPLY', 84, fill=(255, 215, 60), stroke=11); txt(d, 880, E('FOLL', 'for a new physics test every day'), 54, stroke=7)
 else:

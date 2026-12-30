@@ -102,6 +102,12 @@ for k in range(int((XE + 30) / .7)):
     x = -30 + k * .7 + .2
     if x < XE - .2: box((.1, .7, .03), sleeper, tilt, (x, 0, -.025))
 box((.15, 60, 9), cliff, tilt, (XE + .15, 0, -9))
+if P.get('SAND0') is not None:   # BARRIER V1: sand arrester bed, rails half-buried, low sand berms on both sides
+    sa, sb = P['SAND0'], P['SAND1']; sand = noisy('sand', (.66, .42, .17), (.82, .60, .30), 6, .97, .5)
+    box(((sb - sa) / 2, 3.2, .03), sand, tilt, ((sa + sb) / 2, 0, .0)); 
+    for y in (-1.3, 1.3):
+        po = bpy.data.objects.new('spost', None); col0.objects.link(po); po.parent = tilt; po.location = (sa - .2, y, 0)
+        for k in range(4): cyl(.05, .1, red if k % 2 == 0 else wht, po, (0, 0, .1 + k * .2))
 box((400, 400, .5), noisy('qfloor', (.40, .36, .31), (.58, .53, .46), .4, .95, .5), tilt, (XE + 400.3, 0, -14.5))
 box((3, 400, 7), cliff, tilt, (XE + 90, 0, -9))   # far quarry wall, top 2 m below the plateau
 for y in (-1.3, 1.3, -2.4, 2.4):
@@ -131,6 +137,9 @@ for f in range(F0, F1 + 1):
         cz = CA[f][2] - CA[0][2]; sz = cz if f == F0 or 'sz' not in dir() else sz + .5 * (cz - sz)
         pl = Vector((min(sm - float(E('CAMB', 4.)), XE - float(E('LIPB', 2.5))), -float(E('CAMS', 2.3)), float(E('CAMH', 1.7)) - .3 * min(0, sz)))
         tl = Vector((min(sm + float(E('LOOK', 6.)), CA[f][0] + (.5 if sz < -.3 else float(E('LOOK', 6.)))), .3, .2 + sz))
+    if E('ESF') and f >= int(E('ESF')):   # BARRIER V1: swing to a side view of the lip for the ending
+        b = min(1., (f - int(E('ESF'))) / 30.); b = b * b * (3 - 2 * b)
+        pl = pl.lerp(Vector((XE - float(E('ESX', 1.2)), -float(E('ESY', 4.)), float(E('ESZ', 1.3)))), b); tl = tl.lerp(Vector((XE - .4, 0, .1)), b)
     p = RT @ pl; t = RT @ tl
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y')
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)

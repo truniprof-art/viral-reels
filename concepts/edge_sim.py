@@ -30,10 +30,14 @@ for r, kind in enumerate(ROWS):
 CL = 1.1; CW = .6; CH = .5; WR = .16; CM = float(E('CM', 2000))
 cart = ('<body name="cart" pos="0 0 %g"><joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 0 1"/><joint type="hinge" axis="0 1 0"/><geom type="box" size="%g %g %g" mass="%g" friction=".4 .01 .001"/>' % (WR * 2 + CH, CL, CW, CH, CM) +
         ''.join('<geom type="sphere" size="%g" pos="%g %g %g" mass="40" friction="%g .0 .0" priority="1"/>' % (WR, sx * .75, sy * .45, -CH - WR + .02, MUW) for sx in (-1, 1) for sy in (-1, 1)) + '</body>')
+S0 = E('SAND0'); MUS = float(E('MUS', .3))
+def seg(a, b, extra=''): return '<geom type="box" size="%g 6 .5" pos="%g 0 -.5" %s/>' % ((b - a) / 2, (a + b) / 2, extra or 'friction=".6 .01 .001"')
+if S0: s0, s1 = float(S0), float(E('SAND1', XE)); BED = seg(-20, s0) + seg(s0, s1, 'friction="%g .01 .001" priority="2"' % MUS) + (seg(s1, XE) if s1 < XE else '')
+else: BED = seg(-20, XE)
 xml = ('<mujoco><option timestep=".001" gravity="%g 0 %g" cone="elliptic" impratio="2"/><worldbody>'
-       '<geom type="box" size="%g 6 .5" pos="%g 0 -.5" friction=".6 .01 .001"/>'          # plateau / track bed, ends at x = XE
+       '%s'          # plateau / track bed, ends at x = XE (BARRIER V1: optional sand arrester bed SAND0..SAND1, friction MUS on the wheels)
        '<geom type="box" size="40 30 .5" pos="%g 0 -14.5" friction=".6 .01 .001"/>'        # quarry floor 14 m below
-              '%s%s</worldbody></mujoco>') % (g * math.sin(SL), -g * math.cos(SL), (XE + 20) / 2, (XE - 20) / 2, XE + 40, cart, ''.join(B))
+              '%s%s</worldbody></mujoco>') % (g * math.sin(SL), -g * math.cos(SL), BED, XE + 40, cart, ''.join(B))
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
 NI = len(items)
 for _ in range(300): mujoco.mj_step(m, d)   # let barriers settle (cart starts at rest here)
@@ -54,4 +58,4 @@ front = max(c[0] for c in carts[:len(carts)]) + CL
 print('rows hit', len(hits), 'over', over, 'stop', stop, 'max front x %.2f (edge %.1f) gap %.2f' % (front, XE, XE - front), 'frames', len(frames))
 for h in hits: print(h)
 json.dump(dict(items=items, frames=frames, cart=carts, hits=hits, over=over, stop=stop,
-               params=dict(SLOPE=float(E('SLOPE', 4)), V0=V0, XE=XE, ROWS=ROWS, GAPX=GX, X1=X1, MUW=MUW, CM=CM, CL=CL, CW=CW, CH=CH, WR=WR, SEED=int(E('SEED', 1)))), open(OUT, 'w'))
+               params=dict(SAND0=float(S0) if S0 else None, SAND1=float(E('SAND1', XE)) if S0 else None, MUS=MUS, SLOPE=float(E('SLOPE', 4)), V0=V0, XE=XE, ROWS=ROWS, GAPX=GX, X1=X1, MUW=MUW, CM=CM, CL=CL, CW=CW, CH=CH, WR=WR, SEED=int(E('SEED', 1)))), open(OUT, 'w'))
