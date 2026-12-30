@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 E = os.environ.get; SRC = E('SRC', 'out/shf'); WK = SRC + '/comp/'; os.makedirs(WK, exist_ok=True); OUT = sys.argv[1]
 S = json.load(open(E('SIM', 'out/shake1.json'))); P = S['params']; FPS = 24; LAST = int(E('LAST', 243)); LMAX = P['LMAX']; LDUR = P['LDUR']
 NBR = len(S['bricks']); ft = [v for v in S['fallen_t'] if v is not None]; CF = S['capfall']
-LV = lambda t: min(LMAX, int(t / LDUR) + 1)
+LS0 = P.get('LSTART', 1); LV = lambda t: min(LMAX, int(t / LDUR) + LS0)
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; W, H = 1080, 1920
 def font(s): return ImageFont.truetype(FB, s)
 def txt(d, y, s, size, fill=(255, 255, 255), stroke=10, x=None, cx=None):
@@ -29,7 +29,7 @@ def frame(f):
     pulse = 1 + .18 * max(0, 1 - (t % LDUR) / .25)
     txt(d, 1450, 'LEVEL %d' % L, int(116 * pulse), stroke=13)
     if not ONE: txt(d, 1592, 'table moves ±%g mm, %g times a second' % (round(L * P['AMP'] * 1000, 1), P['FREQ']), 50, fill=(140, 230, 255), stroke=7)
-    x0, y0, cw = 60, 1700, 90
+    x0, y0 = 60, 1700; cw = min(90, 960 // LMAX - 6)
     for k in range(LMAX):
         on = k < L; c = (int(80 + 175 * k / (LMAX - 1)), int(230 - 190 * k / (LMAX - 1)), 40) if on else (40, 40, 40)
         d.rectangle([x0 + k * (cw + 6), y0, x0 + k * (cw + 6) + cw, y0 + 70], fill=c, outline=(0, 0, 0), width=5)
@@ -61,12 +61,12 @@ def add(t, s):
 def clunk(amp, f0=220, dec=30, L=.25):
     n_ = int(SR * L); tt = np.arange(n_) / SR; s = sum(np.sin(2 * np.pi * f0 * m * tt) / m for m in (1, 2.3, 4.1)) * np.exp(-tt * dec)
     return amp * (s + .7 * rng.standard_normal(n_) * np.exp(-tt * 90))
-tt = np.arange(int((LAST + 1) / FPS * SR)) / SR; lev = np.minimum(LMAX, (tt / LDUR).astype(int) + 1)
+tt = np.arange(int((LAST + 1) / FPS * SR)) / SR; lev = np.minimum(LMAX, (tt / LDUR).astype(int) + LS0)
 hum = (lev / LMAX) * (np.sin(2 * np.pi * 50 * tt) * .6 + np.sin(2 * np.pi * 100 * tt) * .2) * (.6 + .4 * np.abs(np.sin(2 * np.pi * P['FREQ'] * tt)))
 rat = np.convolve(rng.standard_normal(len(tt)), np.ones(8) / 8, 'same') * (lev / LMAX) ** 2 * .5
 a[:len(tt)] += .12 * hum + .25 * rat
-for k in range(1, LMAX):
-    if k * LDUR < (LAST + 1) / FPS: add(k * LDUR, clunk(.25, 880 + 60 * k, 40, .15))
+for k in range(1, LMAX - LS0 + 1):
+    if k * LDUR < (LAST + 1) / FPS: add(k * LDUR, clunk(.25, 880 + 60 * (k + LS0 - 1), 40, .15))
 for v in ft:
     if v < (LAST + 1) / FPS: add(v + .05, clunk(.35, rng.uniform(150, 260), 25, .3))
 for CAP in [v for v in CF.values() if v is not None]:

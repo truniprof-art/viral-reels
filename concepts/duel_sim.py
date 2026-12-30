@@ -42,7 +42,15 @@ else:
         z += BH
     TCAPZ = z + .06; TTOP = z; THALF = .12
 CHAL = E('CHAL', 'wall')
-if CHAL == 'cabin':   # challenger: loose hewn-log cabin (square timber logs crossed at the corners, no notches, no nails) + plank deck
+if CHAL == 'green':   # challenger (Ep255): the GREEN tower that won PICK YOUR COLOUR (Ep251) — 12 courses x 3 crossed painted bricks + painted steel top
+    z = TOPZ
+    for c in range(int(E('GCOUR', 12))):
+        for k in (-1, 0, 1):
+            if c % 2 == 0: add((WX + J(), k * (BW + .002), z + BH / 2), (BL / 2, BW / 2, BH / 2), 'cbrick', owner='W'); parts[-1]['team'] = 2
+            else: add((WX + k * (BW + .002), J(), z + BH / 2), (BW / 2, BL / 2, BH / 2), 'cbrick', owner='W'); parts[-1]['team'] = 2
+        z += BH
+    WCAPZ = z + .06; WTOP = z; WHALF = .12
+elif CHAL == 'cabin':   # challenger: loose hewn-log cabin (square timber logs crossed at the corners, no notches, no nails) + plank deck
     LS = float(E('LOGS', .075)); LL = float(E('LOGL', .68)); SP = float(E('CABS', .30)); z = TOPZ; WRHO = float(E('WRHO', 600))
     for c in range(int(E('CCOUR', 12))):
         for s_ in (-1, 1):
@@ -103,13 +111,15 @@ if CHAMPB == 'pyramid':
 for s in (-1, 1): add((TX + s * (THALF - PIN), s * .03, TTOP + PH), (PH, PH, PH), 'cobble', rho=2600, mu=CMU, owner='T')
 # gold blocks last: tower cap, wall cap
 cap = .06
-add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, cap if CHAL in ('pyramid', 'cabin') else .04, cap), 'cap', rho=8000, owner='W')
+add((TX, 0, TCAPZ), (cap, cap, cap), 'cap', rho=8000, owner='T'); add((WX, 0, WCAPZ), (cap, cap if CHAL in ('pyramid', 'cabin', 'green') else .04, cap), 'tcap' if CHAL == 'green' else 'cap', rho=8000, owner='W')
+if CHAL == 'green': parts[-1]['team'] = 2
 xml = ('<mujoco><option timestep=".0005" gravity="0 0 -9.81" cone="elliptic" impratio="5"/><worldbody>'
        '<geom type="plane" size="50 50 .1" friction=".8 .01 .001"/>'
        '<body name="table" pos="0 0 %g"><joint name="tx" type="slide" axis="1 0 0"/><joint name="ty" type="slide" axis="0 1 0"/><geom type="box" size=".9 .9 %g" density="50000" friction=".7 .01 .001"/></body>%s</worldbody></mujoco>') % (TOPZ / 2, TOPZ / 2, ''.join(B))
 m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
-NB = len(parts); DUR = LDUR * LMAX + float(E('TAIL', 1.6)); W = 2 * math.pi * FREQ
-def lev(t): return min(LMAX, int(t / LDUR) + 1)
+LSTART = int(E('LSTART', 1))
+NB = len(parts); DUR = LDUR * (LMAX - LSTART + 1) + float(E('TAIL', 1.6)); W = 2 * math.pi * FREQ
+def lev(t): return min(LMAX, int(t / LDUR) + LSTART)
 def table_xy(t):
     A = lev(t) * AMP; return A * math.sin(W * t), .35 * A * math.sin(W * .77 * t + 1.)
 def table_v(t):
@@ -132,4 +142,4 @@ for k in 'TW':
                          'pieces down', sum(1 for i, p in enumerate(parts) if p['owner'] == k and p['kind'] != 'cap' and fallen_t[i] is not None), '/', sum(1 for p in parts if p['owner'] == k and p['kind'] != 'cap'))
 print('first falls', sorted(round(v, 2) for v in fallen_t if v is not None)[:6])
 json.dump(dict(bricks=parts, frames=frames, table=table, levels=levels, capfall=capfall, fallen_t=fallen_t, topz=TOPZ,
-               params=dict(AMP=AMP, FREQ=FREQ, LDUR=LDUR, LMAX=LMAX, CMU=CMU, SEED=int(E('SEED', 1)))), open(OUT, 'w'))
+               params=dict(LSTART=LSTART, AMP=AMP, FREQ=FREQ, LDUR=LDUR, LMAX=LMAX, CMU=CMU, SEED=int(E('SEED', 1)))), open(OUT, 'w'))
