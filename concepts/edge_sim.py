@@ -34,6 +34,11 @@ S0 = E('SAND0'); MUS = float(E('MUS', .3))
 def seg(a, b, extra=''): return '<geom type="box" size="%g 6 .5" pos="%g 0 -.5" %s/>' % ((b - a) / 2, (a + b) / 2, extra or 'friction=".6 .01 .001"')
 if S0: s0, s1 = float(S0), float(E('SAND1', XE)); BED = seg(-20, s0) + seg(s0, s1, 'friction="%g .01 .001" priority="2"' % MUS) + (seg(s1, XE) if s1 < XE else '')
 else: BED = seg(-20, XE)
+R0 = E('RAMP0')   # BARRIER V2: uphill gravel escape ramp from RAMP0 to the lip, rising RAMPA deg relative to the track, friction MUR on the wheels
+if R0:
+    r0 = float(R0); ra = math.radians(float(E('RAMPA', 14))); MUR = float(E('MUR', .2)); Lr = (XE - r0) / math.cos(ra); TH2 = .5
+    cxr = r0 + (Lr / 2) * math.cos(ra) + TH2 * math.sin(ra); czr = (Lr / 2) * math.sin(ra) - TH2 * math.cos(ra)
+    BED = seg(-20, r0) + '<geom type="box" size="%g 6 %g" pos="%g 0 %g" euler="0 %g 0" friction="%g .01 .001" priority="2"/>' % (Lr / 2, TH2, cxr, czr, -math.degrees(ra), MUR) + seg(r0, XE)
 xml = ('<mujoco><option timestep=".001" gravity="%g 0 %g" cone="elliptic" impratio="2"/><worldbody>'
        '%s'          # plateau / track bed, ends at x = XE (BARRIER V1: optional sand arrester bed SAND0..SAND1, friction MUS on the wheels)
        '<geom type="box" size="40 30 .5" pos="%g 0 -14.5" friction=".6 .01 .001"/>'        # quarry floor 14 m below
@@ -50,7 +55,7 @@ while t < DUR:
     carts.append([float(v) for v in (*d.xpos[1], *d.xquat[1])] + [vx])
     for r in range(len(ROWS)):
         if r not in hit_rows and cx + CL >= X1 + r * GX - .4: hit_rows.add(r); hits.append(dict(t=round(t, 3), row=r, kind=ROWS[r], v=round(vx, 2)))
-    if over is None and d.xpos[1][2] < -.6: over = t; endt = t + 1.6
+    if over is None and d.xpos[1][2] < -.6 and cx > XE - 1: over = t; endt = t + 1.6
     if over is None and stop is None and t > .5 and abs(vx) < .03: stop = t; endt = t + 1.2
     if endt is not None and t > endt: break
     for _ in range(spf): mujoco.mj_step(m, d); t += m.opt.timestep
@@ -58,4 +63,4 @@ front = max(c[0] for c in carts[:len(carts)]) + CL
 print('rows hit', len(hits), 'over', over, 'stop', stop, 'max front x %.2f (edge %.1f) gap %.2f' % (front, XE, XE - front), 'frames', len(frames))
 for h in hits: print(h)
 json.dump(dict(items=items, frames=frames, cart=carts, hits=hits, over=over, stop=stop,
-               params=dict(SAND0=float(S0) if S0 else None, SAND1=float(E('SAND1', XE)) if S0 else None, MUS=MUS, SLOPE=float(E('SLOPE', 4)), V0=V0, XE=XE, ROWS=ROWS, GAPX=GX, X1=X1, MUW=MUW, CM=CM, CL=CL, CW=CW, CH=CH, WR=WR, SEED=int(E('SEED', 1)))), open(OUT, 'w'))
+               params=dict(RAMP0=float(R0) if R0 else None, RAMPA=float(E('RAMPA', 14)), MUR=float(E('MUR', .2)), SAND0=float(S0) if S0 else None, SAND1=float(E('SAND1', XE)) if S0 else None, MUS=MUS, SLOPE=float(E('SLOPE', 4)), V0=V0, XE=XE, ROWS=ROWS, GAPX=GX, X1=X1, MUW=MUW, CM=CM, CL=CL, CW=CW, CH=CH, WR=WR, SEED=int(E('SEED', 1)))), open(OUT, 'w'))

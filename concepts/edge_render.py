@@ -97,10 +97,11 @@ for f in range(NF):
 for w in wheels: lin(w)
 # track bed, rails, sleepers, edge, quarry
 box(((XE + 60) / 2, 60, 2), dirt, tilt, ((XE - 60) / 2, 0, -2))
-for y in (-.45, .45): box(((XE + 30) / 2, .035, .03), steel, tilt, ((XE - 30) / 2, y, .03 - .03))
+XR = P['RAMP0'] if P.get('RAMP0') is not None else XE
+for y in (-.45, .45): box(((XR + 30) / 2, .035, .03), steel, tilt, ((XR - 30) / 2, y, .03 - .03))
 for k in range(int((XE + 30) / .7)):
     x = -30 + k * .7 + .2
-    if x < XE - .2: box((.1, .7, .03), sleeper, tilt, (x, 0, -.025))
+    if x < (P['RAMP0'] if P.get('RAMP0') is not None else XE) - .2: box((.1, .7, .03), sleeper, tilt, (x, 0, -.025))
 box((.15, 60, 9), cliff, tilt, (XE + .15, 0, -9))
 if P.get('SAND0') is not None:   # BARRIER V1: sand arrester bed, rails half-buried, low sand berms on both sides
     sa, sb = P['SAND0'], P['SAND1']; sand = noisy('sand', (.66, .42, .17), (.82, .60, .30), 6, .97, .5)
@@ -108,10 +109,19 @@ if P.get('SAND0') is not None:   # BARRIER V1: sand arrester bed, rails half-bur
     for y in (-1.3, 1.3):
         po = bpy.data.objects.new('spost', None); col0.objects.link(po); po.parent = tilt; po.location = (sa - .2, y, 0)
         for k in range(4): cyl(.05, .1, red if k % 2 == 0 else wht, po, (0, 0, .1 + k * .2))
+RP = P.get('RAMP0'); RH = 0.
+if RP is not None:   # BARRIER V2: uphill gravel escape ramp (wedge) from RAMP0 up to the lip, red-white posts at its start
+    RA = math.radians(P['RAMPA']); RH = (XE - RP) * math.tan(RA); grav = noisy('gravel', (.28, .26, .24), (.48, .45, .41), 25, .95, 1.2)
+    bm = bmesh.new(); vs = [bm.verts.new(v) for v in ((RP, -3.2, -.001), (XE, -3.2, -.001), (XE, -3.2, RH), (RP, 3.2, -.001), (XE, 3.2, -.001), (XE, 3.2, RH))]
+    for fc in ((0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (0, 2, 5, 3)): bm.faces.new([vs[i] for i in fc])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); me = bpy.data.meshes.new('ramp'); bm.to_mesh(me); bm.free(); link(me, 'ramp', grav, tilt)
+    for y in (-1.3, 1.3):
+        po = bpy.data.objects.new('rpost', None); col0.objects.link(po); po.parent = tilt; po.location = (RP - .3, y, 0)
+        for k in range(4): cyl(.05, .1, red if k % 2 == 0 else wht, po, (0, 0, .1 + k * .2))
 box((400, 400, .5), noisy('qfloor', (.40, .36, .31), (.58, .53, .46), .4, .95, .5), tilt, (XE + 400.3, 0, -14.5))
 box((3, 400, 7), cliff, tilt, (XE + 90, 0, -9))   # far quarry wall, top 2 m below the plateau
 for y in (-1.3, 1.3, -2.4, 2.4):
-    po = bpy.data.objects.new('post', None); col0.objects.link(po); po.parent = tilt; po.location = (XE - .3, y, 0)
+    po = bpy.data.objects.new('post', None); col0.objects.link(po); po.parent = tilt; po.location = (XE - .3, y, RH - .3 * math.tan(math.radians(P['RAMPA'])) if RH else 0)
     for k in range(6): cyl(.06, .1, red if k % 2 == 0 else wht, po, (0, 0, .1 + k * .2))
 for k in range(8):   # rocks for scale beside the track
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rnd.uniform(.3, .8)); me = bpy.data.meshes.new('r'); bm.to_mesh(me); bm.free()
@@ -139,7 +149,7 @@ for f in range(F0, F1 + 1):
         tl = Vector((min(sm + float(E('LOOK', 6.)), CA[f][0] + (.5 if sz < -.3 else float(E('LOOK', 6.)))), .3, .2 + sz))
     if E('ESF') and f >= int(E('ESF')):   # BARRIER V1: swing to a side view of the lip for the ending
         b = min(1., (f - int(E('ESF'))) / 30.); b = b * b * (3 - 2 * b)
-        pl = pl.lerp(Vector((XE - float(E('ESX', 1.2)), -float(E('ESY', 4.)), float(E('ESZ', 1.3)))), b); tl = tl.lerp(Vector((XE - .4, 0, .1)), b)
+        pl = pl.lerp(Vector((XE - float(E('ESX', 1.2)), -float(E('ESY', 4.)), float(E('ESZ', 1.3)))), b); tl = tl.lerp(Vector((XE - float(E('ESTX', .4)), 0, .1 + float(E('ESTZ', 0)))), b)
     p = RT @ pl; t = RT @ tl
     cam.location = p; cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y')
     sc.render.filepath = '%s/f%04d.jpg' % (OUT, f); bpy.ops.render.render(write_still=True)

@@ -24,7 +24,8 @@ def frame(f):
     gap = max(0., XE - (CA[f][0] + CL)); v = abs(CA[f][-1]) * 3.6
     col = (255, 255, 255) if gap > 12 else (255, 190, 90) if gap > 6 else (255, 90, 70)
     if TEND is None or t < TEND:
-        txt(d, 1480, '%.1f m' % gap, 150, fill=col, stroke=14); txt(d, 1650, (('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · ROW %d/%d' % (len([h for h in HI if h['t'] <= t]), len(P['ROWS']))) if P['ROWS'] else ('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · %d km/h' % round(v))) if E('ONELINE') else ('TO THE EDGE · %d km/h' % round(v)), 62, stroke=8)
+        txt(d, 1480, '%.1f m' % gap, 150, fill=col, stroke=14); RAMPL = P.get('RAMP0') is not None and CA[f][0] + CL >= P['RAMP0']
+        txt(d, 1650, 'TO THE EDGE · ON THE RAMP' if RAMPL and E('ONELINE') else (('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · ROW %d/%d' % (len([h for h in HI if h['t'] <= t]), len(P['ROWS']))) if P['ROWS'] else ('TO THE EDGE · IN THE SAND' if P.get('SAND0') is not None and CA[f][0] + CL >= P['SAND0'] else 'TO THE EDGE · %d km/h' % round(v))) if E('ONELINE') else ('TO THE EDGE · %d km/h' % round(v)), 62, stroke=8)
         hs = [h for h in HI if h['t'] <= t]
         if hs and t - hs[-1]['t'] < .7 and not E('NOHIT'):
             age = t - hs[-1]['t']; txt(d, 1300, NAME[hs[-1]['kind']], int(96 * (1 + .25 * max(0, 1 - age / .2))), stroke=12)
