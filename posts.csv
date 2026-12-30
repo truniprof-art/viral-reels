@@ -1418,3 +1418,12 @@ What fix would get it across AND keep it on its wheels?
 Follow @crush.multiply — the next reel tests a fix to land it on its wheels.
 
 #physics #simulation #engineering #satisfying #3danimation"
+2026-12-30 13:09,exp_pull,18440004208194057,pull,0,30lv_anylevel_hit24,"Episode 258 — The same 30-level wooden tower with a gold block on top, but now the ram may hit ANY level (all but the top 2): one random block every 0.5 s, rule and seed fixed before the run, one plain run, nothing retaken. It took 24 hits. #23 and #24 both pulled blocks out of level 4, near the bottom, and the gold block started coming down at 11.8 s. (The 4–11 s stretch is shown at 2x.) In the two test runs before it, the tower went after about 25 and 30 hits.
+
+The ladder so far: top levels only → it survived. 10 levels down → it fell 18 s after the last hit. Any level → 24 hits.
+
+Which level would you have pulled first?
+
+Follow @crush.multiply — a new physics test every 3 hours, each one a single plain run.
+
+#physics #simulation #satisfying #3danimation #engineering"
